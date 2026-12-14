@@ -1,10 +1,13 @@
-# Changelog
+# Changelog — 白い熊 辞書
 
-All notable user-visible changes to **白い熊の辞書 (shiroikuma-jisho)** are documented in this file.
+Everything 白い熊 辞書 (shiroikuma-jisho) changes on top of upstream jidoujisho, newest on top.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+One section per release: `## <version> — <yyyy-MM-dd>`, then `### 白い熊 辞書` with our changes
+and, where a release contains a new upstream base, `### Upstream jidoujisho <versions>`. Between
+releases the top section is `## Unreleased`. Sections up to 1.6.0+042 keep the older
+Keep-a-Changelog form in which they were written.
 
-## [Unreleased]
+## Unreleased
 
 ## [1.6.0+042] - 2026-11-22
 
@@ -1513,7 +1516,6 @@ Initial release after the rename and restructure from `ShiroiKuma0/jidoujisho2`.
 - App display name set to `白い熊の辞書` (Android and iOS); iOS identity also updated.
 - Version baseline reset to `1.0.0+1` post-rename.
 
-[Unreleased]: https://github.com/ShiroiKuma0/shiroikuma-jisho/compare/1.6.0+005...HEAD
 [1.6.0+005]: https://github.com/ShiroiKuma0/shiroikuma-jisho/releases/tag/1.6.0+005
 [1.6.0+003]: https://github.com/ShiroiKuma0/shiroikuma-jisho/releases/tag/1.6.0+003
 [1.6.0+002]: https://github.com/ShiroiKuma0/shiroikuma-jisho/releases/tag/1.6.0+002
