@@ -4,81 +4,47 @@ plugins {
     id "dev.flutter.flutter-gradle-plugin"
 }
 
-// Compute an Android `versionCode` that is strictly monotonic across
-// all builds — releases and dev iterations alike. Flutter's default
-// uses just pubspec's `+N` as the code, which regresses at every
-// release (`1.0.0+25` has code 25; the subsequent `1.0.1` release
-// has code 1 — installer rejects as a downgrade).
+// Version code: the plain number `FORK_VERSION_CODE` in the tracked
+// `android/gradle.properties`. `tools/bump-build.sh` raises it by one
+// with every build, together with the counter in pubspec.yaml; it is
+// never reset and not computed from anything. It holds the code of
+// the LAST build, as the pubspec counter does.
 //
-// Pack `X.Y.Z+N` into a single integer with per-component slots:
-//   code = X * 100_000_000 + Y * 1_000_000 + Z * 10_000 + min(N, 999)
-// Headroom: X ≤ 21 (int32 ceiling), 99 minors, 99 patches, 999 dev
-// iterations (the units, tens and hundreds digits). The 1_000s digit is
-// deliberately left at zero: under
-// `--split-per-abi` Flutter's Gradle plugin unconditionally adds
+// (Until 1.6.0+042 the code was packed from the version name as
+// X*1e8 + Y*1e6 + Z*1e4 + min(N,999); the plain number continues from
+// there, 106_000_043 being the first.)
+//
+// Under `--split-per-abi` Flutter's Gradle plugin unconditionally adds
 // `abi * 1000` (armeabi-v7a 1, arm64-v8a 2, x86-64 4) through the
 // legacy versionCodeOverride, whose first write FINALIZES the
 // property — it cannot be overridden from the app build (verified
 // 2026-07-25 on Flutter 3.44.8 / AGP 9; both the new-API
 // output.versionCode.set and a later afterEvaluate write lose). So
-// the scheme reserves that digit as Flutter's ABI slot instead of
-// fighting it: an arm64 build of 1.4.0+26 reads 1_04_00_2_026.
-//
-// IMPORTANT: the `N` value is read DIRECTLY from pubspec.yaml here,
-// not from `flutter.versionCode`, because Flutter smooshes bare
-// `X.Y.Z` pubspec versions into `versionCode=1` — identical to
-// `X.Y.Z+1`. We need to tell release (bare, N=0) from first-dev
-// (+1, N=1). Reading pubspec.yaml directly preserves the
-// distinction: bare → N=0, `+K` → N=K.
-//
-// Examples (base code; the shipped arm64 APK carries base + 2_000):
-//   1.0.0+25   → 100_000_025    (dev iteration)
-//   1.0.1      → 100_010_000    (release — cleanly > 1.0.0+99)
-//   1.0.1+1    → 100_010_001    (first dev after release, cleanly >)
-//   1.4.0+26   → 104_000_026
-//   2.0.0      → 200_000_000
-//
-// One-time migrations: pre-2026-06 builds used `100 * N +
-// abi_offset` (max ~2500); the 2026-06 scheme used X*1e6 + Y*1e4 +
-// Z*100 + N (max shipped: 1_040_025). This scheme starts at
-// 100_000_000+, comfortably greater than both.
+// the shipped arm64 APK carries FORK_VERSION_CODE + 2000.
+def forkVersionCodeProperty = project.findProperty('FORK_VERSION_CODE')
+if (forkVersionCodeProperty == null || !(forkVersionCodeProperty.toString() ==~ /\d+/)) {
+    throw new GradleException(
+        "FORK_VERSION_CODE must be a plain number in android/gradle.properties, got: '${forkVersionCodeProperty}'")
+}
+def forkVersionCode = forkVersionCodeProperty.toString().toInteger()
+
+// The Android `versionName` is the pubspec version verbatim,
+// `X.Y.Z+NNN` — every build carries its counter, a release included.
+// Flutter's own `flutter.versionName` property cannot be used for
+// this: it strips everything after the `+` into versionCode, so
+// installers and the in-app version display would show two builds
+// as the same version.
 def pubspecFile = file("${rootProject.projectDir}/../pubspec.yaml")
 def pubspecVersionLine = pubspecFile.readLines().find { it =~ /^version:\s/ }
 if (pubspecVersionLine == null) {
     throw new GradleException("could not find 'version:' line in pubspec.yaml")
 }
-def pubspecVersionMatcher = (pubspecVersionLine =~ /^version:\s*(\d+)\.(\d+)\.(\d+)(?:\+(\d+))?\s*$/)
+def pubspecVersionMatcher = (pubspecVersionLine =~ /^version:\s*(\d+\.\d+\.\d+\+\d+)\s*$/)
 if (!pubspecVersionMatcher.matches()) {
     throw new GradleException(
-        "pubspec version must be X.Y.Z or X.Y.Z+N, got: '${pubspecVersionLine}'")
+        "pubspec version must be X.Y.Z+NNN, got: '${pubspecVersionLine}'")
 }
-def pubspecMajor = pubspecVersionMatcher[0][1].toInteger()
-def pubspecMinor = pubspecVersionMatcher[0][2].toInteger()
-def pubspecPatch = pubspecVersionMatcher[0][3].toInteger()
-// The `+N` group is optional. Bare `X.Y.Z` (release form) → null → 0.
-// `X.Y.Z+K` (dev form) → K.
-def pubspecBuildN = pubspecVersionMatcher[0][4] != null
-    ? pubspecVersionMatcher[0][4].toInteger()
-    : 0
-// The Android `versionName` is the full pubspec version verbatim —
-// `X.Y.Z+N` for dev builds, bare `X.Y.Z` for releases. Flutter's
-// own `flutter.versionName` property cannot be used for this: it
-// strips everything after the `+` into versionCode, so installers
-// and the in-app version display would show two dev builds as the
-// same version. Built from the raw (unclamped) `+N` group.
-def pubspecVersionName = pubspecVersionMatcher[0][4] != null
-    ? "${pubspecMajor}.${pubspecMinor}.${pubspecPatch}+${pubspecVersionMatcher[0][4]}"
-    : "${pubspecMajor}.${pubspecMinor}.${pubspecPatch}"
-// Clamp the dev-iteration count to the three digits below Flutter's
-// ABI digit, so it can never spill into that digit or the patch slot.
-// (It was clamped to 99 until 1.5.0+104, which froze every build from
-// +099 to +103 at the same versionCode, 105_002_099 on arm64.)
-if (pubspecBuildN > 999) pubspecBuildN = 999
-def computedVersionCode =
-    pubspecMajor * 100000000 +
-    pubspecMinor * 1000000 +
-    pubspecPatch * 10000 +
-    pubspecBuildN
+def pubspecVersionName = pubspecVersionMatcher[0][1]
 
 // Release signing. The keystore and its passwords live OUTSIDE the
 // repo — `keystore.properties` at the repo root is gitignored, and the
@@ -131,7 +97,7 @@ android {
         // migration — raising it is its own follow-up project (see
         // TOOLCHAIN_MIGRATION_PLAN.md, decision 2).
         targetSdkVersion 32
-        versionCode computedVersionCode
+        versionCode forkVersionCode
         versionName pubspecVersionName
     }
 
