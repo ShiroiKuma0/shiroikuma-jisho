@@ -73,9 +73,9 @@ class ImmersionKitEnhancement extends Enhancement {
   ImmersionKitEnhancement()
       : super(
           uniqueKey: key,
-          label: 'ImmersionKit',
+          label: () => t.hm_enh_immersion_kit_label,
           description:
-              'Get example sentences complete with an image and audio.',
+              () => t.hm_enh_immersion_kit_desc,
           icon: Icons.movie,
           field: TermField.instance,
         );

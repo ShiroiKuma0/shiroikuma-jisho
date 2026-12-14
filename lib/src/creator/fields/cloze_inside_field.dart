@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shiroikumanojisho/creator.dart';
 import 'package:shiroikumanojisho/dictionary.dart';
 import 'package:shiroikumanojisho/models.dart';
+import 'package:shiroikumanojisho/i18n/strings.g.dart';
 
 /// Highlighted text in a sentence.
 class ClozeInsideField extends Field {
@@ -10,8 +11,8 @@ class ClozeInsideField extends Field {
   ClozeInsideField._privateConstructor()
       : super(
           uniqueKey: key,
-          label: 'Cloze Inside',
-          description: 'Highlighted text in a sentence.',
+          label: () => t.hm_field_cloze_inside_label,
+          description: () => t.hm_field_cloze_inside_desc,
           icon: Icons.dehaze,
         );
 

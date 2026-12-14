@@ -274,3 +274,117 @@ class _GlossCollector {
     }
   }
 }
+
+/// An English meaning query with its operators: plain words must all
+/// occur, a quoted phrase must occur as written, a word ending in `*` is
+/// the beginning of a word, and a word with `-` before it must not occur.
+class GlossQuery {
+  GlossQuery._({
+    required this.words,
+    required this.prefixes,
+    required this.phrases,
+    required this.excluded,
+    required this.plainText,
+  });
+
+  /// Read [raw] as typed.
+  factory GlossQuery.parse(String raw) {
+    final words = <String>[];
+    final prefixes = <String>[];
+    final phrases = <String>[];
+    final excluded = <String>[];
+    final token = RegExp(
+      "[\"“]([^\"”]+)[\"”]|((?<![\\p{L}\\p{N}'])-)?([\\p{L}\\p{N}']+)(\\*?)",
+      unicode: true,
+    );
+    for (final m in token.allMatches(raw.toLowerCase())) {
+      final String? phrase = m.group(1);
+      if (phrase != null) {
+        final String text = DictionaryGloss.tokens(
+          DictionaryGloss.normalise(phrase),
+        ).join(' ');
+        if (text.isNotEmpty) phrases.add(text);
+        continue;
+      }
+      final String word = m.group(3)!;
+      if (m.group(2) == '-') {
+        excluded.add(word);
+      } else if (m.group(4) == '*') {
+        prefixes.add(word);
+      } else {
+        words.add(word);
+      }
+    }
+    final String plain = DictionaryGloss.normalise(words.join(' '));
+    return GlossQuery._(
+      words: DictionaryGloss.tokens(plain),
+      prefixes: prefixes,
+      phrases: phrases,
+      excluded: excluded,
+      plainText: plain,
+    );
+  }
+
+  /// Words that must all occur.
+  final List<String> words;
+
+  /// Beginnings of words that must occur.
+  final List<String> prefixes;
+
+  /// Phrases that must occur as written.
+  final List<String> phrases;
+
+  /// Words that must not occur.
+  final List<String> excluded;
+
+  /// The plain words as one normalised text.
+  final String plainText;
+
+  /// Whether the query uses an operator at all.
+  bool get hasOperators =>
+      prefixes.isNotEmpty || phrases.isNotEmpty || excluded.isNotEmpty;
+
+  /// Whether the query asks for anything.
+  bool get isEmpty => words.isEmpty && prefixes.isEmpty && phrases.isEmpty;
+
+  static final RegExp _operatorQuery = RegExp(
+    "^[A-Za-z\"“”' \\-*]+\$",
+  );
+  static final RegExp _operator = RegExp('["“”*]|(^|\\s)-[A-Za-z]');
+
+  /// Whether [query] is Latin text that uses a meaning operator.
+  static bool looksLikeOperators(String query) =>
+      _operatorQuery.hasMatch(query) && _operator.hasMatch(query);
+
+  /// Every word the index must hold for a row to be a candidate.
+  Iterable<String> get requiredWords sync* {
+    yield* words;
+    for (final phrase in phrases) {
+      yield* DictionaryGloss.tokens(phrase);
+    }
+  }
+
+  /// Whether the index words [rowWords] of an entry can match.
+  bool admits(List<String> rowWords) {
+    if (excluded.any(rowWords.contains)) return false;
+    if (!requiredWords.every(rowWords.contains)) return false;
+    for (final prefix in prefixes) {
+      if (!rowWords.any((w) => w.startsWith(prefix))) return false;
+    }
+    return true;
+  }
+
+  /// Whether one normalised gloss [text] matches everything asked for.
+  bool matchesGloss(String text) {
+    final tokens = DictionaryGloss.tokens(text);
+    if (!words.every(tokens.contains)) return false;
+    for (final prefix in prefixes) {
+      if (!tokens.any((w) => w.startsWith(prefix))) return false;
+    }
+    final String padded = ' ${tokens.join(' ')} ';
+    for (final phrase in phrases) {
+      if (!padded.contains(' $phrase ')) return false;
+    }
+    return true;
+  }
+}

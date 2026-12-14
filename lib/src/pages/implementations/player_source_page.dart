@@ -301,7 +301,7 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
     // From the very first frame of the black loading window until the
     // embedded-subtitle scan takes over, keep the status pill up so a
     // long open of a large file never looks like a hang.
-    _subtitlePrepNotifier.value = 'Loading video...';
+    _subtitlePrepNotifier.value = t.rd_loading_video;
     await Future.delayed(const Duration(seconds: 1), () {});
 
     appModel.currentMediaPauseStream.listen((event) {
@@ -1229,7 +1229,10 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
         _subtitlePrepNotifier.value = '$label... $percent%';
       } else if (processedMs > 0) {
         _subtitlePrepNotifier.value =
-            '$label... ${processedMs ~/ 60000}:${((processedMs ~/ 1000) % 60).toString().padLeft(2, '0')} scanned';
+            t.rd_progress_scanned(
+                label: label,
+                time:
+                    '${processedMs ~/ 60000}:${((processedMs ~/ 1000) % 60).toString().padLeft(2, '0')}');
       }
     });
   }
@@ -1259,7 +1262,7 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
     _imageSubtitleTracks =
         await SubtitleOcr.detectImageTracks(controller.dataSource);
 
-    _trackFfmpegProgress('Scanning embedded subtitles');
+    _trackFfmpegProgress(t.rd_scanning_embedded_subtitles);
 
     await SubtitleUtils.targetSubtitleFromVideo(
       file: File(controller.dataSource),
@@ -1283,7 +1286,7 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
 
     int embeddedTrackCount = await _playerController.getSpuTracksCount() ?? 0;
 
-    _trackFfmpegProgress('Extracting subtitle tracks');
+    _trackFfmpegProgress(t.rd_extracting_subtitle_tracks);
     await SubtitleUtils.subtitlesFromVideo(
       file: File(controller.dataSource),
       embeddedTrackCount: embeddedTrackCount,
@@ -2725,7 +2728,7 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
         },
       ),
       JidoujishoBottomSheetOption(
-        label: 'OCR image subtitles',
+        label: t.rd_ocr_image_subtitles,
         opens: true,
         icon: Icons.document_scanner,
         action: () async {
@@ -2927,13 +2930,13 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
     if (ocrItem == null) {
       return JidoujishoBottomSheetOption(
         label: '${t.player_option_subtitle} - ${track.label} '
-            '(run OCR to use)',
+            '${t.rd_subtitle_run_ocr}',
         icon: Icons.document_scanner,
         action: () => ocrImageSubtitleTrack(track),
       );
     }
     return JidoujishoBottomSheetOption(
-      label: '${t.player_option_subtitle} - ${track.label} ✓ OCRed',
+      label: '${t.player_option_subtitle} - ${track.label} ✓ ${t.rd_subtitle_ocred}',
       icon: Icons.check_circle,
       iconColor: Colors.green,
       active: _subtitleItem == ocrItem,
@@ -3675,12 +3678,12 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     IconButton(
-                      tooltip: 'Cancel (Esc)',
+                      tooltip: t.rd_cancel_esc,
                       icon: const Icon(Icons.close, color: Colors.white70),
                       onPressed: cancelSubtitleEdit,
                     ),
                     IconButton(
-                      tooltip: 'Save (Enter)',
+                      tooltip: t.rd_save_enter,
                       icon: const Icon(Icons.check, color: Colors.yellow),
                       onPressed: commitSubtitleEdit,
                     ),
@@ -3720,14 +3723,14 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
     if (filePath == null ||
         !const ['.srt', '.ass', '.ssa'].contains(extension) ||
         !File(filePath).existsSync()) {
-      return 'This subtitle has no file to save an edit into.';
+      return t.rd_subtitle_no_file;
     }
     switch (item.type) {
       case SubtitleItemType.externalSubtitle:
         return null;
       case SubtitleItemType.embeddedSubtitle:
         if (_playerController.dataSourceType != DataSourceType.file) {
-          return 'Only subtitles of local videos can be edited.';
+          return t.rd_subtitle_local_only;
         }
         if (appModel.isProcessingEmbeddedSubtitles) {
           return t.processing_embedded_subtitles;
@@ -3735,7 +3738,7 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
         return null;
       case SubtitleItemType.noneSubtitle:
       case SubtitleItemType.webSubtitle:
-        return 'This subtitle has no file to save an edit into.';
+        return t.rd_subtitle_no_file;
     }
   }
 
@@ -3799,7 +3802,7 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
         .join('\n')
         .trim();
     if (newText.isEmpty) {
-      Fluttertoast.showToast(msg: 'An empty subtitle is not saved.');
+      Fluttertoast.showToast(msg: t.rd_subtitle_empty_not_saved);
       return;
     }
 
@@ -3836,7 +3839,7 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
 
     _reloadingMedia = true;
     _autoPauseTimer?.cancel();
-    _subtitlePrepNotifier.value = 'Reloading video...';
+    _subtitlePrepNotifier.value = t.rd_reloading_video;
     try {
       // Muted: the reopen starts at the open-time `--start-time` and
       // plays a moment before the seek lands.
@@ -3871,7 +3874,7 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
         await enableBitmapSubtitleTrack(bitmapTrack);
       }
     } catch (e) {
-      showYellowFlash('Reloading the video failed: $e');
+      showYellowFlash(t.rd_reloading_video_failed(error: e));
     } finally {
       await _playerController.setVolume(before.volume);
       _reloadingMedia = false;
@@ -3899,11 +3902,11 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
           newText: newText,
         );
         Fluttertoast.showToast(
-            msg: 'Subtitle saved to ${path.basename(item.filePath!)}.');
+            msg: t.rd_subtitle_saved_to(file: path.basename(item.filePath!)));
       } catch (e) {
         subtitle.data = oldText;
         refreshSubtitleWidget();
-        showYellowFlash('Subtitle not saved: $e');
+        showYellowFlash(t.rd_subtitle_not_saved(error: e));
       }
       return;
     }
@@ -3914,7 +3917,7 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
     try {
       streams = await SubtitleWriter.probeSubtitleStreams(videoPath);
     } catch (e) {
-      showYellowFlash('Subtitle not saved: $e');
+      showYellowFlash(t.rd_subtitle_not_saved(error: e));
       return;
     }
     ContainerSubtitleStream? stream;
@@ -3931,12 +3934,12 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
     }
     if (stream == null) {
       showYellowFlash(
-          'Subtitle not saved: its track was not found in the video.');
+          t.rd_subtitle_not_saved_no_track);
       return;
     }
     if (!stream.isAss && stream.textEncoder == null) {
-      showYellowFlash('Subtitle not saved: a ${stream.codec} track cannot be '
-          'written from text.');
+      showYellowFlash(
+          t.rd_subtitle_not_saved_codec(codec: stream.codec));
       return;
     }
 
@@ -3981,7 +3984,7 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
       } catch (e) {
         _pendingTrackEdits[track.ordinal] =
             _pendingTrackEdits[track.ordinal]! - 1;
-        showYellowFlash('Subtitle not saved: $e');
+        showYellowFlash(t.rd_subtitle_not_saved(error: e));
         return;
       }
 
@@ -3992,7 +3995,7 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
         return;
       }
 
-      _trackFfmpegProgress('Saving subtitle into the video');
+      _trackFfmpegProgress(t.rd_saving_subtitle_into_video);
       try {
         await SubtitleWriter.replaceTrack(
           videoPath: videoPath,
@@ -4001,7 +4004,7 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
         );
         if (mounted) {
           await reloadRewrittenVideo(videoPath);
-          showYellowFlash('Subtitle saved into ${path.basename(videoPath)}.');
+          showYellowFlash(t.rd_subtitle_saved_into(file: path.basename(videoPath)));
         }
       } catch (e) {
         if (mounted) {
@@ -4881,7 +4884,7 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
   /// later open, so this is a once-per-video operation.
   Future<void> ocrImageSubtitles() async {
     if (_playerController.dataSourceType != DataSourceType.file) {
-      Fluttertoast.showToast(msg: 'OCR is only available for local files.');
+      Fluttertoast.showToast(msg: t.rd_ocr_local_only);
       return;
     }
     if (appModel.isProcessingEmbeddedSubtitles) {
@@ -4897,9 +4900,9 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
       final codecs = SubtitleOcr.lastProbedSubtitleCodecs;
       Fluttertoast.showToast(
           msg: codecs.isEmpty
-              ? 'No subtitle tracks found in this video.'
-              : 'No image-based subtitle tracks found '
-                  '(subtitle codecs: ${codecs.join(', ')}).');
+              ? t.rd_no_subtitle_tracks
+              : t.rd_no_image_subtitle_tracks(
+                  codecs: codecs.join(', ')));
       return;
     }
 
@@ -4939,7 +4942,7 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
 
     final navigator = Navigator.of(context, rootNavigator: true);
     final tracker = LongOpProgressTracker(
-      operation: 'OCR subtitles',
+      operation: t.rd_ocr_subtitles,
       totalSteps: 2,
     );
     showDialog(
@@ -4954,14 +4957,15 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
     appModel.isProcessingEmbeddedSubtitles = true;
     final OcrEngine engine = PpOcrEngine();
     try {
-      tracker.step('Extracting ${track.label}...');
+      tracker.step(t.rd_extracting_track(track: track.label));
       // The demux pass over a large file takes minutes on its own —
       // surface ffmpeg's progress in the dialog until OCR takes over.
       final int totalMs = _playerController.value.duration.inMilliseconds;
       FFmpegKitConfig.enableStatisticsCallback((statistics) {
         if (totalMs > 0) {
-          tracker.detail('Extracting... '
-              '${(statistics.getTime() * 100 ~/ totalMs).clamp(0, 100)}%');
+          tracker.detail(t.rd_extracting_percent(
+              percent:
+                  (statistics.getTime() * 100 ~/ totalMs).clamp(0, 100)));
         }
       });
       File srtFile = await SubtitleOcr.ocrTrack(
@@ -4969,10 +4973,10 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
         track: track,
         engine: engine,
         onProgress: (current, total) =>
-            tracker.detail('Recognising subtitle $current of $total...'),
+            tracker.detail(t.rd_recognising_subtitle(current: current, total: total)),
       );
 
-      tracker.step('Loading subtitles...');
+      tracker.step(t.rd_loading_subtitles);
       SubtitleItem item = await SubtitleUtils.subtitlesFromFile(
         file: srtFile,
         type: SubtitleItemType.externalSubtitle,
@@ -4991,10 +4995,10 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
       await enableBitmapSubtitleTrack(track);
       if (mounted) {
         showYellowFlash(
-            'OCR subtitles saved: ${path.basename(srtFile.path)}');
+            t.rd_ocr_subtitles_saved(file: path.basename(srtFile.path)));
       }
     } catch (e) {
-      Fluttertoast.showToast(msg: 'Subtitle OCR failed: $e');
+      Fluttertoast.showToast(msg: t.rd_subtitle_ocr_failed(error: e));
     } finally {
       FFmpegKitConfig.enableStatisticsCallback();
       await engine.dispose();

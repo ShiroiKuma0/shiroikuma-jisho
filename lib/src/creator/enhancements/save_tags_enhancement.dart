@@ -11,8 +11,8 @@ class SaveTagsEnhancement extends Enhancement {
   SaveTagsEnhancement()
       : super(
           uniqueKey: key,
-          label: 'Save Tags',
-          description: 'Persist the current text in the Tags field.',
+          label: () => t.hm_enh_save_tags_label,
+          description: () => t.hm_enh_save_tags_desc,
           icon: Icons.save,
           field: TagsField.instance,
         );

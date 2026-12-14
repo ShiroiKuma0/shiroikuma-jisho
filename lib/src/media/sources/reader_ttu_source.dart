@@ -48,6 +48,13 @@ class ReaderTtuSource extends ReaderMediaSource {
   /// Get the singleton instance of this media type.
   static ReaderTtuSource get instance => _instance;
 
+  @override
+  String getLocalisedSourceName(AppModel appModel) => t.rd_source_ttu_name;
+
+  @override
+  String getLocalisedDescription(AppModel appModel) =>
+      t.rd_source_ttu_description;
+
   static final ReaderTtuSource _instance =
       ReaderTtuSource._privateConstructor();
 
@@ -329,7 +336,7 @@ class ReaderTtuSource extends ReaderMediaSource {
     required AppModel appModel,
   }) {
     return JidoujishoIconButton(
-      tooltip: 'Import EPUB',
+      tooltip: t.rd_import_epub,
       icon: Icons.note_add,
       onTap: () {
         appModel.ttuImportPending = true;

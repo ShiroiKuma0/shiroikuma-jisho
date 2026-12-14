@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import 'package:path/path.dart' as path;
 import 'package:share_plus/share_plus.dart';
 import 'package:shiroikumanojisho/models.dart';
+import 'package:shiroikumanojisho/i18n/strings.g.dart';
 import 'package:shiroikumanojisho/src/utils/components/folder_file_picker.dart';
 import 'package:shiroikumanojisho/src/utils/misc/app_export_import.dart'
     show LongOpProgressDialog, LongOpProgressTracker, AppExportImport;
@@ -113,7 +114,7 @@ class AppBackupRestore {
 
     // Two major steps: copy data → staging, compress staging → zip.
     final tracker = LongOpProgressTracker(
-      operation: 'Backing up',
+      operation: t.hm_op_backing_up,
       totalSteps: 2,
     );
     showDialog(
@@ -143,7 +144,7 @@ class AppBackupRestore {
       // set keeps cache subdirectories out of the backup at any depth,
       // which is enough to keep the zip to a reasonable size without
       // throwing away the user's library.
-      tracker.step('Copying app data...');
+      tracker.step(t.hm_copying_app_data);
       await _copyDirectoryWithProgress(
         dataRoot,
         staging,
@@ -151,9 +152,8 @@ class AppBackupRestore {
         skipNested: _backupSkipNested,
         onProgress: (copied, total) {
           final fmt = NumberFormat.decimalPattern();
-          tracker.detail(
-              'Copying app data... '
-              '(${fmt.format(copied)}/${fmt.format(total)})');
+          tracker.detail(t.hm_copying_app_data_progress(
+              copied: fmt.format(copied), total: fmt.format(total)));
         },
       );
 
@@ -166,14 +166,14 @@ class AppBackupRestore {
       final zipFile = File(path.join(tmpDir.path, filename));
       if (zipFile.existsSync()) zipFile.deleteSync();
 
-      tracker.step('Compressing...');
+      tracker.step(t.hm_compressing);
       log.write('zipping to ${zipFile.path}');
       await ZipFile.createFromDirectory(
         sourceDir: staging,
         zipFile: zipFile,
         onZipping: (fileName, isDirectory, progressPercent) {
-          tracker.detail(
-              'Compressing... (${progressPercent.toStringAsFixed(0)}%)');
+          tracker.detail(t.hm_compressing_percent(
+              percent: progressPercent.toStringAsFixed(0)));
           return ZipFileOperation.includeItem;
         },
       );
@@ -188,8 +188,8 @@ class AppBackupRestore {
         showDialog(
           context: context,
           builder: (ctx) => PillDialog(
-            title: const Text('Backup complete'),
-            content: Text('Saved to:\n${zipFile.path}'),
+            title: Text(t.hm_backup_complete),
+            content: Text(t.hm_saved_to(path: zipFile.path)),
             actions: [
               TextButton(
                 onPressed: () {
@@ -197,11 +197,11 @@ class AppBackupRestore {
                     files: [XFile(zipFile.path, mimeType: 'application/zip')],
                   ));
                 },
-                child: const Text('Share'),
+                child: Text(t.share),
               ),
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('OK'),
+                child: Text(t.hm_ok),
               ),
             ],
           ),
@@ -216,12 +216,12 @@ class AppBackupRestore {
         showDialog(
           context: context,
           builder: (ctx) => PillDialog(
-            title: const Text('Backup failed'),
-            content: Text('$e\n\nLog: ${log.path}'),
+            title: Text(t.hm_backup_failed),
+            content: Text(t.hm_error_with_log(error: '$e', log: log.path)),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('OK'),
+                child: Text(t.hm_ok),
               ),
             ],
           ),
@@ -245,7 +245,7 @@ class AppBackupRestore {
             appModel: appModel,
             allowedExtensions: const ['.zip'],
             fileIcon: Icons.archive,
-            title: 'Pick backup ZIP',
+            title: t.hm_pick_backup_zip,
             initialDir: '/storage/emulated/0/tmp',
           ),
         ),
@@ -262,7 +262,7 @@ class AppBackupRestore {
         log.error('zip does not exist: $zipPath');
         log.close();
         if (context.mounted) {
-          Fluttertoast.showToast(msg: 'Selected ZIP not found');
+          Fluttertoast.showToast(msg: t.hm_zip_not_found);
         }
         return;
       }
@@ -274,20 +274,18 @@ class AppBackupRestore {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (ctx) => PillDialog(
-          title: const Text('Restore backup'),
+          title: Text(t.hm_restore_backup),
           content: Text(
-              'Restore from:\n${path.basename(zipPath)}\n\n'
-              'This will replace all current app data. '
-              'The app will close after restore.\n\nContinue?'),
+              t.hm_restore_confirm(name: path.basename(zipPath))),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel'),
+              child: Text(t.cancel),
             ),
             TextButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Restore',
-                  style: TextStyle(color: Colors.red)),
+              child: Text(t.hm_restore,
+                  style: const TextStyle(color: Colors.red)),
             ),
           ],
         ),
@@ -308,7 +306,7 @@ class AppBackupRestore {
       // .restore_old) are atomic per-child so we can show
       // (copied/total) progress against the child count.
       final tracker = LongOpProgressTracker(
-        operation: 'Restoring',
+        operation: t.hm_op_restoring,
         totalSteps: 3,
       );
       showDialog(
@@ -328,7 +326,7 @@ class AppBackupRestore {
       // 5. Extract to a sibling of the live children inside dataRoot,
       // so the per-child rename in step 6 is a same-filesystem
       // operation (O(1) metadata change).
-      tracker.step('Extracting backup...');
+      tracker.step(t.hm_extracting_backup);
       final dataRoot = appModel.appDirectory.parent;
       log.write('dataRoot: ${dataRoot.path}');
       final staging =
@@ -344,8 +342,8 @@ class AppBackupRestore {
         zipFile: zipFile,
         destinationDir: staging,
         onExtracting: (zipEntry, progressPercent) {
-          tracker.detail(
-              'Extracting backup... (${progressPercent.toStringAsFixed(0)}%)');
+          tracker.detail(t.hm_extracting_backup_percent(
+              percent: progressPercent.toStringAsFixed(0)));
           return ZipFileOperation.includeItem;
         },
       );
@@ -359,7 +357,7 @@ class AppBackupRestore {
           Directory(path.join(staging.path, 'app')).existsSync();
       log.write('format: ${isLegacyBackup ? "legacy" : "root"}');
 
-      tracker.step('Applying restore...');
+      tracker.step(t.hm_applying_restore);
       if (isLegacyBackup) {
         await _restoreLegacy(appModel, staging, log.write);
       } else {
@@ -369,7 +367,7 @@ class AppBackupRestore {
       // 7. Cleanup staging — by this point either swap succeeded
       // (staging is empty of useful content, just leftover dir
       // markers) or _restoreRoot threw and we have rolled back.
-      tracker.step('Finalizing...');
+      tracker.step(t.hm_finalizing);
       if (staging.existsSync()) {
         try {
           staging.deleteSync(recursive: true);
@@ -383,7 +381,7 @@ class AppBackupRestore {
       log.close();
 
       if (navigator.canPop()) navigator.pop();
-      Fluttertoast.showToast(msg: 'Restore complete. Closing app...');
+      Fluttertoast.showToast(msg: t.hm_restore_complete_closing);
 
       await Future.delayed(const Duration(seconds: 2));
       exit(0);
@@ -401,12 +399,12 @@ class AppBackupRestore {
         showDialog(
           context: context,
           builder: (ctx) => PillDialog(
-            title: const Text('Restore failed'),
-            content: Text('$e\n\nLog: ${log.path}'),
+            title: Text(t.hm_restore_failed),
+            content: Text(t.hm_error_with_log(error: '$e', log: log.path)),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('OK'),
+                child: Text(t.hm_ok),
               ),
             ],
           ),
@@ -538,7 +536,7 @@ class AppBackupRestore {
     final dbBackup = Directory(path.join(extractDir.path, 'db'));
 
     if (!appBackup.existsSync() || !dbBackup.existsSync()) {
-      throw 'Invalid legacy backup (missing app/ or db/)';
+      throw t.hm_invalid_legacy_backup;
     }
 
     log('  legacy: clearing appDirectory');
@@ -765,7 +763,7 @@ class _RestoreLog {
       return _RestoreLog._(p, sink);
     } catch (e) {
       debugPrint('log open failed: $e');
-      return _RestoreLog._('(log unavailable)', null);
+      return _RestoreLog._(t.hm_log_unavailable, null);
     }
   }
 

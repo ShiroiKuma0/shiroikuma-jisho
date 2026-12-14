@@ -7,6 +7,7 @@ import 'package:shiroikumanojisho/dictionary.dart';
 import 'package:shiroikumanojisho/language.dart';
 import 'package:shiroikumanojisho/models.dart';
 import 'package:collection/collection.dart';
+import 'package:shiroikumanojisho/i18n/strings.g.dart';
 
 /// Returns the formatted pitch accent diagram HTML of a [DictionaryHeading].
 class PitchAccentField extends Field {
@@ -14,8 +15,8 @@ class PitchAccentField extends Field {
   PitchAccentField._privateConstructor()
       : super(
           uniqueKey: key,
-          label: 'Pitch Accent',
-          description: 'Pre-fills text to export for pitch accent diagrams.',
+          label: () => t.hm_field_pitch_accent_label,
+          description: () => t.hm_field_pitch_accent_desc,
           icon: Icons.swap_vert,
         );
 

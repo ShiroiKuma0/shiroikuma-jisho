@@ -11,8 +11,8 @@ class PopFromStashEnhancement extends Enhancement {
   PopFromStashEnhancement({required super.field})
       : super(
           uniqueKey: key,
-          label: 'Pop From Stash',
-          description: 'Quickly pop the latest item in the Stash.',
+          label: () => t.hm_enh_pop_from_stash_label,
+          description: () => t.hm_enh_pop_from_stash_desc,
           icon: Icons.bookmark_remove,
         );
 

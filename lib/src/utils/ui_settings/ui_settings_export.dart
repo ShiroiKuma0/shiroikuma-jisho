@@ -7,6 +7,8 @@ import 'package:intl/intl.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 
+import 'package:shiroikumanojisho/i18n/strings.g.dart';
+
 /// Category-split export/import of the app's settings (the flat Hive
 /// `appModel` box), modelled on the Kōjiki export engine: JSON per
 /// category, merge-never-clear import, device-local keys excluded in
@@ -286,8 +288,7 @@ class UiSettingsExport {
   }) {
     final payload = jsonDecode(file.readAsStringSync());
     if (payload is! Map || payload['format'] != 'shiroikuma-jisho-ui-export') {
-      throw const FormatException(
-          'No 白い熊 辞書 settings export found in that file.');
+      throw FormatException(t.ui_no_settings_export);
     }
     final categoriesJson = payload['categories'] as Map<String, dynamic>;
     final summary = <String, int>{};

@@ -300,6 +300,76 @@ Future<SearchResultData?> prepareSearchResultsJapaneseLanguage(
   DictionarySearchParams params,
 ) async {
   final String query = params.searchTerm.trim();
+
+  // A pattern search — a chosen mode, or typed wildcards — runs over the
+  // list of distinct headwords and readings when that list exists.
+  // Without it a chosen mode finds nothing and typed wildcards fall back
+  // to the slow scan of the term search below.
+  // English with operators — "man-made", dog -hot, artific*. A starred
+  // word that reads as rōmaji (tabe*) is a kana pattern first.
+  if (params.searchMode == DictionarySearchMode.auto &&
+      GlossQuery.looksLikeOperators(query)) {
+    final String letters = query.replaceAll(RegExp('[^A-Za-z]'), '');
+    final bool romajiPattern =
+        !query.contains(RegExp('["“”]|(^|\\s)-')) &&
+        const KanaKit().isKana(
+          const KanaKit().toHiragana(letters.toLowerCase()),
+        );
+    final database =
+        Isar.getInstance() ??
+        await Isar.open(
+          globalSchemas,
+          directory: params.directoryPath,
+          maxSizeMiB: 8192,
+        );
+    SearchResultData? english() => searchJapaneseByEnglishGloss(
+      database: database,
+      query: query,
+      maxGroups: params.maximumDictionaryTermsInResult,
+      enabledDictionaryIds: params.enabledDictionaryIds,
+    );
+    if (!romajiPattern) return english();
+    final TermPatternIndex? index = TermPatternIndex.load(params.directoryPath);
+    final SearchResultData? kana = index == null
+        ? null
+        : runPatternSearch(
+            database: database,
+            index: index,
+            mode: params.searchMode,
+            query: query,
+            scope: params.enabledDictionaryIds,
+            maxGroups: params.maximumDictionaryTermsInResult,
+          );
+    return kana ?? english();
+  }
+
+  final bool patterned =
+      params.searchMode != DictionarySearchMode.auto ||
+      (params.searchWithWildcards &&
+          (TermPatternIndex.hasWildcards(query) ||
+              splitKanjiAndReading(query) != null));
+  if (patterned && query.isNotEmpty) {
+    final TermPatternIndex? index = TermPatternIndex.load(params.directoryPath);
+    if (index != null) {
+      final database =
+          Isar.getInstance() ??
+          await Isar.open(
+            globalSchemas,
+            directory: params.directoryPath,
+            maxSizeMiB: 8192,
+          );
+      return runPatternSearch(
+        database: database,
+        index: index,
+        mode: params.searchMode,
+        query: query,
+        scope: params.enabledDictionaryIds,
+        maxGroups: params.maximumDictionaryTermsInResult,
+      );
+    }
+    if (params.searchMode != DictionarySearchMode.auto) return null;
+  }
+
   if (!_latinQuery.hasMatch(query)) {
     return _prepareSearchResultsJapaneseTerms(params);
   }
@@ -506,11 +576,10 @@ SearchResultData? searchJapaneseByEnglishGloss({
   required int maxGroups,
   required List<int> enabledDictionaryIds,
 }) {
-  final String normalised = DictionaryGloss.normalise(query);
-  final List<String> words = DictionaryGloss.tokens(normalised);
-  if (words.isEmpty) return null;
-
-  final String probe = words.reduce((a, b) => b.length > a.length ? b : a);
+  final GlossQuery asked = GlossQuery.parse(query);
+  if (asked.isEmpty) return null;
+  final String normalised = asked.plainText;
+  final List<String> required = asked.requiredWords.toList();
   // Only fully indexed dictionaries answer: rows of a dictionary without a
   // current marker are partial or stale.
   final Set<int> indexed = DictionaryGloss.indexedDictionaryIds(database);
@@ -519,17 +588,34 @@ SearchResultData? searchJapaneseByEnglishGloss({
       : enabledDictionaryIds.toSet().intersection(indexed);
   if (enabled.isEmpty) return null;
 
-  final rows = database.dictionaryGloss
-      .where()
-      .wordsElementEqualTo(probe)
-      .limit(5000)
-      .findAllSync();
+  // The rarest-looking required word opens the index; a query of word
+  // beginnings alone opens it by its longest beginning.
+  final List<DictionaryGloss> rows;
+  if (required.isNotEmpty) {
+    final String probe = required.reduce(
+      (a, b) => b.length > a.length ? b : a,
+    );
+    rows = database.dictionaryGloss
+        .where()
+        .wordsElementEqualTo(probe)
+        .limit(5000)
+        .findAllSync();
+  } else {
+    final String probe = asked.prefixes.reduce(
+      (a, b) => b.length > a.length ? b : a,
+    );
+    rows = database.dictionaryGloss
+        .where()
+        .wordsElementStartsWith(probe)
+        .limit(5000)
+        .findAllSync();
+  }
 
   // entryId → (tier, sense bucket)
   final scores = <int, (int, int)>{};
   for (final DictionaryGloss row in rows) {
     if (!enabled.contains(row.dictionaryId)) continue;
-    if (!words.every(row.words.contains)) continue;
+    if (!asked.admits(row.words)) continue;
 
     (int, int)? best;
     for (final String stored in row.glosses) {
@@ -538,11 +624,11 @@ SearchResultData? searchJapaneseByEnglishGloss({
       final String text = stored.substring(tab + 1);
 
       int tier;
-      if (text == normalised) {
+      if (!asked.hasOperators && text == normalised) {
         tier = 0;
-      } else if (text.startsWith('$normalised ')) {
+      } else if (!asked.hasOperators && text.startsWith('$normalised ')) {
         tier = 1;
-      } else if (words.every(DictionaryGloss.tokens(text).contains)) {
+      } else if (asked.matchesGloss(text)) {
         tier = 2;
       } else {
         continue;

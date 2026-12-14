@@ -10,6 +10,7 @@ import 'package:intl/intl.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 
+import 'package:shiroikumanojisho/i18n/strings.g.dart';
 import 'package:shiroikumanojisho/src/utils/ui_settings/ui_settings_export.dart';
 
 /// Thrown out of [StateExport.run] when a cancel was noticed at a write
@@ -33,8 +34,39 @@ class StateCategory {
   /// Stable id — the ZIP entry name and the `items` token.
   final String id;
 
-  /// Display label for pickers (ours and 自由作業盤's).
+  /// English label: what the automation listing hands to 自由作業盤 and
+  /// 応用管理, and the fallback of [displayLabel]. Kept untranslated so
+  /// that listing does not change with the app language.
   final String label;
+
+  /// The label our own pickers show, in the app language. Evaluated at
+  /// use time, because the language can change while the app runs.
+  String get displayLabel {
+    switch (id) {
+      case 'ui_theme':
+        return t.ui_category_ui_theme;
+      case 'player':
+        return t.ui_category_player;
+      case 'reader':
+        return t.ui_category_reader;
+      case 'dictionary':
+        return t.ui_category_dictionary;
+      case 'creator':
+        return t.ui_category_creator;
+      case 'other':
+        return t.ui_category_other;
+      case 'artifacts':
+        return t.ui_category_artifacts;
+      case 'artifacts.pdf':
+        return t.ui_category_artifacts_pdf;
+      case 'artifacts.ocr':
+        return t.ui_category_artifacts_ocr;
+      case 'artifacts.fonts':
+        return t.ui_category_artifacts_fonts;
+      default:
+        return label;
+    }
+  }
 
   /// Parent id for sub-options, null for top-level.
   final String? parentId;
@@ -118,6 +150,18 @@ class StateExport {
     StateCategory(appDataId,
         'App data (dictionaries · books · reading progress)'),
   ];
+
+  /// The label to show for an import summary key: a category id, or —
+  /// from a legacy single-JSON export — a category's English label.
+  /// Anything unknown is shown as it is.
+  static String displayLabelFor(String idOrLabel) {
+    for (final category in categories) {
+      if (category.id == idOrLabel || category.label == idOrLabel) {
+        return category.displayLabel;
+      }
+    }
+    return idOrLabel;
+  }
 
   /// Ids of the settings categories, in [UiSettingsExport.categories]
   /// order (the two tables are index-aligned).
@@ -486,8 +530,7 @@ class StateExport {
           extracted, archiveBytes, 'bytes', force: true);
 
       if (!File(path.join(staging.path, 'manifest.json')).existsSync()) {
-        throw const FormatException(
-            'No 白い熊 辞書 state export found in that file.');
+        throw FormatException(t.ui_no_state_export);
       }
 
       // ---- settings ----

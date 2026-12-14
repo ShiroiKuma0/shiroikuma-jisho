@@ -16,10 +16,9 @@ class PlayAudioAction extends QuickAction {
   PlayAudioAction()
       : super(
           uniqueKey: key,
-          label: 'Play Audio',
+          label: () => t.hm_action_play_audio_label,
           description:
-              'Attempts to play audio based on the Audio enhancements. The auto'
-              ' is the top priority.',
+              () => t.hm_action_play_audio_desc,
           icon: Icons.play_circle,
         );
 

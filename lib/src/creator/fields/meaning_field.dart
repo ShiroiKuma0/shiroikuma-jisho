@@ -4,6 +4,7 @@ import 'package:shiroikumanojisho/creator.dart';
 import 'package:shiroikumanojisho/dictionary.dart';
 import 'package:shiroikumanojisho/models.dart';
 import 'package:collection/collection.dart';
+import 'package:shiroikumanojisho/i18n/strings.g.dart';
 
 /// Used to return a formatted text from multiple dictionary entries.
 class MeaningField extends Field {
@@ -11,8 +12,8 @@ class MeaningField extends Field {
   MeaningField._privateConstructor()
       : super(
           uniqueKey: key,
-          label: 'Meaning',
-          description: 'All dictionary definitions of a term.',
+          label: () => t.hm_field_meaning_label,
+          description: () => t.hm_field_meaning_desc,
           icon: Icons.translate_rounded,
         );
 

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shiroikumanojisho/creator.dart';
 import 'package:shiroikumanojisho/dictionary.dart';
 import 'package:shiroikumanojisho/models.dart';
+import 'package:shiroikumanojisho/i18n/strings.g.dart';
 
 /// Used to track the current sentence context from the current playing media
 /// in the application.
@@ -11,9 +12,9 @@ class SentenceField extends Field {
   SentenceField._privateConstructor()
       : super(
           uniqueKey: key,
-          label: 'Sentence',
+          label: () => t.hm_field_sentence_label,
           description:
-              'Subtitles, book excerpts and other contextual information.',
+              () => t.hm_field_sentence_desc,
           icon: Icons.format_align_center,
         );
 

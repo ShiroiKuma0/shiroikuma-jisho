@@ -47,8 +47,8 @@ class MassifExampleSentencesEnhancement extends Enhancement {
   MassifExampleSentencesEnhancement()
       : super(
           uniqueKey: key,
-          label: 'Massif Example Sentences',
-          description: 'Get curated example sentences via Massif.',
+          label: () => t.hm_enh_massif_example_sentences_label,
+          description: () => t.hm_enh_massif_example_sentences_desc,
           icon: Icons.article,
           field: TermField.instance,
         );

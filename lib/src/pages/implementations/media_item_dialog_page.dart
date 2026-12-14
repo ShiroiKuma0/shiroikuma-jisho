@@ -213,9 +213,8 @@ class _MediaItemDialogPageState extends BasePageState<MediaItemDialogPage> {
       builder: (dialogContext) => PillDialog(
         title: Text(title),
         content: Text(
-          'Delete this from ${mediaSource.getLocalisedSourceName(appModel)}? '
-          'Its reading position and per-book settings go with it. '
-          'This cannot be undone.',
+          t.hm_delete_media_confirm(
+              source: mediaSource.getLocalisedSourceName(appModel)),
         ),
         actions: [
           TextButton(
@@ -243,7 +242,7 @@ class _MediaItemDialogPageState extends BasePageState<MediaItemDialogPage> {
     );
 
     if (!deleted) {
-      Fluttertoast.showToast(msg: 'Could not delete $title.');
+      Fluttertoast.showToast(msg: t.hm_could_not_delete(title: title));
       return;
     }
 

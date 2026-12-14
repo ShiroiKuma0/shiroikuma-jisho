@@ -4,6 +4,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:shiroikumanojisho/creator.dart';
 import 'package:shiroikumanojisho/models.dart';
 import 'package:shiroikumanojisho/dictionary.dart';
+import 'package:shiroikumanojisho/i18n/strings.g.dart';
 
 /// An enhancement that calls the native share API for sharing word details.
 class ShareAction extends QuickAction {
@@ -11,8 +12,8 @@ class ShareAction extends QuickAction {
   ShareAction()
       : super(
           uniqueKey: key,
-          label: 'Share',
-          description: 'Share the details of a dictionary term.',
+          label: () => t.hm_action_share_label,
+          description: () => t.hm_action_share_desc,
           icon: Icons.share,
         );
 

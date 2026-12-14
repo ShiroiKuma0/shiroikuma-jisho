@@ -13,6 +13,7 @@ import 'package:html/parser.dart' as parser;
 import 'package:html/dom.dart' as dom;
 import 'package:http/http.dart' as http;
 import 'package:shiroikumanojisho/pages.dart';
+import 'package:shiroikumanojisho/i18n/strings.g.dart';
 
 /// An entity used to neatly return and organise results fetched from Forvo.
 class ForvoResult {
@@ -35,8 +36,8 @@ class ForvoAudioEnhancement extends AudioEnhancement {
   ForvoAudioEnhancement()
       : super(
           uniqueKey: key,
-          label: 'Forvo Audio',
-          description: 'Get word audio from Forvo.',
+          label: () => t.hm_enh_forvo_audio_label,
+          description: () => t.hm_enh_forvo_audio_desc,
           icon: Icons.spatial_audio_off,
           field: AudioField.instance,
         );

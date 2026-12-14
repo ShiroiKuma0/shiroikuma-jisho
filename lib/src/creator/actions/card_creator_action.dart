@@ -5,6 +5,7 @@ import 'package:shiroikumanojisho/creator.dart';
 import 'package:shiroikumanojisho/dictionary.dart';
 import 'package:shiroikumanojisho/models.dart';
 import 'package:shiroikumanojisho/pages.dart';
+import 'package:shiroikumanojisho/i18n/strings.g.dart';
 
 /// An enhancement used effectively as a shortcut for opening the Card Creator.
 class CardCreatorAction extends QuickAction {
@@ -12,10 +13,9 @@ class CardCreatorAction extends QuickAction {
   CardCreatorAction()
       : super(
           uniqueKey: key,
-          label: 'Card Creator',
+          label: () => t.hm_action_card_creator_label,
           description:
-              'Create a card with the selected dictionary entry parameters and'
-              ' edit before export.',
+              () => t.hm_action_card_creator_desc,
           icon: Icons.note_add,
           showInSingleDictionary: true,
         );

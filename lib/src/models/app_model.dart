@@ -1114,6 +1114,32 @@ class AppModel with ChangeNotifier {
     notifyListeners();
   }
 
+  /// The order of the search-tool pills under the dictionary's search
+  /// bar, as tool identifiers; empty until a pill has been dragged.
+  List<String> get searchToolsOrder {
+    final dynamic raw = _preferences.get(
+      'dictionary_search_tools_order',
+      defaultValue: const <String>[],
+    );
+    return raw is List ? raw.map((e) => e.toString()).toList() : <String>[];
+  }
+
+  set searchToolsOrder(List<String> value) {
+    _preferences.put('dictionary_search_tools_order', value);
+    notifyListeners();
+  }
+
+  /// Whether the cells of the kanji finder's table show a reading and a
+  /// meaning beside the kanji.
+  bool get kanjiFinderShowReadings =>
+      _preferences.get('kanji_finder_show_readings', defaultValue: false)
+          as bool;
+
+  set kanjiFinderShowReadings(bool value) {
+    _preferences.put('kanji_finder_show_readings', value);
+    notifyListeners();
+  }
+
   /// Whether reader audio toolbar button [id] is currently hidden.
   bool isReaderToolbarItemHidden(String id) {
     return hiddenReaderToolbarItems.contains(id);
@@ -1734,6 +1760,7 @@ class AppModel with ChangeNotifier {
     /// Initialise persistent key-value store.
     await Hive.initFlutter();
     _preferences = await Hive.openBox('appModel');
+    applyAppLanguage();
     uiTheme = UiThemeSettings(box: _preferences, notify: notifyListeners);
     await uiTheme.loadExternalFonts();
     migrateDictionaryFontSizeDefaults();
@@ -2005,14 +2032,48 @@ class AppModel with ChangeNotifier {
     return dictionaryFormats[lastDictionaryFormatName]!;
   }
 
-  /// Get the current app locale from persisted preferences.
-  Locale get appLocale {
-    String defaultLocaleTag = locales.values.first.toLanguageTag();
-    String localeTag =
-        _preferences.get('app_locale', defaultValue: defaultLocaleTag);
+  /// The language the app itself is shown in: a language tag (`ja`,
+  /// `en`), or empty to follow the phone.
+  String get appLanguage =>
+      _preferences.get('app_language', defaultValue: '') as String;
 
-    return locales[localeTag]!;
+  /// The languages the app is translated into, in the order of the
+  /// language dialog.
+  static const List<String> appLanguages = ['ja', 'en'];
+
+  /// Show the app in the stored language. Called once the preferences
+  /// are open, before the first frame, and after every change.
+  void applyAppLanguage() {
+    final String tag = appLanguage;
+    if (tag.isEmpty) {
+      LocaleSettings.setLocale(AppLocaleUtils.findDeviceLocale());
+    } else {
+      LocaleSettings.setLocaleRaw(tag);
+    }
   }
+
+  /// Store [tag] as the app's language (empty for the phone's), switch
+  /// to it and redraw every screen that is open.
+  Future<void> setAppLanguage(String tag) async {
+    await _preferences.put('app_language', tag);
+    applyAppLanguage();
+    notifyListeners();
+    // Texts read the global translations when they build, and widgets
+    // that are constant never build again by themselves.
+    void rebuild(Element element) {
+      element.markNeedsBuild();
+      element.visitChildren(rebuild);
+    }
+
+    WidgetsBinding.instance.rootElement?.visitChildren(rebuild);
+  }
+
+  /// The locale the app is shown in, for code that wants a [Locale]
+  /// (the audio and caption language of a video). It follows
+  /// [appLanguage]; the old “App locale” setting is gone.
+  Locale get appLocale => LocaleSettings.currentLocale == AppLocale.ja
+      ? const Locale('ja', 'JP')
+      : locales.values.first;
 
   /// Get the last selected model from persisted preferences.
   String? get lastSelectedModel {
@@ -2068,12 +2129,6 @@ class AppModel with ChangeNotifier {
     if (indexPrewarmMode == IndexPrewarmMode.onAppLaunch) {
       prewarmIndex();
     }
-  }
-
-  /// Persist a new app locale in preferences.
-  Future<void> setAppLocale(String localeTag) async {
-    await _preferences.put('appf_locale', localeTag);
-    notifyListeners();
   }
 
   /// Persist a new last selected dictionary format. This is called when the
@@ -2337,6 +2392,78 @@ class AppModel with ChangeNotifier {
         ),
       );
       // Cached results for Latin queries predate the index.
+      clearDictionaryResultsCache();
+      return true;
+    } catch (e) {
+      progressNotifier.value = '$e';
+      await Future.delayed(const Duration(seconds: 3), () {});
+      return false;
+    } finally {
+      port.close();
+    }
+  }
+
+  /// Example sentences whose Japanese contains [query], or whose English
+  /// contains every word of it; shortest first, at most [limit].
+  Future<List<ExampleSentence>> searchExampleSentences(
+    String query, {
+    int limit = 200,
+  }) async {
+    final String text = query.trim();
+    if (text.isEmpty) return const [];
+    final bool latin = RegExp(r"^[\x00-\x7F]+$").hasMatch(text);
+    final List<String> words = latin
+        ? text.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList()
+        : [text];
+    final List<ExampleSentence> rows = latin
+        ? await _database.exampleSentences
+              .filter()
+              .allOf<String, dynamic>(
+                words,
+                (q, word) => q.englishContains(word, caseSensitive: false),
+              )
+              .limit(limit * 4)
+              .findAll()
+        : await _database.exampleSentences
+              .filter()
+              .japaneseContains(text)
+              .limit(limit * 4)
+              .findAll();
+    rows.sort((a, b) => a.japanese.length.compareTo(b.japanese.length));
+    return rows.length > limit ? rows.sublist(0, limit) : rows;
+  }
+
+  /// Whether pattern searches (a search mode, wildcards, a regular
+  /// expression) are offered: Japanese only.
+  bool get patternSearchAvailable => dictionaryLanguage.languageCode == 'ja';
+
+  /// Whether the list of headwords and readings that pattern searches
+  /// scan exists for the dictionaries now installed.
+  bool get termPatternIndexCurrent => TermPatternIndex.isCurrent(
+    _databaseDirectory.path,
+    TermPatternIndex.signatureOf(dictionaries),
+  );
+
+  /// Build that list in a worker isolate, reporting through
+  /// [progressNotifier]. Returns whether it finished.
+  Future<bool> buildTermPatternIndex({
+    required ValueNotifier<String> progressNotifier,
+  }) async {
+    final ReceivePort port = ReceivePort();
+    port.listen((message) => progressNotifier.value = '$message');
+    try {
+      await compute(
+        buildTermPatternIndexHelper,
+        TermPatternIndexParams(
+          signature: TermPatternIndex.signatureOf(dictionaries),
+          progressLabel: t.pattern_index_progress(
+            done: '{done}',
+            total: '{total}',
+          ),
+          sendPort: port.sendPort,
+          directoryPath: _databaseDirectory.path,
+        ),
+      );
       clearDictionaryResultsCache();
       return true;
     } catch (e) {
@@ -3035,6 +3162,8 @@ class AppModel with ChangeNotifier {
   Future<DictionarySearchResult> searchDictionary({
     required String searchTerm,
     required bool searchWithWildcards,
+    DictionarySearchMode searchMode = DictionarySearchMode.auto,
+    SearchFilters filters = const SearchFilters(),
     int? overrideMaximumTerms,
     bool useCache = true,
     bool Function()? isStale,
@@ -3045,7 +3174,8 @@ class AppModel with ChangeNotifier {
     // Keyed by language too: the same term means different things under
     // the 日本語辞書 launch and the book's language.
     final String cacheKey =
-        '${dictionaryLanguage.languageCode}/$searchTerm/$overrideMaximumTerms';
+        '${dictionaryLanguage.languageCode}/${searchMode.name}/'
+        '${filters.key}/$searchTerm/$overrideMaximumTerms';
     if (_dictionarySearchCache[cacheKey] != null && useCache) {
       if (kLookupTrace) lookupTrace('searchDictionary cache-hit $cacheKey');
       if (_kSearchPerfLogging) {
@@ -3104,8 +3234,12 @@ class AppModel with ChangeNotifier {
       searchTerm: searchTerm,
       directoryPath: _databaseDirectory.path,
       maximumDictionarySearchResults: maximumDictionarySearchResults,
-      maximumDictionaryTermsInResult: overrideMaximumTerms ?? maximumTerms,
+      // Filters narrow the results afterwards, so more are fetched.
+      maximumDictionaryTermsInResult: filters.isActive
+          ? ((overrideMaximumTerms ?? maximumTerms) * 8).clamp(120, 400)
+          : overrideMaximumTerms ?? maximumTerms,
       searchWithWildcards: searchWithWildcards,
+      searchMode: searchMode,
       enabledDictionaryIds: languageDictIds,
       sendPort: _searchWorkerReceivePort!.sendPort,
     );
@@ -3162,12 +3296,23 @@ class AppModel with ChangeNotifier {
 
     // Phase 2+: post-processing on the main isolate, split phase by
     // phase inside `_buildSearchResultFromData`.
-    final result = await _buildSearchResultFromData(
+    DictionarySearchResult result = await _buildSearchResultFromData(
       data: data,
       originalSearchTerm: searchTerm,
       perfWorkerMs: workerMs,
       perfTotal: total,
     );
+    if (filters.isActive) {
+      result = DictionarySearchResult(
+        id: result.id,
+        searchTerm: result.searchTerm,
+        bestLength: result.bestLength,
+        headings: filters.apply(
+          result.headings,
+          overrideMaximumTerms ?? maximumTerms,
+        ),
+      );
+    }
 
     if (kLookupTrace) {
       lookupTrace('searchDictionary built total=${total.elapsedMilliseconds}ms '

@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:isar_community/isar.dart';
 import 'package:shiroikumanojisho/dictionary.dart';
 import 'package:shiroikumanojisho/models.dart';
+import 'package:shiroikumanojisho/i18n/strings.g.dart';
 
 /// Named word lists: storage helpers over [WordList] and [WordListEntry],
 /// plus the CSV/TSV a list exports to.
@@ -10,7 +11,7 @@ class WordLists {
 
   /// The list made on first use, so the ★ button always has somewhere
   /// to put a word.
-  static const String defaultName = 'Favourites';
+  static String get defaultName => t.hm_word_list_default_name;
 
   /// Every list, oldest first; creates [defaultName] when there are none.
   static List<WordList> all(Isar db) {

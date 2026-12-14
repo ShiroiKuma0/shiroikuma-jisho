@@ -13,8 +13,8 @@ class AddToListAction extends QuickAction {
   AddToListAction()
       : super(
           uniqueKey: key,
-          label: 'Add To List',
-          description: 'Save the word to one or more named word lists.',
+          label: () => t.hm_action_add_to_list_label,
+          description: () => t.hm_action_add_to_list_desc,
           icon: Icons.star,
         );
 

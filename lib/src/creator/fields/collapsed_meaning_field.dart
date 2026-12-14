@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shiroikumanojisho/creator.dart';
 import 'package:shiroikumanojisho/dictionary.dart';
 import 'package:shiroikumanojisho/models.dart';
+import 'package:shiroikumanojisho/i18n/strings.g.dart';
 
 /// Used to return a formatted text from hidden dictionary entries from
 /// collapsed dictionaries only.
@@ -11,9 +12,8 @@ class CollapsedMeaningField extends Field {
   CollapsedMeaningField._privateConstructor()
       : super(
           uniqueKey: key,
-          label: 'Collapsed Meaning',
-          description: 'Dictionary definitions only from collapsed'
-              ' dictionaries.',
+          label: () => t.hm_field_collapsed_meaning_label,
+          description: () => t.hm_field_collapsed_meaning_desc,
           icon: Icons.close_fullscreen,
         );
 

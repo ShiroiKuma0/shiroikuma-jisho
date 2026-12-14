@@ -22,6 +22,7 @@ import 'package:shiroikumanojisho/dictionary.dart';
 import 'package:shiroikumanojisho/language.dart';
 import 'package:shiroikumanojisho/media.dart';
 import 'package:shiroikumanojisho/models.dart';
+import 'package:shiroikumanojisho/i18n/strings.g.dart';
 import 'package:shiroikumanojisho/src/utils/components/folder_file_picker.dart';
 import 'package:shiroikumanojisho/src/utils/misc/app_backup_restore.dart' show AppBackupRestore;
 import 'package:shiroikumanojisho/src/utils/misc/browser_bookmark.dart';
@@ -230,7 +231,7 @@ class AppExportImport {
     // Six major steps: stage, isar, hive, ttu, dictResources, zip.
     // Manifest is folded into the staging step (cheap).
     final tracker = LongOpProgressTracker(
-      operation: 'Exporting',
+      operation: t.hm_op_exporting,
       totalSteps: 6,
     );
     if (context != null) {
@@ -262,7 +263,7 @@ class AppExportImport {
 
     try {
       log.write('=== export start ===');
-      tracker.step('Setting up staging...');
+      tracker.step(t.hm_setting_up_staging);
 
       // The finished ZIP goes wherever the caller asked. Staging does
       // NOT: /storage/emulated/0 is /dev/fuse, so every write crosses a
@@ -295,7 +296,7 @@ class AppExportImport {
       // Writing manifest is folded into the staging step — it is
       // a single small file and not worth its own user-visible
       // step counter slot.
-      tracker.detail('Writing manifest...');
+      tracker.detail(t.hm_writing_manifest);
       final manifest = <String, dynamic>{
         'bundle_schema': _bundleSchemaVersion,
         'created_at': DateTime.now().toIso8601String(),
@@ -314,7 +315,7 @@ class AppExportImport {
       if (await shouldCancel?.call() ?? false) {
         throw const StateExportCancelled();
       }
-      tracker.step('Exporting database...');
+      tracker.step(t.hm_exporting_database);
       final isarDir = Directory(path.join(staging.path, 'isar'));
       isarDir.createSync(recursive: true);
       if (portable) {
@@ -333,7 +334,7 @@ class AppExportImport {
         // this as the way to back one up, it is independent of row
         // count, and it carries every collection — including
         // MessageItem, which the JSONL path never dumped.
-        tracker.detail('Copying database...');
+        tracker.detail(t.hm_copying_database);
         final isarFile = File(path.join(staging.path, _isarFileEntry));
         // Isar's copyToFile blocks this isolate for its whole duration,
         // so nothing here — not a Timer, not the tracker — can report
@@ -351,7 +352,7 @@ class AppExportImport {
         await onWatchFile?.call(
           isarFile.path,
           expectedBytes,
-          'Copying database',
+          t.hm_copying_database_label,
         );
         try {
           await appModel.database.copyToFile(isarFile.path);
@@ -360,7 +361,7 @@ class AppExportImport {
         }
         final copiedBytes = isarFile.statSync().size;
         tracker.detail(
-          'Copied database (${_humanBytes(copiedBytes)})',
+          t.hm_copied_database(size: _humanBytes(copiedBytes)),
           current: copiedBytes,
           total: copiedBytes,
           unit: 'bytes',
@@ -376,7 +377,7 @@ class AppExportImport {
       if (await shouldCancel?.call() ?? false) {
         throw const StateExportCancelled();
       }
-      tracker.step('Exporting preferences...');
+      tracker.step(t.hm_exporting_preferences);
       final hiveDir = Directory(path.join(staging.path, 'hive'));
       hiveDir.createSync(recursive: true);
       await _exportHive(appModel, hiveDir, log);
@@ -385,14 +386,16 @@ class AppExportImport {
       if (await shouldCancel?.call() ?? false) {
         throw const StateExportCancelled();
       }
-      tracker.step('Exporting books...');
+      tracker.step(t.hm_exporting_books);
       final ttuRoot = Directory(path.join(staging.path, 'ttu'));
       ttuRoot.createSync(recursive: true);
       final langs = appModel.languages.values.toList();
       for (var i = 0; i < langs.length; i++) {
         final lang = langs[i];
-        tracker.detail(
-            'Exporting books: ${lang.languageCode} (${i + 1}/${langs.length})...');
+        tracker.detail(t.hm_exporting_books_lang(
+            language: lang.languageCode,
+            current: i + 1,
+            total: langs.length));
         try {
           final out = Directory(path.join(ttuRoot.path, lang.languageCode));
           out.createSync(recursive: true);
@@ -407,7 +410,7 @@ class AppExportImport {
       if (await shouldCancel?.call() ?? false) {
         throw const StateExportCancelled();
       }
-      tracker.step('Copying dictionary resources...');
+      tracker.step(t.hm_copying_dict_resources);
       final dictResSrc = Directory(
           path.join(appModel.appDirectory.path, 'dictionaryResources'));
       if (dictResSrc.existsSync()) {
@@ -420,8 +423,8 @@ class AppExportImport {
           onProgress: (copied, total) {
             final fmt = NumberFormat.decimalPattern();
             tracker.detail(
-              'Copying dictionary resources... '
-              '(${fmt.format(copied)}/${fmt.format(total)})',
+              t.hm_copying_dict_resources_progress(
+                  copied: fmt.format(copied), total: fmt.format(total)),
               current: copied,
               total: total,
               unit: 'ファイル',
@@ -452,8 +455,10 @@ class AppExportImport {
           dst,
           onProgress: (copied, total) {
             final fmt = NumberFormat.decimalPattern();
-            tracker.detail('Copying $dirName... '
-                '(${fmt.format(copied)}/${fmt.format(total)})');
+            tracker.detail(t.hm_copying_named_progress(
+                name: dirName,
+                copied: fmt.format(copied),
+                total: fmt.format(total)));
           },
         );
         manifest['has_$dirName'] = true;
@@ -478,7 +483,7 @@ class AppExportImport {
       if (await shouldCancel?.call() ?? false) {
         throw const StateExportCancelled();
       }
-      tracker.step('Compressing...');
+      tracker.step(t.hm_compressing);
       final zipName = 'shiroikuma-jisho-export_$timestamp.zip';
       final zipFile = File(path.join(tmpRoot.path, zipName));
       if (zipFile.existsSync()) zipFile.deleteSync();
@@ -494,7 +499,8 @@ class AppExportImport {
           .whereType<File>()
           .fold<int>(0, (sum, file) => sum + file.lengthSync());
       log.write('staging total: $stagingBytes bytes');
-      await onWatchFile?.call(zipFile.path, stagingBytes, 'Compressing');
+      await onWatchFile?.call(
+          zipFile.path, stagingBytes, t.hm_compressing_label);
       try {
         await ZipFile.createFromDirectory(
           sourceDir: staging,
@@ -507,7 +513,8 @@ class AppExportImport {
             // lively even on slow Android flash where compression
             // of a multi-GB staging dir can take several minutes.
             tracker.detail(
-              'Compressing... (${progressPercent.toStringAsFixed(0)}%)',
+              t.hm_compressing_percent(
+                  percent: progressPercent.toStringAsFixed(0)),
               current: progressPercent.round(),
               total: 100,
               unit: '%',
@@ -520,7 +527,7 @@ class AppExportImport {
       }
       final zipBytes = zipFile.statSync().size;
       tracker.detail(
-        'Compressed (${_humanBytes(zipBytes)})',
+        t.hm_compressed(size: _humanBytes(zipBytes)),
         current: zipBytes,
         total: zipBytes,
         unit: 'bytes',
@@ -531,16 +538,17 @@ class AppExportImport {
       // On Boox flash a 3+ GB staging dir takes 30+ seconds to
       // recursively delete; without per-file progress the dialog
       // looks frozen at "Cleaning up..." for the whole duration.
-      tracker.detail('Cleaning up...');
+      tracker.detail(t.hm_cleaning_up);
       try {
         await _deleteDirectoryWithProgress(
           staging,
-          onPhase: (phase) => tracker.detail('Cleaning up: $phase'),
+          onPhase: (phase) =>
+              tracker.detail(t.hm_cleaning_up_phase(phase: phase)),
           onProgress: (deleted, total) {
             final fmt = NumberFormat.decimalPattern();
             tracker.detail(
-              'Cleaning up: '
-              '(${fmt.format(deleted)}/${fmt.format(total)})',
+              t.hm_cleaning_up_progress(
+                  deleted: fmt.format(deleted), total: fmt.format(total)),
               current: deleted,
               total: total,
               unit: 'ファイル',
@@ -562,11 +570,8 @@ class AppExportImport {
         showDialog(
           context: context,
           builder: (ctx) => PillDialog(
-            title: const Text('Export complete'),
-            content: Text(
-                'Saved to:\n${zipFile.path}\n\n'
-                'Move this file to the destination device and use '
-                '"Import data" to restore it there.'),
+            title: Text(t.hm_export_complete),
+            content: Text(t.hm_export_complete_body(path: zipFile.path)),
             actions: [
               TextButton(
                 onPressed: () {
@@ -574,11 +579,11 @@ class AppExportImport {
                     files: [XFile(zipFile.path, mimeType: 'application/zip')],
                   ));
                 },
-                child: const Text('Share'),
+                child: Text(t.share),
               ),
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('OK'),
+                child: Text(t.hm_ok),
               ),
             ],
           ),
@@ -606,12 +611,13 @@ class AppExportImport {
         showDialog(
           context: context,
           builder: (ctx) => PillDialog(
-            title: const Text('Export failed'),
-            content: Text('$e\n\nLog: ${log.logPath}'),
+            title: Text(t.hm_export_failed),
+            content:
+                Text(t.hm_error_with_log(error: '$e', log: log.logPath)),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('OK'),
+                child: Text(t.hm_ok),
               ),
             ],
           ),
@@ -663,7 +669,7 @@ class AppExportImport {
               appModel: appModel,
               allowedExtensions: const ['.zip'],
               fileIcon: Icons.unarchive,
-              title: 'Pick export bundle',
+              title: t.hm_pick_export_bundle,
               initialDir: '/storage/emulated/0/tmp',
             ),
           ),
@@ -689,24 +695,20 @@ class AppExportImport {
           : await showDialog<bool>(
               context: context,
               builder: (ctx) => PillDialog(
-                title: const Text('Import bundle'),
+                title: Text(t.hm_import_bundle),
                 content: Text(
-                  'Import from:\n${path.basename(bundlePath!)}\n\n'
-                  'This will REPLACE all current dictionaries, books, '
-                  'reading progress, AnkiMappings, audio history, and '
-                  'preferences. The app will close after import.\n\n'
-                  'Continue?',
+                  t.hm_import_confirm(name: path.basename(bundlePath!)),
                 ),
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.pop(ctx, false),
-                    child: const Text('Cancel'),
+                    child: Text(t.cancel),
                   ),
                   TextButton(
                     onPressed: () => Navigator.pop(ctx, true),
-                    child: const Text(
-                      'Import',
-                      style: TextStyle(color: Colors.red),
+                    child: Text(
+                      t.hm_import,
+                      style: const TextStyle(color: Colors.red),
                     ),
                   ),
                 ],
@@ -725,7 +727,7 @@ class AppExportImport {
       // finishes instantly (path heuristic only — real remap, when
       // needed, is interactive and runs after the dialog closes).
       final tracker = LongOpProgressTracker(
-        operation: 'Importing',
+        operation: t.hm_op_importing,
         totalSteps: 7,
       );
       if (context != null) {
@@ -753,7 +755,7 @@ class AppExportImport {
 
       // Extract on shared storage so we do not contend with the app
       // data partition during the actual restore phase.
-      tracker.step('Extracting bundle...');
+      tracker.step(t.hm_extracting_bundle);
       final ts = DateFormat('yyyy-MM-dd_HH-mm-ss').format(DateTime.now());
       // App-private, and deliberately NOT the cache directory.
       //
@@ -782,7 +784,8 @@ class AppExportImport {
         destinationDir: extractDir,
         onExtracting: (zipEntry, progressPercent) {
           tracker.detail(
-            'Extracting bundle... (${progressPercent.toStringAsFixed(0)}%)',
+            t.hm_extracting_bundle_percent(
+                percent: progressPercent.toStringAsFixed(0)),
             current: progressPercent.round(),
             total: 100,
             unit: '%',
@@ -793,23 +796,22 @@ class AppExportImport {
       log.write('extract complete');
 
       // ---- manifest sanity check ----
-      tracker.step('Reading manifest...');
+      tracker.step(t.hm_reading_manifest);
       final manifestFile = File(path.join(extractDir.path, 'manifest.json'));
       if (!manifestFile.existsSync()) {
-        throw 'Bundle is missing manifest.json — not a valid export';
+        throw t.hm_bundle_missing_manifest;
       }
       final manifest = jsonDecode(await manifestFile.readAsString())
           as Map<String, dynamic>;
       final bundleSchema = manifest['bundle_schema'] as int? ?? 0;
       if (bundleSchema != _bundleSchemaVersion) {
-        throw 'Bundle schema version $bundleSchema is not supported '
-            '(expected $_bundleSchemaVersion). Export from a matching '
-            'app version.';
+        throw t.hm_bundle_schema_unsupported(
+            version: bundleSchema, expected: _bundleSchemaVersion);
       }
       log.write('manifest ok, ts=${manifest["created_at"]}');
 
       // ---- isar restore ----
-      tracker.step('Restoring database...');
+      tracker.step(t.hm_restoring_database);
       final isarDir = Directory(path.join(extractDir.path, 'isar'));
       // A bundle carries the database one of two ways. A raw file copy
       // is swapped in at the very end, once Isar has been closed —
@@ -820,32 +822,30 @@ class AppExportImport {
         final expected = _isarStamp();
         final mismatch = <String>[
           if (isarStamp['abi'] != expected['abi'])
-            'architecture (bundle ${isarStamp['abi']}, '
-                'this device ${expected['abi']})',
+            t.hm_mismatch_architecture(
+                bundle: '${isarStamp['abi']}', device: '${expected['abi']}'),
           if (isarStamp['isar_version'] != expected['isar_version'])
-            'Isar version (bundle ${isarStamp['isar_version']}, '
-                'this build ${expected['isar_version']})',
+            t.hm_mismatch_isar_version(
+                bundle: '${isarStamp['isar_version']}',
+                device: '${expected['isar_version']}'),
           if (!const DeepCollectionEquality().equals(
             (isarStamp['schemas'] as List?)?.cast<String>(),
             expected['schemas'],
           ))
-            'database schema',
+            t.hm_mismatch_schema,
         ];
         if (mismatch.isNotEmpty) {
           // Refuse rather than half-open it: an Isar file from a
           // different architecture or schema is not readable, and
           // trying would corrupt what is already here.
           throw StateError(
-            'This bundle carries a raw database that does not match '
-            'this device — ${mismatch.join('; ')}. Re-export it with '
-            'the portable option from the source device.',
+            t.hm_bundle_raw_db_mismatch(details: mismatch.join('; ')),
           );
         }
         stagedIsarFile = File(path.join(extractDir.path, _isarFileEntry));
         if (!stagedIsarFile.existsSync()) {
           throw StateError(
-            'Bundle declares a raw database but does not '
-            'contain $_isarFileEntry.',
+            t.hm_bundle_raw_db_missing(name: _isarFileEntry),
           );
         }
         log.write(
@@ -867,7 +867,7 @@ class AppExportImport {
       }
 
       // ---- hive restore ----
-      tracker.step('Restoring preferences...');
+      tracker.step(t.hm_restoring_preferences);
       final hiveDir = Directory(path.join(extractDir.path, 'hive'));
       if (hiveDir.existsSync()) {
         await _importHive(appModel, hiveDir, log);
@@ -876,7 +876,7 @@ class AppExportImport {
       }
 
       // ---- dictionaryResources passthrough ----
-      tracker.step('Restoring dictionary resources...');
+      tracker.step(t.hm_restoring_dict_resources);
       final dictResSrc =
           Directory(path.join(extractDir.path, 'dictionaryResources'));
       if (dictResSrc.existsSync()) {
@@ -887,16 +887,16 @@ class AppExportImport {
           // thousands of files (per-dictionary audio, images, etc.)
           // and the sync delete blocks the UI thread for tens of
           // seconds.
-          tracker.detail('Clearing existing dictionary resources...');
+          tracker.detail(t.hm_clearing_dict_resources);
           await _deleteDirectoryWithProgress(
             dictResDst,
             onPhase: (phase) => tracker.detail(
-                'Clearing existing dictionary resources: $phase'),
+                t.hm_clearing_dict_resources_phase(phase: phase)),
             onProgress: (deleted, total) {
               final fmt = NumberFormat.decimalPattern();
               tracker.detail(
-                'Clearing existing dictionary resources: '
-                '(${fmt.format(deleted)}/${fmt.format(total)})',
+                t.hm_clearing_dict_resources_progress(
+                    deleted: fmt.format(deleted), total: fmt.format(total)),
                 current: deleted,
                 total: total,
                 unit: 'ファイル',
@@ -911,8 +911,8 @@ class AppExportImport {
           onProgress: (copied, total) {
             final fmt = NumberFormat.decimalPattern();
             tracker.detail(
-              'Restoring dictionary resources... '
-              '(${fmt.format(copied)}/${fmt.format(total)})',
+              t.hm_restoring_dict_resources_progress(
+                  copied: fmt.format(copied), total: fmt.format(total)),
               current: copied,
               total: total,
               unit: 'ファイル',
@@ -942,22 +942,25 @@ class AppExportImport {
           dst,
           onProgress: (copied, total) {
             final fmt = NumberFormat.decimalPattern();
-            tracker.detail('Restoring $dirName... '
-                '(${fmt.format(copied)}/${fmt.format(total)})');
+            tracker.detail(t.hm_restoring_named_progress(
+                name: dirName,
+                copied: fmt.format(copied),
+                total: fmt.format(total)));
           },
         );
         log.write('$dirName restored');
       }
 
       // ---- per-language TTU IndexedDB ----
-      tracker.step('Restoring books...');
+      tracker.step(t.hm_restoring_books);
       final ttuLanguages = (manifest['ttu_languages'] as List?)
               ?.cast<String>() ??
           const <String>[];
       for (var i = 0; i < ttuLanguages.length; i++) {
         final code = ttuLanguages[i];
         tracker.detail(
-          'Restoring books: $code (${i + 1}/${ttuLanguages.length})...',
+          t.hm_restoring_books_lang(
+              language: code, current: i + 1, total: ttuLanguages.length),
           current: i + 1,
           total: ttuLanguages.length,
           unit: '言語',
@@ -996,7 +999,7 @@ class AppExportImport {
       }
 
       // ---- audio path remap ----
-      tracker.step('Checking audio paths...');
+      tracker.step(t.hm_checking_audio_paths);
       // Pointless before a file swap: the live instance still holds the
       // OLD media items, so anything collected here describes data that
       // is about to be replaced.
@@ -1110,16 +1113,17 @@ class AppExportImport {
       // restore succeeded, then the swap failed with ENOENT on a tree
       // that had just been erased, and the whole restore was reported
       // as failed.
-      tracker.detail('Cleaning up...');
+      tracker.detail(t.hm_cleaning_up);
       try {
         await _deleteDirectoryWithProgress(
           extractDir,
-          onPhase: (phase) => tracker.detail('Cleaning up: $phase'),
+          onPhase: (phase) =>
+              tracker.detail(t.hm_cleaning_up_phase(phase: phase)),
           onProgress: (deleted, total) {
             final fmt = NumberFormat.decimalPattern();
             tracker.detail(
-              'Cleaning up: '
-              '(${fmt.format(deleted)}/${fmt.format(total)})',
+              t.hm_cleaning_up_progress(
+                  deleted: fmt.format(deleted), total: fmt.format(total)),
               current: deleted,
               total: total,
               unit: 'ファイル',
@@ -1144,7 +1148,7 @@ class AppExportImport {
         return;
       }
 
-      Fluttertoast.showToast(msg: 'Import complete. Closing app...');
+      Fluttertoast.showToast(msg: t.hm_import_complete_closing);
       // Bumped from 2s to 4s — gives the OS extra time to drain
       // its dirty page cache before we kill the process. The
       // WebView IDB writes done during the TTU import phase are
@@ -1176,12 +1180,13 @@ class AppExportImport {
         showDialog(
           context: context,
           builder: (ctx) => PillDialog(
-            title: const Text('Import failed'),
-            content: Text('$e\n\nLog: ${log.logPath}'),
+            title: Text(t.hm_import_failed),
+            content:
+                Text(t.hm_error_with_log(error: '$e', log: log.logPath)),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('OK'),
+                child: Text(t.hm_ok),
               ),
             ],
           ),
@@ -1245,7 +1250,7 @@ class AppExportImport {
       'word_list_entries': await db.wordListEntrys.count(),
     };
 
-    tracker.detail('Exporting dictionaries...');
+    tracker.detail(t.hm_exporting_dictionaries);
     await _dumpJsonl(
       File(path.join(outDir.path, 'dictionaries.jsonl')),
       db.dictionarys,
@@ -1253,7 +1258,7 @@ class AppExportImport {
       log,
     );
 
-    tracker.detail('Exporting dictionary entries...');
+    tracker.detail(t.hm_exporting_dict_entries);
     await _dumpJsonlPaged<DictionaryEntry>(
       File(path.join(outDir.path, 'dictionary_entries.jsonl')),
       (afterId, lim) => db.dictionaryEntrys
@@ -1265,11 +1270,11 @@ class AppExportImport {
       _entryToJson,
       log,
       tracker: tracker,
-      progressLabel: 'Exporting dictionary entries...',
+      progressLabel: t.hm_exporting_dict_entries,
       progressTotal: counts['dictionary_entries'],
     );
 
-    tracker.detail('Exporting dictionary tags...');
+    tracker.detail(t.hm_exporting_dict_tags);
     await _dumpJsonl(
       File(path.join(outDir.path, 'dictionary_tags.jsonl')),
       db.dictionaryTags,
@@ -1277,7 +1282,7 @@ class AppExportImport {
       log,
     );
 
-    tracker.detail('Exporting frequencies...');
+    tracker.detail(t.hm_exporting_frequencies);
     await _dumpJsonlPaged<DictionaryFrequency>(
       File(path.join(outDir.path, 'dictionary_frequencies.jsonl')),
       (afterId, lim) => db.dictionaryFrequencys
@@ -1289,11 +1294,11 @@ class AppExportImport {
       _frequencyToJson,
       log,
       tracker: tracker,
-      progressLabel: 'Exporting frequencies...',
+      progressLabel: t.hm_exporting_frequencies,
       progressTotal: counts['dictionary_frequencies'],
     );
 
-    tracker.detail('Exporting kanji...');
+    tracker.detail(t.hm_exporting_kanji);
     await _dumpJsonl(
       File(path.join(outDir.path, 'dictionary_kanji.jsonl')),
       db.dictionaryKanjis,
@@ -1301,7 +1306,7 @@ class AppExportImport {
       log,
     );
 
-    tracker.detail('Exporting pitches...');
+    tracker.detail(t.hm_exporting_pitches);
     await _dumpJsonlPaged<DictionaryPitch>(
       File(path.join(outDir.path, 'dictionary_pitches.jsonl')),
       (afterId, lim) => db.dictionaryPitchs
@@ -1313,11 +1318,11 @@ class AppExportImport {
       _pitchToJson,
       log,
       tracker: tracker,
-      progressLabel: 'Exporting pitches...',
+      progressLabel: t.hm_exporting_pitches,
       progressTotal: counts['dictionary_pitches'],
     );
 
-    tracker.detail('Exporting AnkiMappings...');
+    tracker.detail(t.hm_exporting_anki_mappings);
     await _dumpJsonl(
       File(path.join(outDir.path, 'anki_mappings.jsonl')),
       db.ankiMappings,
@@ -1325,7 +1330,7 @@ class AppExportImport {
       log,
     );
 
-    tracker.detail('Exporting media items...');
+    tracker.detail(t.hm_exporting_media_items);
     await _dumpJsonl(
       File(path.join(outDir.path, 'media_items.jsonl')),
       db.mediaItems,
@@ -1333,7 +1338,7 @@ class AppExportImport {
       log,
     );
 
-    tracker.detail('Exporting search history...');
+    tracker.detail(t.hm_exporting_search_history);
     await _dumpJsonl(
       File(path.join(outDir.path, 'search_history_items.jsonl')),
       db.searchHistoryItems,
@@ -1345,7 +1350,7 @@ class AppExportImport {
       log,
     );
 
-    tracker.detail('Exporting browser bookmarks...');
+    tracker.detail(t.hm_exporting_browser_bookmarks);
     await _dumpJsonl(
       File(path.join(outDir.path, 'browser_bookmarks.jsonl')),
       db.browserBookmarks,
@@ -1353,7 +1358,7 @@ class AppExportImport {
       log,
     );
 
-    tracker.detail('Exporting mokuro catalogs...');
+    tracker.detail(t.hm_exporting_mokuro_catalogs);
     await _dumpJsonl(
       File(path.join(outDir.path, 'mokuro_catalogs.jsonl')),
       db.mokuroCatalogs,
@@ -1361,7 +1366,7 @@ class AppExportImport {
       log,
     );
 
-    tracker.detail('Exporting word lists...');
+    tracker.detail(t.hm_exporting_word_lists);
     await _dumpJsonl(
       File(path.join(outDir.path, 'word_lists.jsonl')),
       db.wordLists,
@@ -1400,7 +1405,7 @@ class AppExportImport {
       IsarCollection<T> col,
       T Function(Map<String, dynamic>) fromJson,
     ) async {
-      tracker.detail('Importing $label...');
+      tracker.detail(label);
       final f = File(path.join(inDir.path, filename));
       if (!f.existsSync()) {
         log.write('isar: skipping $filename (not present)');
@@ -1423,37 +1428,37 @@ class AppExportImport {
       }
       await _loadJsonl<T>(f, col, fromJson, db, log,
           tracker: tracker,
-          progressLabel: 'Importing $label...',
+          progressLabel: label,
           progressTotal: rowCounts?[countKey]);
     }
 
-    await doOne('dictionaries.jsonl', 'dictionaries', 'dictionaries',
+    await doOne('dictionaries.jsonl', t.hm_importing_dictionaries, 'dictionaries',
         db.dictionarys, _dictionaryFromJson);
-    await doOne('dictionary_entries.jsonl', 'dictionary entries',
+    await doOne('dictionary_entries.jsonl', t.hm_importing_dict_entries,
         'dictionary_entries', db.dictionaryEntrys, _entryFromJson);
-    await doOne('dictionary_tags.jsonl', 'dictionary tags', 'dictionary_tags',
+    await doOne('dictionary_tags.jsonl', t.hm_importing_dict_tags, 'dictionary_tags',
         db.dictionaryTags, _tagFromJson);
-    await doOne('dictionary_frequencies.jsonl', 'frequencies',
+    await doOne('dictionary_frequencies.jsonl', t.hm_importing_frequencies,
         'dictionary_frequencies', db.dictionaryFrequencys, _frequencyFromJson);
-    await doOne('dictionary_pitches.jsonl', 'pitches', 'dictionary_pitches',
+    await doOne('dictionary_pitches.jsonl', t.hm_importing_pitches, 'dictionary_pitches',
         db.dictionaryPitchs, _pitchFromJson);
     // Absent from bundles made before the kanji page; doOne skips a
     // missing file, and re-importing the kanji dictionary fills it.
-    await doOne('dictionary_kanji.jsonl', 'kanji', 'dictionary_kanji',
+    await doOne('dictionary_kanji.jsonl', t.hm_importing_kanji, 'dictionary_kanji',
         db.dictionaryKanjis, _kanjiFromJson);
-    await doOne('anki_mappings.jsonl', 'AnkiMappings', 'anki_mappings',
+    await doOne('anki_mappings.jsonl', t.hm_importing_anki_mappings, 'anki_mappings',
         db.ankiMappings, (j) {
       final m = AnkiMapping.fromJson(j);
       m.id = j['_id'] as int?;
       return m;
     });
-    await doOne('media_items.jsonl', 'media items', 'media_items',
+    await doOne('media_items.jsonl', t.hm_importing_media_items, 'media_items',
         db.mediaItems, (j) {
       final m = MediaItem.fromJson(j);
       m.id = j['_id'] as int?;
       return m;
     });
-    await doOne('search_history_items.jsonl', 'search history',
+    await doOne('search_history_items.jsonl', t.hm_importing_search_history,
         'search_history_items', db.searchHistoryItems, (j) {
       final s = SearchHistoryItem(
         historyKey: j['historyKey'] as String,
@@ -1462,18 +1467,18 @@ class AppExportImport {
       s.id = j['_id'] as int?;
       return s;
     });
-    await doOne('browser_bookmarks.jsonl', 'browser bookmarks',
+    await doOne('browser_bookmarks.jsonl', t.hm_importing_browser_bookmarks,
         'browser_bookmarks', db.browserBookmarks, _browserBookmarkFromJson);
-    await doOne('mokuro_catalogs.jsonl', 'mokuro catalogs', 'mokuro_catalogs',
+    await doOne('mokuro_catalogs.jsonl', t.hm_importing_mokuro_catalogs, 'mokuro_catalogs',
         db.mokuroCatalogs, _mokuroCatalogFromJson);
     // Absent from bundles made before word lists; doOne skips them.
-    await doOne('word_lists.jsonl', 'word lists', 'word_lists', db.wordLists,
+    await doOne('word_lists.jsonl', t.hm_importing_word_lists, 'word_lists', db.wordLists,
         (j) => WordList(
               id: j['_id'] as int?,
               name: j['name'] as String,
               created: j['created'] as int,
             ));
-    await doOne('word_list_entries.jsonl', 'word list entries',
+    await doOne('word_list_entries.jsonl', t.hm_importing_word_list_entries,
         'word_list_entries', db.wordListEntrys,
         (j) => WordListEntry(
               id: j['_id'] as int?,
@@ -2362,8 +2367,10 @@ class AppExportImport {
       // payload manageable.
       var inserted = 0;
       for (final book in books) {
-        tracker.detail('Restoring books: ${language.languageCode} '
-            '(${inserted + 1}/${books.length})...');
+        tracker.detail(t.hm_restoring_books_lang(
+            language: language.languageCode,
+            current: inserted + 1,
+            total: books.length));
         try {
           // Bounded: an IndexedDB write that never resolves used to
           // hang the whole restore on one book. Losing a book is bad;
@@ -2469,26 +2476,24 @@ class AppExportImport {
           }
           final preview = distinctParents.take(5).join('\n');
           return PillDialog(
-            title: const Text('Audio paths to remap'),
+            title: Text(t.hm_audio_remap_title),
             content: SingleChildScrollView(
-              child: Text(
-                  '${remaining.length} audio item${remaining.length == 1 ? "" : "s"} '
-                  'have paths that do not resolve on this device.\n\n'
-                  'Original directories include:\n$preview'
-                  '${distinctParents.length > 5 ? "\n…" : ""}\n\n'
-                  'Pick a base directory on this device and we will '
-                  'try to find the same filenames inside it.'),
+              child: Text(t.hm_audio_remap_body(
+                  count: remaining.length,
+                  preview: distinctParents.length > 5
+                      ? '$preview\n…'
+                      : preview)),
             ),
             actions: [
               TextButton(
                 onPressed: () =>
                     Navigator.pop(ctx, _AudioRemapAction.skip),
-                child: const Text('Skip'),
+                child: Text(t.hm_skip),
               ),
               TextButton(
                 onPressed: () =>
                     Navigator.pop(ctx, _AudioRemapAction.remap),
-                child: const Text('Pick base directory'),
+                child: Text(t.hm_pick_base_directory),
               ),
             ],
           );
@@ -2553,14 +2558,13 @@ class AppExportImport {
         await showDialog(
           context: context,
           builder: (ctx) => PillDialog(
-            title: const Text('Remap result'),
-            content: Text(
-                'Resolved: ${updates.length}\n'
-                'Still unresolved: ${remaining.length}'),
+            title: Text(t.hm_remap_result),
+            content: Text(t.hm_remap_result_body(
+                resolved: updates.length, unresolved: remaining.length)),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('OK'),
+                child: Text(t.hm_ok),
               ),
             ],
           ),
@@ -2622,16 +2626,14 @@ class AppExportImport {
     return showDialog<String?>(
       context: context,
       builder: (ctx) => PillDialog(
-        title: const Text('Audio base directory'),
+        title: Text(t.hm_audio_base_directory),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Type the absolute path on THIS device under which '
-              'your audio files now live. Example:\n'
-              '/storage/emulated/0/Audiobooks',
-              style: TextStyle(fontSize: 12),
+            Text(
+              t.hm_audio_base_directory_body,
+              style: const TextStyle(fontSize: 12),
             ),
             const SizedBox(height: 12),
             TextField(
@@ -2648,12 +2650,12 @@ class AppExportImport {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: Text(t.cancel),
           ),
           TextButton(
             onPressed: () =>
                 Navigator.pop(ctx, controller.text.trim()),
-            child: const Text('Use this'),
+            child: Text(t.hm_use_this),
           ),
         ],
       ),
@@ -2801,7 +2803,7 @@ class AppExportImport {
     // and the first file gets deleted, looking frozen. The
     // `onPhase` callback lets the caller distinguish "I'm
     // counting" from "I'm deleting."
-    if (onPhase != null) onPhase('Counting files...');
+    if (onPhase != null) onPhase(t.hm_counting_files);
     final allFiles = <File>[];
     final allDirs = <Directory>[];
 
@@ -2824,7 +2826,7 @@ class AppExportImport {
         }
         seenSoFar++;
         if (seenSoFar % 200 == 0 && onPhase != null) {
-          onPhase('Counting files... ($seenSoFar)');
+          onPhase(t.hm_counting_files_progress(count: seenSoFar));
         }
       }
     }
@@ -2837,7 +2839,7 @@ class AppExportImport {
     // first throttled progress callback (every 50 deletions) may
     // never fire before total files are exhausted.
     if (onProgress != null) onProgress(0, total);
-    if (onPhase != null) onPhase('Deleting files...');
+    if (onPhase != null) onPhase(t.hm_deleting_files);
 
     int deleted = 0;
     int skipped = 0;
@@ -2924,7 +2926,7 @@ class _ExLog {
     } catch (e) {
       debugPrint('log open failed on fallback too: $e');
     }
-    return _ExLog._('(log unavailable)', null);
+    return _ExLog._(t.hm_log_unavailable, null);
   }
 
   final String logPath;
@@ -3007,7 +3009,7 @@ class LongOpProgressTracker {
     required this.operation,
     required this.totalSteps,
   })  : titleNotifier = ValueNotifier<String>('$operation (0/$totalSteps)'),
-        bodyNotifier = ValueNotifier<String>('Starting...');
+        bodyNotifier = ValueNotifier<String>(t.hm_starting);
 
   final String operation;
   final int totalSteps;

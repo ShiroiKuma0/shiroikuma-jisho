@@ -9,6 +9,7 @@ import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 import 'package:shiroikumanojisho/dictionary.dart';
 import 'package:shiroikumanojisho/models.dart';
+import 'package:shiroikumanojisho/i18n/strings.g.dart';
 
 /// Offline example sentences: the Tanaka Corpus (Tatoeba, CC BY 2.0 FR),
 /// as EDRDG publishes it in examples.utf — about 148,000 Japanese–English
@@ -37,15 +38,18 @@ class ExampleSentences {
     required String directoryPath,
     required ValueNotifier<String> progress,
   }) async {
-    progress.value = 'Downloading example sentences…';
+    progress.value = t.hm_examples_downloading;
     final response = await http.get(Uri.parse(sourceUrl));
     if (response.statusCode != 200) {
       throw Exception(
-          'Example sentence download failed (HTTP ${response.statusCode})');
+          t.hm_examples_download_failed(code: response.statusCode));
     }
 
     final port = ReceivePort();
-    port.listen((m) => progress.value = '$m');
+    // The isolate sends the bare count: the translation is only loaded
+    // in this isolate.
+    port.listen(
+        (m) => progress.value = t.hm_examples_indexing(count: '$m'));
     try {
       await compute(
           _index, (response.bodyBytes, directoryPath, port.sendPort));
@@ -78,7 +82,7 @@ class ExampleSentences {
         isar.writeTxnSync(() => isar.exampleSentences.putAllSync(batch));
         done += batch.length;
         batch.clear();
-        send.send('Indexing example sentences: $done');
+        send.send(done);
       }
     }
     isar.writeTxnSync(() => isar.exampleSentences.putAllSync(batch));

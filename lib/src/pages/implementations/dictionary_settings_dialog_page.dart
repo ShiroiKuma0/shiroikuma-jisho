@@ -133,7 +133,7 @@ class _DictionaryDialogPageState extends BasePageState {
 
   Widget buildAutoFullScreenDictionarySwitch() {
     return buildSwitchRow(
-      label: 'Open dictionary full-screen on tap',
+      label: t.hm_open_dictionary_fullscreen,
       value: appModel.autoFullScreenDictionary,
       onChanged: (value) {
         appModel.toggleAutoFullScreenDictionary();
@@ -144,7 +144,7 @@ class _DictionaryDialogPageState extends BasePageState {
 
   Widget buildDictionaryFontSizeSwipeSwitch() {
     return buildSwitchRow(
-      label: 'Left-edge font-size swipe gesture',
+      label: t.hm_font_size_swipe,
       value: appModel.dictionaryFontSizeSwipeEnabled,
       onChanged: (value) {
         appModel.setDictionaryFontSizeSwipeEnabled(value);
@@ -235,8 +235,7 @@ class _DictionaryDialogPageState extends BasePageState {
             ),
             const SizedBox(width: 8),
             Expanded(
-              child: Text('Fonts and sizes — 白い熊 辞書 UI',
-                  style: _labelStyle),
+              child: Text(t.hm_fonts_and_sizes, style: _labelStyle),
             ),
             Icon(
               Icons.chevron_right,

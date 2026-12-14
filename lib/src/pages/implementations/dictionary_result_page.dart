@@ -21,6 +21,7 @@ class DictionaryResultPage extends BasePage {
     this.opacity = 1,
     this.updateHistory = true,
     this.spaceBeforeFirstResult = true,
+    this.headerWidget,
     this.footerWidget,
     super.key,
   });
@@ -51,6 +52,9 @@ class DictionaryResultPage extends BasePage {
 
   /// Allows controlling the scroll position of the page.
   final ScrollController? scrollController;
+
+  /// An optional sliver shown above the first result.
+  final Widget? headerWidget;
 
   /// Optional footer for use for showing more.
   final Widget? footerWidget;
@@ -311,9 +315,11 @@ class _DictionaryResultPageState extends BasePageState<DictionaryResultPage> {
                   ),
             slivers: [
               SliverPadding(
-                  padding: widget.spaceBeforeFirstResult
-                      ? Spacing.of(context).insets.onlyTop.normal
-                      : EdgeInsets.zero),
+                padding: widget.spaceBeforeFirstResult
+                    ? Spacing.of(context).insets.onlyTop.normal
+                    : EdgeInsets.zero,
+              ),
+              if (widget.headerWidget != null) widget.headerWidget!,
               SliverList.builder(
                 itemCount: headings.length,
                 itemBuilder: (context, index) => DictionaryTermPage(

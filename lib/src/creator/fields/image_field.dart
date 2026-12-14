@@ -16,9 +16,8 @@ class ImageField extends ImageExportField {
   ImageField._privateConstructor()
       : super(
           uniqueKey: key,
-          label: 'Image',
-          description: 'Visual supplement. Text field can be used to enter'
-              ' search terms for image sources.',
+          label: () => t.hm_field_image_label,
+          description: () => t.hm_field_image_desc,
           icon: Icons.image,
         );
 

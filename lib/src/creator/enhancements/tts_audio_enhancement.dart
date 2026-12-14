@@ -7,6 +7,7 @@ import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 import 'package:shiroikumanojisho/creator.dart';
 import 'package:shiroikumanojisho/models.dart';
+import 'package:shiroikumanojisho/i18n/strings.g.dart';
 
 /// Word audio spoken by the phone's own text-to-speech engine: offline
 /// with a downloaded Japanese voice, and available for any word. It reads
@@ -17,9 +18,8 @@ class TtsAudioEnhancement extends AudioEnhancement {
   TtsAudioEnhancement()
       : super(
           uniqueKey: key,
-          label: 'Text-to-Speech Audio',
-          description: 'Speak the word with the device text-to-speech '
-              'engine (offline with a Japanese voice installed).',
+          label: () => t.hm_enh_tts_audio_label,
+          description: () => t.hm_enh_tts_audio_desc,
           icon: Icons.record_voice_over_outlined,
           field: AudioField.instance,
         );

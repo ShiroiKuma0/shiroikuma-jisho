@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:shiroikumanojisho/i18n/strings.g.dart';
 import 'package:shiroikumanojisho/models.dart';
 import 'package:shiroikumanojisho/src/utils/components/folder_audio_picker.dart' show FolderAudioPicker;
 
@@ -32,7 +33,7 @@ import 'package:shiroikumanojisho/src/utils/components/folder_audio_picker.dart'
 class FolderFilePicker extends StatefulWidget {
   const FolderFilePicker({
     required this.appModel, required this.allowedExtensions, required this.fileIcon, super.key,
-    this.title = 'Pick a file',
+    this.title,
     this.initialDir,
   });
 
@@ -49,7 +50,7 @@ class FolderFilePicker extends StatefulWidget {
   final IconData fileIcon;
 
   /// AppBar title shown on the chooser and listing screens.
-  final String title;
+  final String? title;
 
   /// Directory to open first. If null — or if it resolves to a path
   /// outside any known volume root — the picker starts at the
@@ -115,7 +116,7 @@ class _FolderFilePickerState extends State<FolderFilePicker> {
       final dir = Directory(dirPath);
       if (!dir.existsSync()) {
         setState(() {
-          _error = 'Directory does not exist';
+          _error = t.rd_directory_missing;
           _entries = [];
         });
         return;
@@ -145,7 +146,7 @@ class _FolderFilePickerState extends State<FolderFilePicker> {
       });
     } catch (e) {
       setState(() {
-        _error = 'Error listing directory: $e';
+        _error = t.rd_directory_list_error(error: e);
         _entries = [];
       });
     }
@@ -187,7 +188,7 @@ class _FolderFilePickerState extends State<FolderFilePicker> {
   }
 
   String _labelForVolume(String p) {
-    if (p == _internalRoot) return 'Internal storage';
+    if (p == _internalRoot) return t.rd_internal_storage;
     return p.split('/').last;
   }
 
@@ -198,7 +199,7 @@ class _FolderFilePickerState extends State<FolderFilePicker> {
 
     final String titleText;
     if (cur == null) {
-      titleText = widget.title;
+      titleText = widget.title ?? t.rd_pick_a_file;
     } else if (volRoot != null && cur == volRoot) {
       titleText = _labelForVolume(volRoot);
     } else if (volRoot != null) {
@@ -228,7 +229,7 @@ class _FolderFilePickerState extends State<FolderFilePicker> {
         actions: [
           if (showUpButton)
             IconButton(
-              tooltip: 'Parent folder',
+              tooltip: t.rd_parent_directory,
               icon: const Icon(Icons.arrow_upward),
               color: const Color(0xFFFFFF00),
               onPressed: _goUp,
@@ -268,10 +269,10 @@ class _FolderFilePickerState extends State<FolderFilePicker> {
 
   Widget _buildDirListing() {
     if (_entries.isEmpty && _error == null) {
-      return const Center(
+      return Center(
         child: Text(
-          '(empty)',
-          style: TextStyle(color: Color(0xFFFFFF00)),
+          t.rd_empty_directory,
+          style: const TextStyle(color: Color(0xFFFFFF00)),
         ),
       );
     }

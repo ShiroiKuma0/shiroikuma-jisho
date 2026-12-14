@@ -5,6 +5,7 @@ import 'package:shiroikumanojisho/creator.dart';
 import 'package:shiroikumanojisho/dictionary.dart';
 import 'package:shiroikumanojisho/language.dart';
 import 'package:shiroikumanojisho/models.dart';
+import 'package:shiroikumanojisho/i18n/strings.g.dart';
 
 /// Returns the formatted furigana HTML of a [DictionaryHeading].
 class FuriganaField extends Field {
@@ -12,8 +13,8 @@ class FuriganaField extends Field {
   FuriganaField._privateConstructor()
       : super(
           uniqueKey: key,
-          label: 'Furigana',
-          description: 'Pre-fills text to export for Furigana.',
+          label: () => t.hm_field_furigana_label,
+          description: () => t.hm_field_furigana_desc,
           icon: Icons.data_array,
         );
 

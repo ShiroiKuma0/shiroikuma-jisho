@@ -1,3 +1,5 @@
+import 'package:shiroikumanojisho/i18n/strings.g.dart';
+
 /// A Yomitan-format dictionary the app can download and import itself, so a
 /// fresh install becomes a working dictionary without the user hunting for
 /// zip files. Nothing here is bundled in the APK: each entry is fetched from
@@ -10,20 +12,42 @@
 class CatalogDictionary {
   /// Define a downloadable dictionary.
   const CatalogDictionary({
-    required this.name,
-    required this.description,
+    required String name,
+    required String description,
     required this.url,
     required this.approximateMegabytes,
     required this.titlePrefix,
     this.exactTitles = const [],
     this.recommended = false,
-  });
+  })  : _name = name,
+        _description = description;
 
-  /// Name shown in the download list.
-  final String name;
+  /// English name; also what tells the entries apart for translation.
+  final String _name;
+  final String _description;
 
-  /// One line saying what the dictionary adds.
-  final String description;
+  /// Name shown in the download list, in the app language. Names that
+  /// are proper names stay as they are.
+  String get name => switch (_name) {
+        'JMdict (English)' => t.hm_cat_jmdict_name,
+        'KANJIDIC (English)' => t.hm_cat_kanjidic_name,
+        'Kanjium pitch accents' => t.hm_cat_kanjium_name,
+        'JPDB frequency' => t.hm_cat_jpdb_freq_name,
+        'JPDB kanji frequency' => t.hm_cat_jpdb_kanji_freq_name,
+        _ => _name,
+      };
+
+  /// One line saying what the dictionary adds, in the app language.
+  String get description => switch (_name) {
+        'Jitendex' => t.hm_cat_jitendex_desc,
+        'JMdict (English)' => t.hm_cat_jmdict_desc,
+        'KANJIDIC (English)' => t.hm_cat_kanjidic_desc,
+        'Kanjium pitch accents' => t.hm_cat_kanjium_desc,
+        'JPDB frequency' => t.hm_cat_jpdb_freq_desc,
+        'JPDB kanji frequency' => t.hm_cat_jpdb_kanji_freq_desc,
+        'JMnedict' => t.hm_cat_jmnedict_desc,
+        _ => _description,
+      };
 
   /// Direct download URL of the Yomitan zip.
   final String url;

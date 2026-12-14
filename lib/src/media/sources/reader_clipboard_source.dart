@@ -30,6 +30,13 @@ class ReaderClipboardSource extends ReaderMediaSource {
   /// Get the singleton instance of this media type.
   static ReaderClipboardSource get instance => _instance;
 
+  @override
+  String getLocalisedSourceName(AppModel appModel) => t.rd_source_clipboard_name;
+
+  @override
+  String getLocalisedDescription(AppModel appModel) =>
+      t.rd_source_clipboard_description;
+
   static final ReaderClipboardSource _instance =
       ReaderClipboardSource._privateConstructor();
 

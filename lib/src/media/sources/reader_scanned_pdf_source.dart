@@ -35,6 +35,13 @@ class ReaderScannedPdfSource extends ReaderMokuroSource {
   /// Get the singleton instance of this media type.
   static ReaderScannedPdfSource get instance => _instance;
 
+  @override
+  String getLocalisedSourceName(AppModel appModel) => t.rd_source_scanned_pdf_name;
+
+  @override
+  String getLocalisedDescription(AppModel appModel) =>
+      t.rd_source_scanned_pdf_description;
+
   static final ReaderScannedPdfSource _instance =
       ReaderScannedPdfSource._privateConstructor();
 

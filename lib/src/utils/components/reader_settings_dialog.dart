@@ -312,6 +312,19 @@ class _ReaderSettingsDialogState extends State<ReaderSettingsDialog> {
 
   final List<String> _fontWeights = ['Thin', 'Normal', 'Bold'];
 
+  /// Displayed name of a stored font weight value. The values
+  /// themselves are persisted, so only the label is translated.
+  String _fontWeightLabel(String weight) {
+    switch (weight) {
+      case 'Thin':
+        return t.rd_font_weight_thin;
+      case 'Bold':
+        return t.rd_font_weight_bold;
+      default:
+        return t.rd_font_weight_normal;
+    }
+  }
+
   /// Fonts bundled with the ッツ Ebook Reader. Keeping this in sync with
   /// the reader's own font list (see `_app/immutable/chunks/fonts-*.js`)
   /// lets users pick any of them from the appearance dialog without
@@ -422,7 +435,7 @@ class _ReaderSettingsDialogState extends State<ReaderSettingsDialog> {
         SnackBar(
           backgroundColor: Colors.black,
           content: Text(
-            'Added font: ${entry.name}',
+            t.rd_font_added(name: entry.name),
             style: const TextStyle(color: _y),
           ),
         ),
@@ -433,7 +446,7 @@ class _ReaderSettingsDialogState extends State<ReaderSettingsDialog> {
         SnackBar(
           backgroundColor: Colors.black,
           content: Text(
-            'Could not add font: $e',
+            t.rd_font_add_failed(error: e),
             style: const TextStyle(color: _y),
           ),
         ),
@@ -457,14 +470,14 @@ class _ReaderSettingsDialogState extends State<ReaderSettingsDialog> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel', style: TextStyle(color: _y)),
+            child: Text(t.dialog_cancel, style: const TextStyle(color: _y)),
           ),
           TextButton(
             onPressed: () {
               onPick(chosen);
               Navigator.pop(ctx);
             },
-            child: const Text('OK', style: TextStyle(color: _y)),
+            child: Text(t.rd_ok, style: const TextStyle(color: _y)),
           ),
         ],
       ),
@@ -479,17 +492,17 @@ class _ReaderSettingsDialogState extends State<ReaderSettingsDialog> {
         backgroundColor: Colors.black,
         foregroundColor: _y,
         iconTheme: const IconThemeData(color: _y),
-        title: const Text('Reader appearance',
-            style: TextStyle(color: _y)),
+        title: Text(t.rd_reader_appearance,
+            style: const TextStyle(color: _y)),
         leading: IconButton(
           icon: const Icon(Icons.close, color: _y),
-          tooltip: 'Cancel',
+          tooltip: t.dialog_cancel,
           onPressed: () => Navigator.pop(context),
         ),
         actions: [
           IconButton(
             icon: const Icon(Icons.check, color: _y),
-            tooltip: 'Apply',
+            tooltip: t.rd_apply,
             onPressed: () {
               _s.marginLeft =
                   int.tryParse(_marginLController.text) ?? _s.marginLeft;
@@ -528,20 +541,20 @@ class _ReaderSettingsDialogState extends State<ReaderSettingsDialog> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Font color
-              _colorRow('Font color', Color(_s.fontColor), (c) {
+              _colorRow(t.rd_font_colour, Color(_s.fontColor), (c) {
                 setState(() => _s.fontColor = c.toARGB32());
               }),
               const SizedBox(height: 12),
 
               // Background color
-              _colorRow('Background color', Color(_s.backgroundColor), (c) {
+              _colorRow(t.rd_background_colour, Color(_s.backgroundColor), (c) {
                 setState(() => _s.backgroundColor = c.toARGB32());
               }),
               const SizedBox(height: 16),
 
               // Font weight
-              const Text('Font weight',
-                  style: TextStyle(color: _y, fontSize: 13)),
+              Text(t.rd_font_weight,
+                  style: const TextStyle(color: _y, fontSize: 13)),
               const SizedBox(height: 4),
               DropdownButton<String>(
                 value: _s.fontWeight,
@@ -551,7 +564,7 @@ class _ReaderSettingsDialogState extends State<ReaderSettingsDialog> {
                 items: _fontWeights
                     .map((w) => DropdownMenuItem(
                         value: w,
-                        child: Text(w,
+                        child: Text(_fontWeightLabel(w),
                             style: const TextStyle(color: _y))))
                     .toList(),
                 onChanged: (v) {
@@ -564,23 +577,23 @@ class _ReaderSettingsDialogState extends State<ReaderSettingsDialog> {
               // setting; our toCss() emits `writing-mode: ... !important`
               // on html/body/.book-content so whatever the user picks
               // here wins over TTU's own writingMode setting.
-              const Text('Writing mode',
-                  style: TextStyle(color: _y, fontSize: 13)),
+              Text(t.rd_writing_mode,
+                  style: const TextStyle(color: _y, fontSize: 13)),
               const SizedBox(height: 4),
               DropdownButton<String>(
                 value: _s.writingMode,
                 dropdownColor: Theme.of(context).scaffoldBackgroundColor,
                 style: const TextStyle(color: _y),
                 isExpanded: true,
-                items: const [
+                items: [
                   DropdownMenuItem(
                       value: 'horizontal',
-                      child: Text('Horizontal',
-                          style: TextStyle(color: _y))),
+                      child: Text(t.rd_writing_mode_horizontal,
+                          style: const TextStyle(color: _y))),
                   DropdownMenuItem(
                       value: 'vertical',
-                      child: Text('Vertical',
-                          style: TextStyle(color: _y))),
+                      child: Text(t.rd_writing_mode_vertical,
+                          style: const TextStyle(color: _y))),
                 ],
                 onChanged: (v) {
                   if (v != null) setState(() => _s.writingMode = v);
@@ -594,13 +607,13 @@ class _ReaderSettingsDialogState extends State<ReaderSettingsDialog> {
               // font UI stays visible on its settings page, but
               // changing it there has no visible effect — this is
               // where fonts are actually controlled.
-              _fontField('Primary font', _fontFamilyController),
+              _fontField(t.rd_primary_font, _fontFamilyController),
               const SizedBox(height: 12),
 
               // Secondary font — applied to elements tagged as
               // sans-serif (e.g. some headings in mixed-typography
               // EPUBs). Leave blank to inherit the primary font.
-              _fontField('Secondary font', _fontFamily2Controller),
+              _fontField(t.rd_secondary_font, _fontFamily2Controller),
               const SizedBox(height: 16),
 
               // Font size (px). Same value the gesture-driven
@@ -609,41 +622,41 @@ class _ReaderSettingsDialogState extends State<ReaderSettingsDialog> {
               // _applyReaderSettings re-injects the appearance CSS
               // including this size, so the change shows up
               // immediately in the open book.
-              _numberField('Font size (px)', _fontSizeController, resetValue: '20'),
+              _numberField(t.rd_font_size_px, _fontSizeController, resetValue: '20'),
               const SizedBox(height: 12),
 
               // Line spacing
-              _numberField('Line spacing', _lineSpacingController,
+              _numberField(t.rd_line_spacing, _lineSpacingController,
                   decimal: true, resetValue: '1'),
               const SizedBox(height: 12),
 
               // Paragraph spacing
               _numberField(
-                  'Paragraph spacing (em)', _paraSpacingController,
+                  t.rd_paragraph_spacing_em, _paraSpacingController,
                   decimal: true, resetValue: '0.6'),
               const SizedBox(height: 16),
 
               // Margins
-              const Text('Page margins (px)',
-                  style: TextStyle(color: _y, fontSize: 13)),
+              Text(t.rd_page_margins_px,
+                  style: const TextStyle(color: _y, fontSize: 13)),
               const SizedBox(height: 8),
               Row(
                 children: [
                   Expanded(
-                      child: _marginField('Left', _marginLController)),
+                      child: _marginField(t.rd_margin_left, _marginLController)),
                   const SizedBox(width: 8),
                   Expanded(
-                      child: _marginField('Top', _marginTController)),
+                      child: _marginField(t.rd_margin_top, _marginTController)),
                 ],
               ),
               const SizedBox(height: 8),
               Row(
                 children: [
                   Expanded(
-                      child: _marginField('Right', _marginRController)),
+                      child: _marginField(t.rd_margin_right, _marginRController)),
                   const SizedBox(width: 8),
                   Expanded(
-                      child: _marginField('Bottom', _marginBController)),
+                      child: _marginField(t.rd_margin_bottom, _marginBController)),
                 ],
               ),
             ],
@@ -730,8 +743,8 @@ class _ReaderSettingsDialogState extends State<ReaderSettingsDialog> {
             final rows = buildRows();
             return PillDialog(
               backgroundColor: Colors.black,
-              title: const Text('Pick a font',
-                  style: TextStyle(color: _y, fontSize: 14)),
+              title: Text(t.rd_pick_a_font,
+                  style: const TextStyle(color: _y, fontSize: 14)),
               contentPadding: const EdgeInsets.symmetric(vertical: 8),
               content: SizedBox(
                 width: double.maxFinite,
@@ -760,7 +773,7 @@ class _ReaderSettingsDialogState extends State<ReaderSettingsDialog> {
                         IconButton(
                           icon: const Icon(Icons.delete_outline,
                               color: _y, size: 18),
-                          tooltip: 'Remove imported font',
+                          tooltip: t.rd_remove_imported_font,
                           splashRadius: 16,
                           padding: EdgeInsets.zero,
                           constraints: const BoxConstraints(
@@ -816,7 +829,7 @@ class _ReaderSettingsDialogState extends State<ReaderSettingsDialog> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(ctx).pop(),
-                  child: const Text('Cancel', style: TextStyle(color: _y)),
+                  child: Text(t.dialog_cancel, style: const TextStyle(color: _y)),
                 ),
               ],
             );
@@ -839,22 +852,20 @@ class _ReaderSettingsDialogState extends State<ReaderSettingsDialog> {
       context: context,
       builder: (ctx) => PillDialog(
         backgroundColor: Colors.black,
-        title: const Text('Remove font?',
-            style: TextStyle(color: _y, fontSize: 14)),
+        title: Text(t.rd_remove_font_title,
+            style: const TextStyle(color: _y, fontSize: 14)),
         content: Text(
-          'Remove "$name" from imported fonts? The file will be deleted '
-          'from this device. Books that reference this font will fall '
-          'back to the default font until you import it again.',
+          t.rd_remove_font_message(name: name),
           style: const TextStyle(color: _y, fontSize: 13),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel', style: TextStyle(color: _y)),
+            child: Text(t.dialog_cancel, style: const TextStyle(color: _y)),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Remove', style: TextStyle(color: _y)),
+            child: Text(t.rd_remove, style: const TextStyle(color: _y)),
           ),
         ],
       ),
@@ -879,21 +890,21 @@ class _ReaderSettingsDialogState extends State<ReaderSettingsDialog> {
             JidoujishoIconButton(
               size: 18,
               icon: Icons.text_fields,
-              tooltip: 'Pick predefined font',
+              tooltip: t.rd_pick_predefined_font,
               enabledColor: _y,
               onTap: () => _pickPredefinedFont(controller),
             ),
             JidoujishoIconButton(
               size: 18,
               icon: Icons.font_download,
-              tooltip: 'Pick font file',
+              tooltip: t.rd_pick_font_file,
               enabledColor: _y,
               onTap: () => _pickFont(controller),
             ),
             JidoujishoIconButton(
               size: 18,
               icon: Icons.undo,
-              tooltip: 'Reset',
+              tooltip: t.rd_reset,
               enabledColor: _y,
               onTap: () {
                 controller.text = '';

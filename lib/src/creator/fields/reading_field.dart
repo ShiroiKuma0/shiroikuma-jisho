@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shiroikumanojisho/creator.dart';
 import 'package:shiroikumanojisho/dictionary.dart';
 import 'package:shiroikumanojisho/models.dart';
+import 'package:shiroikumanojisho/i18n/strings.g.dart';
 
 /// Used to track the current sentence context from the current playing media
 /// in the application.
@@ -11,8 +12,8 @@ class ReadingField extends Field {
   ReadingField._privateConstructor()
       : super(
           uniqueKey: key,
-          label: 'Reading',
-          description: 'Pronunciation or speech pattern.',
+          label: () => t.hm_field_reading_label,
+          description: () => t.hm_field_reading_desc,
           icon: Icons.surround_sound_outlined,
         );
 

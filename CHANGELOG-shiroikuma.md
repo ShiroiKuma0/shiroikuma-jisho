@@ -9,6 +9,72 @@ Keep-a-Changelog form in which they were written.
 
 ## Unreleased
 
+### 白い熊 辞書
+
+- **Kanji finder.** A new page finds a kanji by what is known of it: its
+  parts (the radicals pad), stroke count, school grade, JLPT level, a
+  reading in kana or rōmaji, a word of its meaning, or its SKIP code — all
+  of them combine. The kanji are shown as a table grouped by strokes,
+  grade, JLPT level or frequency, optionally with a reading and a meaning
+  in each cell. Ready-made tables: Jōyō by grade, JLPT levels, most
+  frequent, Jinmeiyō. A tap opens a kanji's page; a long-press adds the
+  kanji to the search. It replaces the radical search page.
+- **A row of search-tool pills under the dictionary's search bar**, with
+  “Kanji finder” and “Radicals” as its first two. The row scrolls
+  sideways; a long-press drags a pill, the row reorders under the finger,
+  and the order is kept and travels in the backup.
+- **Words with a kanji.** The kanji page has three pills that search for
+  the words beginning with, ending with and containing the kanji.
+- **Japanese.** The whole app is translated into Japanese, and it has a
+  language of its own: “App language” is the first section of the UI
+  page — 日本語, English, or the phone's language. The choice applies at
+  once and travels in the backup.
+- **UI page: search.** A field above the chip index finds any heading,
+  row, explanation or option of the page, the rows of the Export / Import
+  panel included, in Japanese and English at once; a tap
+  on a hit unfolds the section, scrolls to the row and flashes it.
+- **UI page: about this app.** A folding block under the chip index, with
+  the app's icon: package, version, version code, installation times,
+  running time, author, licence and the link to the source code.
+- **Removed** the old “App locale” choice of the language dialog; “App
+  language” on the UI page is the one setting.
+- **Result filters.** The “Filters” pill narrows the results to common
+  words, to word classes (noun, verb, い- and な-adjective, adverb,
+  expression, others), to a pitch accent or to one dictionary, and orders
+  them as found, by frequency or by length. The pill is thick while a
+  filter is on.
+- **Kanji and reading.** A part of the word and, after a space, a part of
+  its reading — 然 ぜん, 人 zou — finds the words that have both.
+- **Kanji set.** A new search mode: type several kanji in any order, and
+  the words written with those kanji only are found, those using most of
+  them first.
+- **Meaning operators** in the English search: a quoted phrase stays
+  together (“hot dog”), a word with a hyphen before it is excluded
+  (dog -hot), and a star ends a word begun (artific*).
+- **Example search.** The “Examples” pill searches the full text of the
+  example sentences, Japanese and English.
+- **Sentence.** The “Sentence” pill splits a typed or pasted sentence into
+  its words; a tap looks one up. A found example opens the same way.
+- **Search modes.** Chips under the tool pills choose how the query is
+  matched against headwords and readings: Auto (the search as before),
+  Begins with, Ends with, Contains, Exact and Regex. Rōmaji is read as
+  kana, kana finds hiragana and katakana alike, and the results are
+  ordered by frequency. “Ends with” and “Contains” answer at once — they
+  no longer scan the whole database.
+- **Pattern signs** in every mode but Regex: `*` any run of characters,
+  `?` one character, `#` one kanji, `@` one kana (人?的, #々, *的). The
+  “Patterns” pill beside the chips explains them.
+- **Regular expressions**: the Regex mode finds an expression in headwords
+  and readings — `^人.的$`, `(.)\1`, `^\p{Script=Han}{4}$`. An invalid
+  expression is said so under the chips.
+- Pattern searches use a list of all headwords and readings that is built
+  once, behind a progress dialog, the first time one is run, and again
+  after the set of dictionaries has changed.
+- The pills of the tool row, the kanji finder and the kanji page are
+  larger, as in the sister apps.
+- In the radicals pad, parts that RADKFILE names by a stand-in kanji are
+  shown as the part itself (亻 for 化, 氵 for 汁, 艹 for 艾, …).
+
 ## [1.6.0+042] - 2026-11-22
 
 ### Fixed

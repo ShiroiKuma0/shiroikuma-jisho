@@ -25,6 +25,13 @@ class ReaderChatgptSource extends ReaderMediaSource {
   /// Get the singleton instance of this media type.
   static ReaderChatgptSource get instance => _instance;
 
+  @override
+  String getLocalisedSourceName(AppModel appModel) => t.rd_source_chatgpt_name;
+
+  @override
+  String getLocalisedDescription(AppModel appModel) =>
+      t.rd_source_chatgpt_description;
+
   static final ReaderChatgptSource _instance =
       ReaderChatgptSource._privateConstructor();
 

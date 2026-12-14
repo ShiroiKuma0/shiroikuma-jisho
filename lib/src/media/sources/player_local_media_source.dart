@@ -32,6 +32,13 @@ class PlayerLocalMediaSource extends PlayerMediaSource {
   /// Get the singleton instance of this media type.
   static PlayerLocalMediaSource get instance => _instance;
 
+  @override
+  String getLocalisedSourceName(AppModel appModel) => t.rd_source_local_video_name;
+
+  @override
+  String getLocalisedDescription(AppModel appModel) =>
+      t.rd_source_local_video_description;
+
   static final PlayerLocalMediaSource _instance =
       PlayerLocalMediaSource._privateConstructor();
 

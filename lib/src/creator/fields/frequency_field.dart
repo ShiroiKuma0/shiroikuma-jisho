@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shiroikumanojisho/creator.dart';
 import 'package:shiroikumanojisho/dictionary.dart';
 import 'package:shiroikumanojisho/models.dart';
+import 'package:shiroikumanojisho/i18n/strings.g.dart';
 
 /// Returns the frequency of a [DictionaryHeading] (uses harmonic mean for
 /// multiple entries, idea taken from @MarvNC).
@@ -13,9 +14,8 @@ class FrequencyField extends Field {
   FrequencyField._privateConstructor()
       : super(
           uniqueKey: key,
-          label: 'Frequency',
-          description: 'Adds frequency of headword for sorting purposes,'
-              ' calculated using the harmonic mean.',
+          label: () => t.hm_field_frequency_label,
+          description: () => t.hm_field_frequency_desc,
           icon: Icons.insert_chart,
         );
 

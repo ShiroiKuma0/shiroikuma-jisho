@@ -15,8 +15,12 @@ class DictionaryHistoryPage extends BasePage {
     required this.onSearch,
     required this.onStash,
     required this.onShare,
+    this.headerWidget,
     super.key,
   });
+
+  /// An optional sliver shown above the first result.
+  final Widget? headerWidget;
 
   /// Action to be done upon selecting the search option.
   final Function(String) onSearch;
@@ -50,6 +54,7 @@ class _DictionaryHistoryPageState extends BasePageState<DictionaryHistoryPage> {
       ),
       slivers: [
         const SliverPadding(padding: EdgeInsets.only(top: 60)),
+        if (widget.headerWidget != null) widget.headerWidget!,
         SliverList.builder(
           itemCount: historyResults.length,
           itemBuilder: (context, index) => _DictionaryHistoryScrollableItem(

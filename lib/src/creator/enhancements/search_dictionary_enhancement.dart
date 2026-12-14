@@ -12,8 +12,8 @@ class SearchDictionaryEnhancement extends Enhancement {
   SearchDictionaryEnhancement()
       : super(
           uniqueKey: key,
-          label: 'Search Dictionary',
-          description: 'Search the dictionary with the content of a field.',
+          label: () => t.hm_enh_search_dictionary_label,
+          description: () => t.hm_enh_search_dictionary_desc,
           icon: Icons.search,
           field: TermField.instance,
         );

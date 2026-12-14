@@ -118,56 +118,8 @@ class _LanguageDialogPageState extends BasePageState<LanguageDialogPage> {
               Center(
                 child: TextButton.icon(
                   icon: const Icon(Icons.add, size: 18),
-                  label: const Text('Add custom language'),
+                  label: Text(t.hm_add_custom_language),
                   onPressed: _showCustomLanguageDialog,
-                ),
-              ),
-              const Space.small(),
-              Padding(
-                padding: Spacing.of(context).insets.onlyLeft.small,
-                child: Text(
-                  t.app_locale,
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: theme.unselectedWidgetColor,
-                  ),
-                ),
-              ),
-              JidoujishoDropdown<String>(
-                options: JidoujishoLocalisations.localeNames.keys.toList(),
-                initialOption: appModel.appLocale.toLanguageTag(),
-                generateLabel: (languageTag) =>
-                    JidoujishoLocalisations.localeNames[languageTag]!,
-                onChanged: (languageTag) {
-                  appModel.setAppLocale(languageTag!);
-                  setState(() {});
-                },
-              ),
-              const Space.small(),
-              ListTile(
-                dense: true,
-                title: Text.rich(
-                  TextSpan(
-                    text: '',
-                    children: <InlineSpan>[
-                      WidgetSpan(
-                        child: Icon(
-                          Icons.info,
-                          size: textTheme.bodySmall?.fontSize,
-                        ),
-                      ),
-                      const WidgetSpan(
-                        child: SizedBox(width: 8),
-                      ),
-                      TextSpan(
-                        text: t.app_locale_warning,
-                        style: TextStyle(
-                          fontSize: textTheme.bodySmall?.fontSize,
-                        ),
-                      ),
-                    ],
-                  ),
-                  textAlign: TextAlign.justify,
                 ),
               ),
             ],
@@ -249,7 +201,7 @@ class _CustomLanguageConfigDialogState
   @override
   Widget build(BuildContext context) {
     return PillDialog(
-      title: const Text('Custom language'),
+      title: Text(t.hm_custom_language),
       content: SizedBox(
         width: MediaQuery.of(context).size.width * 0.85,
         child: SingleChildScrollView(
@@ -260,7 +212,7 @@ class _CustomLanguageConfigDialogState
               // Preset picker
               DropdownButton<LanguagePreset>(
                 isExpanded: true,
-                hint: const Text('Load from preset...'),
+                hint: Text(t.hm_load_from_preset),
                 items: LanguagePreset.presets
                     .map((p) => DropdownMenuItem(
                         value: p, child: Text(p.name, overflow: TextOverflow.ellipsis)))
@@ -272,9 +224,9 @@ class _CustomLanguageConfigDialogState
               const SizedBox(height: 12),
               TextField(
                 controller: _nameCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Language name',
-                  helperText: 'e.g. Français, Español',
+                decoration: InputDecoration(
+                  labelText: t.hm_language_name,
+                  helperText: t.hm_eg(example: 'Français, Español'),
                 ),
               ),
               const SizedBox(height: 8),
@@ -282,9 +234,9 @@ class _CustomLanguageConfigDialogState
                 Expanded(
                   child: TextField(
                     controller: _codeCtrl,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: 'ISO 639-1',
-                      helperText: 'e.g. fr, es',
+                      helperText: t.hm_eg(example: 'fr, es'),
                     ),
                   ),
                 ),
@@ -292,9 +244,9 @@ class _CustomLanguageConfigDialogState
                 Expanded(
                   child: TextField(
                     controller: _countryCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Country',
-                      helperText: 'e.g. FR, ES',
+                    decoration: InputDecoration(
+                      labelText: t.hm_country,
+                      helperText: t.hm_eg(example: 'FR, ES'),
                     ),
                   ),
                 ),
@@ -304,9 +256,9 @@ class _CustomLanguageConfigDialogState
                 Expanded(
                   child: TextField(
                     controller: _threeCtrl,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: 'ISO 639-3',
-                      helperText: 'e.g. fra, spa',
+                      helperText: t.hm_eg(example: 'fra, spa'),
                     ),
                   ),
                 ),
@@ -314,9 +266,9 @@ class _CustomLanguageConfigDialogState
                 Expanded(
                   child: TextField(
                     controller: _fontCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Default font',
-                      helperText: 'e.g. Roboto',
+                    decoration: InputDecoration(
+                      labelText: t.hm_default_font,
+                      helperText: t.hm_eg(example: 'Roboto'),
                     ),
                   ),
                 ),
@@ -324,23 +276,23 @@ class _CustomLanguageConfigDialogState
               const SizedBox(height: 8),
               TextField(
                 controller: _helloCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Test text',
-                  helperText: 'e.g. Hello world',
+                decoration: InputDecoration(
+                  labelText: t.hm_test_text,
+                  helperText: t.hm_eg(example: 'Hello world'),
                 ),
               ),
               const SizedBox(height: 12),
               // Boolean toggles
-              _toggle('Right-to-left', _rtl, (v) => setState(() => _rtl = v)),
-              _toggle('Prefer vertical reading', _vertical,
+              _toggle(t.hm_rtl, _rtl, (v) => setState(() => _rtl = v)),
+              _toggle(t.hm_prefer_vertical, _vertical,
                   (v) => setState(() => _vertical = v)),
-              _toggle('Space-delimited', _spaceDelimited,
+              _toggle(t.hm_space_delimited, _spaceDelimited,
                   (v) => setState(() => _spaceDelimited = v)),
-              _toggle('Ideographic baseline', _ideographic,
+              _toggle(t.hm_ideographic_baseline, _ideographic,
                   (v) => setState(() => _ideographic = v)),
               const SizedBox(height: 8),
               Text(
-                'Locale: ${_codeCtrl.text}-${_countryCtrl.text}',
+                t.hm_locale(locale: '${_codeCtrl.text}-${_countryCtrl.text}'),
                 style: TextStyle(
                     fontSize: 12, color: Theme.of(context).hintColor),
               ),
@@ -351,7 +303,7 @@ class _CustomLanguageConfigDialogState
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(t.cancel),
         ),
         TextButton(
           onPressed: () {
@@ -375,7 +327,7 @@ class _CustomLanguageConfigDialogState
             );
             Navigator.pop(context, lang);
           },
-          child: const Text('Save'),
+          child: Text(t.hm_save),
         ),
       ],
     );

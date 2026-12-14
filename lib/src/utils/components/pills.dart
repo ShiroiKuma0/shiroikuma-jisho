@@ -725,3 +725,137 @@ class RoleIcon extends StatelessWidget {
     );
   }
 }
+
+/// An action pill that hugs its content: an icon coloured by what the
+/// pill does, a label, and a › when it opens something. The main action
+/// of a block has the thick frame and a bold label; nothing is filled.
+class IconPill extends StatelessWidget {
+  /// Create the pill.
+  const IconPill({
+    required this.label,
+    required this.onTap,
+    this.icon,
+    this.glyph,
+    this.role,
+    this.main = false,
+    this.opens = false,
+    this.fontSize,
+    super.key,
+  });
+
+  /// The label.
+  final String label;
+
+  /// Runs the action; null draws the pill disabled.
+  final VoidCallback? onTap;
+
+  /// The icon at the left.
+  final IconData? icon;
+
+  /// A character drawn in a small frame in place of [icon] (漢, あ).
+  final String? glyph;
+
+  /// What the pill does; colours the icon only.
+  final MenuRole? role;
+
+  /// Whether this is the main action of its block.
+  final bool main;
+
+  /// Whether the pill opens a page, a dialog or a picker.
+  final bool opens;
+
+  /// Label size; [defaultSize] when null.
+  final double? fontSize;
+
+  /// The label size of a pill that names none: larger than body text, as
+  /// the pills of the sister apps are.
+  static double defaultSize(BuildContext context) =>
+      (Theme.of(context).textTheme.bodyMedium?.fontSize ?? 14) * 1.3;
+
+  /// The height of a pill whose label is [size] tall.
+  static double heightFor(double size) =>
+      size * 1.25 + 2 * size * 0.42 + 2 * kPillMainWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    final pills = PillTheme.of(context);
+    final enabled = onTap != null;
+    final double alpha = enabled ? 1 : 0.38;
+    final frame = (role == MenuRole.delete ? pills.role(role) : pills.frame)
+        .withValues(alpha: alpha);
+    final ink = (role == MenuRole.delete ? pills.role(role) : pills.label)
+        .withValues(alpha: alpha);
+    final iconColor = pills.role(role).withValues(alpha: alpha);
+    final size = fontSize ?? defaultSize(context);
+    final style = (Theme.of(context).textTheme.bodyMedium ?? const TextStyle())
+        .copyWith(
+          fontSize: size,
+          height: 1.2,
+          color: ink,
+          fontWeight: main ? FontWeight.bold : FontWeight.normal,
+        );
+    final double iconSize = size * 1.25;
+
+    return Material(
+      color: Colors.transparent,
+      shape: StadiumBorder(
+        side: BorderSide(
+          color: frame,
+          width: main ? kPillMainWidth : kPillRegularWidth,
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        splashColor: ink.withValues(alpha: 0.3),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            size * 0.8,
+            size * 0.42,
+            size * 0.9,
+            size * 0.42,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null)
+                Icon(icon, size: iconSize, color: iconColor)
+              else if (glyph != null)
+                Container(
+                  width: iconSize,
+                  height: iconSize,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    border: Border.all(color: iconColor, width: 1.5),
+                    borderRadius: BorderRadius.circular(3),
+                  ),
+                  child: Text(
+                    glyph!,
+                    style: TextStyle(
+                      fontSize: iconSize * 0.62,
+                      height: 1,
+                      color: iconColor,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              if (icon != null || glyph != null) SizedBox(width: size * 0.4),
+              Flexible(
+                child: Text(
+                  label,
+                  style: style,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              if (opens) ...[
+                SizedBox(width: size * 0.3),
+                Text('›', style: style.copyWith(fontWeight: FontWeight.normal)),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

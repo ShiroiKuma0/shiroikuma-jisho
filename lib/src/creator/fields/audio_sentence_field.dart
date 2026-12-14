@@ -16,10 +16,9 @@ class AudioSentenceField extends AudioExportField {
   AudioSentenceField._privateConstructor()
       : super(
           uniqueKey: key,
-          label: 'Sentence Audio',
+          label: () => t.hm_field_audio_sentence_label,
           description:
-              'Audio pertaining to the sentence. Text field can be used'
-              ' to enter search terms for audio sources.',
+              () => t.hm_field_audio_sentence_desc,
           icon: Icons.queue_music,
         );
 

@@ -253,7 +253,13 @@ class _SecondarySubtitleOptionsDialogPage
                 JidoujishoDropdown<String>(
                   options: fontWeights,
                   initialOption: fontWeights[fontWeightIdx],
-                  generateLabel: (weight) => weight,
+                  // The stored value stays English; only the label is translated.
+                  generateLabel: (weight) => switch (weight) {
+                    'Thin' => t.hm_weight_thin,
+                    'Normal' => t.hm_weight_normal,
+                    'Bold' => t.hm_weight_bold,
+                    _ => weight,
+                  },
                   onChanged: (weight) {
                     fontWeightIdx = fontWeights.indexOf(weight ?? 'Normal');
                     setState(() {});

@@ -9,6 +9,7 @@ import 'package:path/path.dart' as path;
 import 'package:share_plus/share_plus.dart';
 import 'package:shiroikumanojisho/dictionary.dart';
 import 'package:shiroikumanojisho/models.dart';
+import 'package:shiroikumanojisho/i18n/strings.g.dart';
 
 import 'package:shiroikumanojisho/src/utils/misc/dictionary_resource_cleanup.dart';
 
@@ -54,7 +55,7 @@ class _StorageBenchmarkDialogState extends State<StorageBenchmarkDialog> {
   Future<void> _scanStorage() async {
     setState(() {
       _scanning = true;
-      _summary = 'Scanning…';
+      _summary = t.hm_storage_scanning;
     });
     final summary = await compute(_scanStorageInIsolate, _ScanParams(
       appDirectoryPath: _appModel.appDirectory.path,
@@ -71,14 +72,14 @@ class _StorageBenchmarkDialogState extends State<StorageBenchmarkDialog> {
   Future<void> _runBenchmark() async {
     setState(() {
       _benchmarking = true;
-      _benchmarkResult = 'Sampling terms…';
+      _benchmarkResult = t.hm_storage_sampling;
     });
 
     final database = Isar.getInstance();
     if (database == null) {
       setState(() {
         _benchmarking = false;
-        _benchmarkResult = 'Database not open.';
+        _benchmarkResult = t.hm_storage_db_not_open;
       });
       return;
     }
@@ -91,7 +92,7 @@ class _StorageBenchmarkDialogState extends State<StorageBenchmarkDialog> {
     if (totalEntries == 0) {
       setState(() {
         _benchmarking = false;
-        _benchmarkResult = 'No dictionary data — import a dictionary first.';
+        _benchmarkResult = t.hm_storage_no_data;
       });
       return;
     }
@@ -120,14 +121,15 @@ class _StorageBenchmarkDialogState extends State<StorageBenchmarkDialog> {
     if (terms.isEmpty) {
       setState(() {
         _benchmarking = false;
-        _benchmarkResult = 'Could not sample any terms.';
+        _benchmarkResult = t.hm_storage_no_sample;
       });
       return;
     }
 
     if (!mounted) return;
     setState(() {
-      _benchmarkResult = 'Running ${terms.length} queries…';
+      _benchmarkResult =
+          t.hm_storage_running_queries(count: terms.length);
     });
 
     // Run searches and time each one. We bypass the in-memory cache so we
@@ -190,11 +192,11 @@ class _StorageBenchmarkDialogState extends State<StorageBenchmarkDialog> {
       ..writeln(_summary)
       ..writeln()
       ..writeln(_benchmarkResult.isEmpty
-          ? '(benchmark not yet run)'
+          ? t.hm_storage_not_run
           : _benchmarkResult);
 
     return PillDialog(
-      title: const Text('Storage & Benchmark'),
+      title: Text(t.hm_storage_title),
       content: SingleChildScrollView(
         child: SelectableText(
           fullText.toString(),
@@ -207,11 +209,13 @@ class _StorageBenchmarkDialogState extends State<StorageBenchmarkDialog> {
       actions: [
         TextButton(
           onPressed: _scanning ? null : _scanStorage,
-          child: const Text('Rescan'),
+          child: Text(t.hm_storage_rescan),
         ),
         TextButton(
           onPressed: (_scanning || _benchmarking) ? null : _runBenchmark,
-          child: Text(_benchmarking ? 'Running…' : 'Run benchmark'),
+          child: Text(_benchmarking
+              ? t.hm_storage_running
+              : t.hm_storage_run),
         ),
         TextButton(
           onPressed: () {
@@ -220,11 +224,11 @@ class _StorageBenchmarkDialogState extends State<StorageBenchmarkDialog> {
               subject: 'jidoujisho2 storage report',
             ));
           },
-          child: const Text('Share'),
+          child: Text(t.share),
         ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Close'),
+          child: Text(t.hm_close),
         ),
       ],
     );

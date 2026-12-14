@@ -1000,37 +1000,23 @@ class ReaderAudioToolbarState extends State<ReaderAudioToolbar> {
       context: context,
       builder: (ctx) {
         return PillDialog(
-          title: const Text('MP3 seek precision warning'),
+          title: Text(t.rd_mp3_warning_title),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'You picked an MP3 file. The Android audio player '
-                  'cannot seek MP3 files accurately — Prev/Next and '
-                  'the slider will land several seconds away from '
-                  'the requested position, and auto-pause will fire '
-                  'at the wrong sentence boundaries. This is a '
-                  'limitation of the MP3 format and the player; not '
-                  'something the app can fix.',
+                Text(
+                  t.rd_mp3_warning_body,
                 ),
                 const SizedBox(height: 12),
-                const Text(
-                  'Recommended fix: convert to .m4a or .m4b (AAC in '
-                  'an MP4 container). Both share the same container '
-                  'and codec — the only difference is convention: '
-                  '.m4b is the audiobook flavor that some players '
-                  'auto-file separately and remember playback '
-                  'position for. .m4a is the generic flavor. Both '
-                  'have a sample-accurate index so seeks land '
-                  'precisely. The app picks up either when you '
-                  're-attach from the same folder.',
+                Text(
+                  t.rd_mp3_warning_fix,
                 ),
                 const SizedBox(height: 12),
-                const Text(
-                  'Single file → .m4b (audiobook):',
-                  style: TextStyle(fontWeight: FontWeight.bold),
+                Text(
+                  t.rd_mp3_warning_single,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 4),
                 SelectableText(
@@ -1044,15 +1030,14 @@ class ReaderAudioToolbarState extends State<ReaderAudioToolbar> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  '(Replace .m4b with .m4a if you prefer the generic '
-                  'flavor.)',
-                  style: TextStyle(fontSize: 11),
+                Text(
+                  t.rd_mp3_warning_replace,
+                  style: const TextStyle(fontSize: 11),
                 ),
                 const SizedBox(height: 12),
-                const Text(
-                  'Whole folder of MP3s → ./fixed/*.m4b:',
-                  style: TextStyle(fontWeight: FontWeight.bold),
+                Text(
+                  t.rd_mp3_warning_directory,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 4),
                 const SelectableText(
@@ -1069,9 +1054,9 @@ class ReaderAudioToolbarState extends State<ReaderAudioToolbar> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                const Text(
-                  'You will not be warned again for this file.',
-                  style: TextStyle(
+                Text(
+                  t.rd_mp3_warning_once,
+                  style: const TextStyle(
                     fontStyle: FontStyle.italic,
                     fontSize: 11,
                   ),
@@ -1082,7 +1067,7 @@ class ReaderAudioToolbarState extends State<ReaderAudioToolbar> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('OK, continue with MP3'),
+              child: Text(t.rd_mp3_warning_continue),
             ),
           ],
         );
@@ -1167,30 +1152,30 @@ class ReaderAudioToolbarState extends State<ReaderAudioToolbar> {
               leading: RoleIcon(Icons.audiotrack),
               title: Text(_mp3Path != null
                   ? _mp3Path!.split('/').last
-                  : 'Select audio file'),
-              subtitle: _mp3Path != null ? const Text('Tap to change') : null,
+                  : t.rd_select_audio_file),
+              subtitle: _mp3Path != null ? Text(t.rd_tap_to_change) : null,
               onTap: () { Navigator.pop(ctx); _pickMp3(); },
             ),
             ListTile(
               leading: RoleIcon(Icons.subtitles),
               title: Text(_srtPath != null
                   ? _srtPath!.split('/').last
-                  : 'Select subtitle file (.srt)'),
+                  : t.rd_select_subtitle_file),
               subtitle: _srtPath != null
-                  ? Text('${_subtitles.length} lines')
+                  ? Text(t.rd_subtitle_line_count(count: _subtitles.length))
                   : null,
               onTap: () { Navigator.pop(ctx); _pickSrt(); },
             ),
             ListTile(
               leading: RoleIcon(Icons.speed),
-              title: const Text('Playback speed'),
+              title: Text(t.rd_playback_speed),
               subtitle: Text('${_audioPlayer.speed.toStringAsFixed(1)}x'),
               onTap: () { Navigator.pop(ctx); _showSpeedDialog(); },
             ),
             ListTile(
               leading: Icon(modeIcons[mode]),
               title: Text(modeLabels[mode] ?? ''),
-              subtitle: const Text('Tap to cycle'),
+              subtitle: Text(t.rd_tap_to_cycle),
               onTap: () {
                 _cyclePlaybackMode();
                 Navigator.pop(ctx);
@@ -1199,7 +1184,7 @@ class ReaderAudioToolbarState extends State<ReaderAudioToolbar> {
             if (_mp3Path != null)
               ListTile(
                 leading: RoleIcon(Icons.clear, role: MenuRole.delete),
-                title: const Text('Remove audio',
+                title: Text(t.rd_remove_audio,
                     style: TextStyle(color: Colors.red)),
                 onTap: () { Navigator.pop(ctx); _clearAudio(); },
               ),
@@ -1207,8 +1192,8 @@ class ReaderAudioToolbarState extends State<ReaderAudioToolbar> {
             ListTile(
               leading: RoleIcon(Icons.palette),
               title: Text(widget.hasSecondary
-                  ? 'Primary book appearance'
-                  : 'Reader appearance'),
+                  ? t.rd_primary_book_appearance
+                  : t.rd_reader_appearance),
               onTap: () {
                 Navigator.pop(ctx);
                 _showReaderSettings(widget.bookKey, isSecondary: false);
@@ -1217,7 +1202,7 @@ class ReaderAudioToolbarState extends State<ReaderAudioToolbar> {
             if (widget.hasSecondary && widget.secondaryBookKey != null)
               ListTile(
                 leading: RoleIcon(Icons.palette_outlined),
-                title: const Text('Translation book appearance'),
+                title: Text(t.rd_translation_book_appearance),
                 onTap: () {
                   Navigator.pop(ctx);
                   _showReaderSettings(widget.secondaryBookKey!,
@@ -1227,10 +1212,10 @@ class ReaderAudioToolbarState extends State<ReaderAudioToolbar> {
             ListTile(
               leading: RoleIcon(Icons.menu_book),
               title: Text(widget.hasSecondary
-                  ? (widget.secondaryTitle ?? 'Translation book')
-                  : 'Set translation book'),
+                  ? (widget.secondaryTitle ?? t.rd_translation_book)
+                  : t.rd_set_translation_book),
               subtitle: widget.hasSecondary
-                  ? const Text('Tap to change')
+                  ? Text(t.rd_tap_to_change)
                   : null,
               onTap: () {
                 Navigator.pop(ctx);
@@ -1240,7 +1225,7 @@ class ReaderAudioToolbarState extends State<ReaderAudioToolbar> {
             if (widget.hasSecondary)
               ListTile(
                 leading: RoleIcon(Icons.clear, role: MenuRole.delete),
-                title: const Text('Remove translation book',
+                title: Text(t.rd_remove_translation_book,
                     style: TextStyle(color: Colors.red)),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -1250,8 +1235,8 @@ class ReaderAudioToolbarState extends State<ReaderAudioToolbar> {
             const Divider(),
             ListTile(
               leading: RoleIcon(Icons.tune),
-              title: const Text('Customise toolbar'),
-              subtitle: const Text('Show or hide toolbar buttons'),
+              title: Text(t.rd_customise_toolbar),
+              subtitle: Text(t.rd_customise_toolbar_summary),
               onTap: () {
                 Navigator.pop(ctx);
                 _showCustomiseToolbar();
@@ -1304,7 +1289,7 @@ class ReaderAudioToolbarState extends State<ReaderAudioToolbar> {
     showDialog(
       context: context,
       builder: (ctx) => SimpleDialog(
-        title: const Text('Playback speed'),
+        title: Text(t.rd_playback_speed),
         children: [0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0].map((spd) {
           return SimpleDialogOption(
             onPressed: () {
@@ -1352,8 +1337,8 @@ class ReaderAudioToolbarState extends State<ReaderAudioToolbar> {
     if (_subtitles.isEmpty) {
       Fluttertoast.showToast(
         msg: _srtPath == null
-            ? 'No subtitle file loaded'
-            : 'No subtitles in this file',
+            ? t.rd_no_subtitle_file
+            : t.rd_no_subtitles_in_file,
       );
       return;
     }
@@ -1416,10 +1401,10 @@ class ReaderAudioToolbarState extends State<ReaderAudioToolbar> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _navHeader(hasSecondary ? 'Primary book' : 'Book'),
+                _navHeader(hasSecondary ? t.rd_primary_book : t.rd_book),
                 ListTile(
                   leading: const RoleIcon(Icons.arrow_back),
-                  title: const Text('Previous chapter',
+                  title: Text(t.rd_previous_chapter,
                       style: TextStyle(color: Color(0xFFFFFF00))),
                   onTap: () {
                     Navigator.pop(ctx);
@@ -1431,7 +1416,7 @@ class ReaderAudioToolbarState extends State<ReaderAudioToolbar> {
                 ),
                 ListTile(
                   leading: const RoleIcon(Icons.arrow_forward),
-                  title: const Text('Next chapter',
+                  title: Text(t.rd_next_chapter,
                       style: TextStyle(color: Color(0xFFFFFF00))),
                   onTap: () {
                     Navigator.pop(ctx);
@@ -1443,7 +1428,7 @@ class ReaderAudioToolbarState extends State<ReaderAudioToolbar> {
                 ),
                 ListTile(
                   leading: const RoleIcon(Icons.search),
-                  title: const Text('Go to page…',
+                  title: Text(t.rd_go_to_page,
                       style: TextStyle(color: Color(0xFFFFFF00))),
                   onTap: () {
                     Navigator.pop(ctx);
@@ -1452,10 +1437,10 @@ class ReaderAudioToolbarState extends State<ReaderAudioToolbar> {
                 ),
                 if (hasSecondary) ...[
                   const Divider(color: Color(0xFFFFFF00), height: 1),
-                  _navHeader('Translation book'),
+                  _navHeader(t.rd_translation_book),
                   ListTile(
                     leading: const RoleIcon(Icons.arrow_back),
-                    title: const Text('Previous chapter',
+                    title: Text(t.rd_previous_chapter,
                         style: TextStyle(color: Color(0xFFFFFF00))),
                     onTap: () {
                       Navigator.pop(ctx);
@@ -1467,7 +1452,7 @@ class ReaderAudioToolbarState extends State<ReaderAudioToolbar> {
                   ),
                   ListTile(
                     leading: const RoleIcon(Icons.arrow_forward),
-                    title: const Text('Next chapter',
+                    title: Text(t.rd_next_chapter,
                         style: TextStyle(color: Color(0xFFFFFF00))),
                     onTap: () {
                       Navigator.pop(ctx);
@@ -1479,7 +1464,7 @@ class ReaderAudioToolbarState extends State<ReaderAudioToolbar> {
                   ),
                   ListTile(
                     leading: const RoleIcon(Icons.search),
-                    title: const Text('Go to page…',
+                    title: Text(t.rd_go_to_page,
                         style: TextStyle(color: Color(0xFFFFFF00))),
                     onTap: () {
                       Navigator.pop(ctx);
@@ -1489,10 +1474,10 @@ class ReaderAudioToolbarState extends State<ReaderAudioToolbar> {
                 ],
                 if (_audioLoaded) ...[
                   const Divider(color: Color(0xFFFFFF00), height: 1),
-                  _navHeader('Audio'),
+                  _navHeader(t.rd_audio),
                   ListTile(
                     leading: const RoleIcon(Icons.access_time),
-                    title: const Text('Go to time…',
+                    title: Text(t.rd_go_to_time_menu,
                         style: TextStyle(color: Color(0xFFFFFF00))),
                     onTap: () {
                       Navigator.pop(ctx);
@@ -1682,7 +1667,7 @@ class ReaderAudioToolbarState extends State<ReaderAudioToolbar> {
                             color: const Color(0xFFFFFF00)),
                         const SizedBox(width: 8),
                         Expanded(
-                          child: Text('Select audio file',
+                          child: Text(t.rd_select_audio_file,
                               style: TextStyle(
                                   fontSize: textSize,
                                   color: const Color(0xFFFFFF00)),
@@ -1694,7 +1679,7 @@ class ReaderAudioToolbarState extends State<ReaderAudioToolbar> {
                 ),
               ),
               _buildSecondaryToggle(),
-              _btn(Icons.menu_book_outlined, 'Navigate', _showNavigateMenu),
+              _btn(Icons.menu_book_outlined, t.rd_navigate, _showNavigateMenu),
               _btn(Icons.more_vert, t.show_options, _showMenu),
               const SizedBox(width: 4),
             ],
@@ -1739,13 +1724,13 @@ class ReaderAudioToolbarState extends State<ReaderAudioToolbar> {
         _btn(Icons.fast_forward, t.seek_control, _seekNext),
       if (show('time')) _buildTime(),
       if (show('prev_chapter'))
-        _btn(Icons.skip_previous, 'Previous chapter', _prevChapter),
+        _btn(Icons.skip_previous, t.rd_previous_chapter, _prevChapter),
       Expanded(child: _buildSlider()),
       if (show('next_chapter'))
-        _btn(Icons.skip_next, 'Next chapter', _nextChapter),
+        _btn(Icons.skip_next, t.rd_next_chapter, _nextChapter),
       if (show('secondary_toggle')) _buildSecondaryToggle(),
       if (show('navigate'))
-        _btn(Icons.menu_book_outlined, 'Navigate', _showNavigateMenu),
+        _btn(Icons.menu_book_outlined, t.rd_navigate, _showNavigateMenu),
       _btn(Icons.more_vert, t.show_options, _showMenu),
       const SizedBox(width: 4),
     ];
@@ -1781,7 +1766,7 @@ class ReaderAudioToolbarState extends State<ReaderAudioToolbar> {
         icon: widget.secondaryShown
             ? Icons.chrome_reader_mode
             : Icons.chrome_reader_mode_outlined,
-        tooltip: 'Toggle translation book',
+        tooltip: t.rd_toggle_translation_book,
         enabledColor: const Color(0xFFFFFF00),
         onTap: () {
           if (widget.secondaryShown) {
@@ -1990,11 +1975,11 @@ class _AudioTimeJumpPageState extends State<_AudioTimeJumpPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Go to time'),
+        title: Text(t.rd_go_to_time),
         actions: [
           TextButton(
             onPressed: _submit,
-            child: const Text('Go',
+            child: Text(t.rd_go,
                 style: TextStyle(color: Color(0xFFFFFF00))),
           ),
         ],
@@ -2004,9 +1989,9 @@ class _AudioTimeJumpPageState extends State<_AudioTimeJumpPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Enter the audio playback timestamp to seek to.',
-              style: TextStyle(fontSize: 14),
+            Text(
+              t.rd_go_to_time_hint,
+              style: const TextStyle(fontSize: 14),
             ),
             const SizedBox(height: 24),
             Row(
@@ -2018,8 +2003,8 @@ class _AudioTimeJumpPageState extends State<_AudioTimeJumpPage> {
                     controller: _hController,
                     keyboardType: TextInputType.number,
                     textAlign: TextAlign.center,
-                    decoration: const InputDecoration(
-                      labelText: 'h',
+                    decoration: InputDecoration(
+                      labelText: t.rd_time_unit_h,
                     ),
                   ),
                 ),
@@ -2035,8 +2020,8 @@ class _AudioTimeJumpPageState extends State<_AudioTimeJumpPage> {
                     controller: _mController,
                     keyboardType: TextInputType.number,
                     textAlign: TextAlign.center,
-                    decoration: const InputDecoration(
-                      labelText: 'm',
+                    decoration: InputDecoration(
+                      labelText: t.rd_time_unit_m,
                     ),
                   ),
                 ),
@@ -2052,8 +2037,8 @@ class _AudioTimeJumpPageState extends State<_AudioTimeJumpPage> {
                     controller: _sController,
                     keyboardType: TextInputType.number,
                     textAlign: TextAlign.center,
-                    decoration: const InputDecoration(
-                      labelText: 's',
+                    decoration: InputDecoration(
+                      labelText: t.rd_time_unit_s,
                     ),
                   ),
                 ),
@@ -2061,7 +2046,7 @@ class _AudioTimeJumpPageState extends State<_AudioTimeJumpPage> {
             ),
             const SizedBox(height: 16),
             Text(
-              'Maximum: ${_formatDuration(widget.maxDuration)}',
+              t.rd_maximum_time(time: _formatDuration(widget.maxDuration)),
               style: TextStyle(
                   fontSize: 12, color: PillTheme.of(context).note),
             ),
@@ -2113,13 +2098,13 @@ class _BookPageJumpPageState extends State<_BookPageJumpPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.isSecondary
-            ? 'Translation book — go to position'
-            : 'Book — go to position'),
+            ? t.rd_translation_book_go_to_position
+            : t.rd_book_go_to_position),
         actions: [
           TextButton(
             onPressed: () =>
                 Navigator.of(context).pop(_percent / 100.0),
-            child: const Text('Go',
+            child: Text(t.rd_go,
                 style: TextStyle(color: Color(0xFFFFFF00))),
           ),
         ],
@@ -2129,13 +2114,9 @@ class _BookPageJumpPageState extends State<_BookPageJumpPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Drag the slider to choose where in the book to jump to. '
-              'Position is a percentage of the total scrollable size — '
-              'the actual page number depends on font size and viewport, '
-              "which can't be queried without scraping TTU internals. "
-              'The slider opens at your current position.',
-              style: TextStyle(fontSize: 14),
+            Text(
+              t.rd_go_to_position_hint,
+              style: const TextStyle(fontSize: 14),
             ),
             const SizedBox(height: 24),
             Slider(
@@ -2179,22 +2160,22 @@ class _BookPageJumpPageState extends State<_BookPageJumpPage> {
 Future<void> showReaderToolbarCustomiseDialog(
     BuildContext context, AppModel appModel) {
   // (id, label, icon) for every hideable button, in toolbar order.
-  const items = <List<dynamic>>[
-    ['seek_prev', 'Seek to previous subtitle', Icons.fast_rewind],
-    ['replay', 'Replay subtitle', Icons.replay],
-    ['seek_next', 'Seek to next subtitle', Icons.fast_forward],
-    ['time', 'Time display', Icons.access_time],
-    ['prev_chapter', 'Previous chapter', Icons.skip_previous],
-    ['next_chapter', 'Next chapter', Icons.skip_next],
-    ['secondary_toggle', 'Translation book toggle',
+  final items = <List<dynamic>>[
+    ['seek_prev', t.rd_item_seek_prev, Icons.fast_rewind],
+    ['replay', t.rd_item_replay, Icons.replay],
+    ['seek_next', t.rd_item_seek_next, Icons.fast_forward],
+    ['time', t.rd_item_time, Icons.access_time],
+    ['prev_chapter', t.rd_previous_chapter, Icons.skip_previous],
+    ['next_chapter', t.rd_next_chapter, Icons.skip_next],
+    ['secondary_toggle', t.rd_item_secondary_toggle,
         Icons.chrome_reader_mode],
-    ['navigate', 'Navigate menu', Icons.menu_book_outlined],
+    ['navigate', t.rd_item_navigate, Icons.menu_book_outlined],
   ];
 
   return showDialog(
     context: context,
     builder: (ctx) => PillDialog(
-      title: const Text('Customise toolbar'),
+      title: Text(t.rd_customise_toolbar),
       content: SizedBox(
         width: double.maxFinite,
         child: StatefulBuilder(
@@ -2202,13 +2183,11 @@ Future<void> showReaderToolbarCustomiseDialog(
             return ListView(
               shrinkWrap: true,
               children: [
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(8, 0, 8, 12),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
                   child: Text(
-                    'Uncheck buttons to hide them. Play/pause, the '
-                    'position slider, and the options menu always '
-                    'stay visible.',
-                    style: TextStyle(fontSize: 12),
+                    t.rd_customise_toolbar_hint,
+                    style: const TextStyle(fontSize: 12),
                   ),
                 ),
                 for (final item in items)
@@ -2233,7 +2212,7 @@ Future<void> showReaderToolbarCustomiseDialog(
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx),
-          child: const Text('Done'),
+          child: Text(t.rd_done),
         ),
       ],
     ),
@@ -2327,7 +2306,7 @@ class _SubtitleListSheetState extends State<_SubtitleListSheet> {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  'Subtitles (${widget.subtitles.length})',
+                  t.rd_subtitle_list_title(count: widget.subtitles.length),
                   style: const TextStyle(
                     color: yellow,
                     fontSize: 16,
@@ -2338,7 +2317,7 @@ class _SubtitleListSheetState extends State<_SubtitleListSheet> {
               // Jump back to what is playing after scrolling away.
               IconButton(
                 icon: const Icon(Icons.my_location, color: yellow, size: 20),
-                tooltip: 'Scroll to current',
+                tooltip: t.rd_scroll_to_current,
                 onPressed: () {
                   final int i = _activeIndex.value;
                   _scrollController.jumpTo(

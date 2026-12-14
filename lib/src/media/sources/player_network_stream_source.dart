@@ -31,6 +31,13 @@ class PlayerNetworkStreamSource extends PlayerMediaSource {
   /// Get the singleton instance of this media type.
   static PlayerNetworkStreamSource get instance => _instance;
 
+  @override
+  String getLocalisedSourceName(AppModel appModel) => t.rd_source_network_stream_name;
+
+  @override
+  String getLocalisedDescription(AppModel appModel) =>
+      t.rd_source_network_stream_description;
+
   static final PlayerNetworkStreamSource _instance =
       PlayerNetworkStreamSource._privateConstructor();
 

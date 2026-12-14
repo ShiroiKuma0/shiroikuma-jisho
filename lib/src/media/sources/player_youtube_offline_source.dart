@@ -42,6 +42,13 @@ class PlayerYoutubeOfflineSource extends PlayerMediaSource {
   /// Get the singleton instance of this media type.
   static PlayerYoutubeOfflineSource get instance => _instance;
 
+  @override
+  String getLocalisedSourceName(AppModel appModel) => t.rd_source_youtube_offline_name;
+
+  @override
+  String getLocalisedDescription(AppModel appModel) =>
+      t.rd_source_youtube_offline_description;
+
   static final PlayerYoutubeOfflineSource _instance =
       PlayerYoutubeOfflineSource._privateConstructor();
 

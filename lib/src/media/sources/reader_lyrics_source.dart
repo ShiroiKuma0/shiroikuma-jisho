@@ -46,6 +46,13 @@ class ReaderLyricsSource extends ReaderMediaSource {
   /// Get the singleton instance of this media type.
   static ReaderLyricsSource get instance => _instance;
 
+  @override
+  String getLocalisedSourceName(AppModel appModel) => t.rd_source_lyrics_name;
+
+  @override
+  String getLocalisedDescription(AppModel appModel) =>
+      t.rd_source_lyrics_description;
+
   static final ReaderLyricsSource _instance =
       ReaderLyricsSource._privateConstructor();
 

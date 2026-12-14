@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shiroikumanojisho/creator.dart';
 import 'package:shiroikumanojisho/dictionary.dart';
 import 'package:shiroikumanojisho/models.dart';
+import 'package:shiroikumanojisho/i18n/strings.g.dart';
 
 /// Returns information about the current context in human-readable format
 class ContextField extends Field {
@@ -10,8 +11,8 @@ class ContextField extends Field {
   ContextField._privateConstructor()
       : super(
           uniqueKey: key,
-          label: 'Context',
-          description: 'Name of current source media.',
+          label: () => t.hm_field_context_label,
+          description: () => t.hm_field_context_desc,
           icon: Icons.perm_media,
         );
 

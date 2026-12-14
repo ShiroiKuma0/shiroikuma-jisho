@@ -480,19 +480,14 @@ class _HomePageState extends BasePageState<HomePage>
     final saved = await showDialog<String?>(
       context: context,
       builder: (ctx) => PillDialog(
-        title: const Text('Custom storage path'),
+        title: Text(t.hm_custom_storage_path),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Path to a storage volume (e.g. SD card) that '
-              "Android's scoped storage hides from /storage/ listings. "
-              'Find the path in a separate file manager (it usually '
-              'looks like /storage/XXXX-XXXX) and enter it here. The '
-              'picker will then offer it alongside internal storage.\n\n'
-              'Leave empty to clear.',
-              style: TextStyle(fontSize: 12),
+            Text(
+              t.hm_custom_storage_path_body,
+              style: const TextStyle(fontSize: 12),
             ),
             const SizedBox(height: 12),
             TextField(
@@ -509,11 +504,11 @@ class _HomePageState extends BasePageState<HomePage>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: Text(t.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, controller.text.trim()),
-            child: const Text('Save'),
+            child: Text(t.hm_save),
           ),
         ],
       ),
@@ -540,19 +535,14 @@ class _HomePageState extends BasePageState<HomePage>
     final saved = await showDialog<int?>(
       context: context,
       builder: (ctx) => PillDialog(
-        title: const Text('Home tabs bar height'),
+        title: Text(t.hm_home_tabs_height),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              "Height of the home screen's bottom tab bar in logical "
-              'pixels (the bar with the source-type tabs at the very '
-              'bottom of the home screen — Reader, Player, Dictionary, '
-              'etc.). Icons scale with the height so the tabs stay '
-              'roughly square. Default is 56. Allowed range: 40\u2013120 '
-              '(values outside that are clamped).',
-              style: TextStyle(fontSize: 12),
+            Text(
+              t.hm_home_tabs_height_body,
+              style: const TextStyle(fontSize: 12),
             ),
             const SizedBox(height: 12),
             TextField(
@@ -570,14 +560,14 @@ class _HomePageState extends BasePageState<HomePage>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: Text(t.cancel),
           ),
           TextButton(
             onPressed: () {
               final parsed = int.tryParse(controller.text.trim());
               Navigator.pop(ctx, parsed);
             },
-            child: const Text('Save'),
+            child: Text(t.hm_save),
           ),
         ],
       ),
@@ -601,19 +591,14 @@ class _HomePageState extends BasePageState<HomePage>
     final saved = await showDialog<int?>(
       context: context,
       builder: (ctx) => PillDialog(
-        title: const Text('Reader audio toolbar height'),
+        title: Text(t.hm_reader_toolbar_height),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Height of the audio toolbar at the bottom of the '
-              'reader page in logical pixels (the strip with the '
-              'audio play/seek/chapter controls and the position '
-              'slider). Icons, slider thumb, and text scale with '
-              'the height. Default is 48. Allowed range: 32\u2013160 '
-              '(values outside that are clamped).',
-              style: TextStyle(fontSize: 12),
+            Text(
+              t.hm_reader_toolbar_height_body,
+              style: const TextStyle(fontSize: 12),
             ),
             const SizedBox(height: 12),
             TextField(
@@ -631,14 +616,14 @@ class _HomePageState extends BasePageState<HomePage>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: Text(t.cancel),
           ),
           TextButton(
             onPressed: () {
               final parsed = int.tryParse(controller.text.trim());
               Navigator.pop(ctx, parsed);
             },
-            child: const Text('Save'),
+            child: Text(t.hm_save),
           ),
         ],
       ),
@@ -721,19 +706,17 @@ class _HomePageState extends BasePageState<HomePage>
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => PillDialog(
-        title: const Text('Clear reader cache'),
+        title: Text(t.hm_clear_reader_cache),
         content: Text(
-            'This will free roughly ${formatBytes(estimate)} of WebView '
-            'cache used by the ebook reader. Imported books and your reading '
-            'progress are not affected.\n\nContinue?'),
+            t.hm_clear_reader_cache_body(size: formatBytes(estimate))),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: Text(t.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Clear'),
+            child: Text(t.hm_clear),
           ),
         ],
       ),
@@ -746,12 +729,12 @@ class _HomePageState extends BasePageState<HomePage>
     showDialog(
       context: context,
       builder: (ctx) => PillDialog(
-        title: const Text('Cache cleared'),
-        content: Text('Freed ${formatBytes(freed)}.'),
+        title: Text(t.hm_cache_cleared),
+        content: Text(t.hm_cache_freed(size: formatBytes(freed))),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('OK'),
+            child: Text(t.hm_ok),
           ),
         ],
       ),
@@ -769,7 +752,7 @@ class _HomePageState extends BasePageState<HomePage>
           appModel: appModel,
           allowedExtensions: const ['.png', '.jpg', '.jpeg', '.webp', '.bmp'],
           fileIcon: Icons.image,
-          title: 'Pick image to OCR',
+          title: t.hm_pick_image_to_ocr,
           initialDir: '/storage/emulated/0/tmp',
         ),
       ),
@@ -785,12 +768,13 @@ class _HomePageState extends BasePageState<HomePage>
       final result = await engine.recognizeFile(imagePath);
       stopwatch.stop();
       resultText =
-          result.text.trim().isEmpty ? '(no text recognised)' : result.text;
-      resultText =
-          '$resultText\n\n— ${result.blocks.length} blocks in '
-          '${stopwatch.elapsedMilliseconds} ms';
+          result.text.trim().isEmpty ? t.hm_ocr_no_text : result.text;
+      resultText = t.hm_ocr_stats(
+          text: resultText,
+          blocks: result.blocks.length,
+          ms: stopwatch.elapsedMilliseconds);
     } catch (e) {
-      resultText = 'OCR failed:\n$e';
+      resultText = t.hm_ocr_failed(error: '$e');
     } finally {
       await engine.dispose();
     }
@@ -801,7 +785,7 @@ class _HomePageState extends BasePageState<HomePage>
     await showDialog(
       context: context,
       builder: (ctx) => PillDialog(
-        title: const Text('OCR test'),
+        title: Text(t.hm_ocr_test),
         content: SingleChildScrollView(
           child: SelectableText(resultText),
         ),
@@ -858,22 +842,22 @@ class _HomePageState extends BasePageState<HomePage>
         action: appModel.showProfilesMenu,
       ),
       buildPopupItem(
-        label: 'Custom storage path',
+        label: t.hm_custom_storage_path,
         icon: Icons.sd_card,
         action: showCustomStoragePathDialog,
       ),
       buildPopupItem(
-        label: 'Home tabs bar height',
+        label: t.hm_home_tabs_height,
         icon: Icons.height,
         action: showBottomNavBarHeightDialog,
       ),
       buildPopupItem(
-        label: 'Reader audio toolbar height',
+        label: t.hm_reader_toolbar_height,
         icon: Icons.height,
         action: showReaderAudioToolbarHeightDialog,
       ),
       buildPopupItem(
-        label: 'Customise reader toolbar',
+        label: t.hm_customise_reader_toolbar,
         icon: Icons.tune,
         action: () => showReaderToolbarCustomiseDialog(context, appModel),
       ),
@@ -883,7 +867,7 @@ class _HomePageState extends BasePageState<HomePage>
         action: showUiTextColorPicker,
       ),
       buildPopupItem(
-        label: 'OCR test (image)',
+        label: t.hm_ocr_test_image,
         icon: Icons.document_scanner,
         action: showOcrTestDialog,
       ),
@@ -893,7 +877,7 @@ class _HomePageState extends BasePageState<HomePage>
         action: browseToGithub,
       ),
       buildPopupItem(
-        label: 'Backup data',
+        label: t.hm_backup_data,
         icon: Icons.backup,
         action: () => AppBackupRestore.createBackup(
           appModel: appModel,
@@ -901,7 +885,7 @@ class _HomePageState extends BasePageState<HomePage>
         ),
       ),
       buildPopupItem(
-        label: 'Restore data',
+        label: t.hm_restore_data,
         icon: Icons.restore,
         action: () => AppBackupRestore.restoreBackup(
           appModel: appModel,
@@ -909,7 +893,7 @@ class _HomePageState extends BasePageState<HomePage>
         ),
       ),
       buildPopupItem(
-        label: 'Clear reader cache',
+        label: t.hm_clear_reader_cache,
         icon: Icons.cleaning_services,
         action: clearReaderCacheAction,
         opens: false,

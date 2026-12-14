@@ -244,7 +244,7 @@ class _RecursiveDictionaryPageState
           ),
           const SizedBox(width: 4),
           JidoujishoIconButton(
-            tooltip: 'Close dictionary',
+            tooltip: t.hm_close_dictionary,
             icon: Icons.close,
             onTap: _closeAllDictionaryPages,
           ),
@@ -270,7 +270,7 @@ class _RecursiveDictionaryPageState
           : null,
       actions: [
         JidoujishoIconButton(
-          tooltip: 'Close dictionary',
+          tooltip: t.hm_close_dictionary,
           icon: Icons.close,
           onTap: _closeAllDictionaryPages,
         ),
@@ -281,7 +281,7 @@ class _RecursiveDictionaryPageState
         // icon still lives inside the actions strip.
         const SizedBox(width: 24),
         JidoujishoIconButton(
-          tooltip: 'Switch to half-screen dictionary',
+          tooltip: t.hm_switch_to_half_screen,
           icon: Icons.fullscreen_exit,
           onTap: () {
             appModel.toggleAutoFullScreenDictionary();

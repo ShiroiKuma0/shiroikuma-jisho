@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shiroikumanojisho/creator.dart';
 import 'package:shiroikumanojisho/dictionary.dart';
 import 'package:shiroikumanojisho/models.dart';
+import 'package:shiroikumanojisho/i18n/strings.g.dart';
 
 /// Text before highlighted text in a sentence
 class ClozeBeforeField extends Field {
@@ -10,9 +11,8 @@ class ClozeBeforeField extends Field {
   ClozeBeforeField._privateConstructor()
       : super(
           uniqueKey: key,
-          label: 'Cloze Before',
-          description: 'Text before highlighted text in a sentence. '
-              'Empty if nothing is highlighted.',
+          label: () => t.hm_field_cloze_before_label,
+          description: () => t.hm_field_cloze_before_desc,
           icon: Icons.keyboard_double_arrow_left,
         );
 

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:flutter/material.dart';
 import 'package:material_floating_search_bar_2/material_floating_search_bar_2.dart';
 import 'package:spaces/spaces.dart';
@@ -59,13 +60,15 @@ class _HomeDictionaryPageState<T extends BaseTabPage> extends BaseTabPageState {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(children: [
-      if (shouldPlaceholderBeShown)
-        buildPlaceholder()
-      else
-        buildDictionaryHistory(),
-      buildFloatingSearchBar(),
-    ]);
+    return Stack(
+      children: [
+        if (shouldPlaceholderBeShown)
+          buildPlaceholder()
+        else
+          buildDictionaryHistory(),
+        buildFloatingSearchBar(),
+      ],
+    );
   }
 
   /// This is shown as the body when [shouldPlaceholderBeShown] is true.
@@ -88,6 +91,7 @@ class _HomeDictionaryPageState<T extends BaseTabPage> extends BaseTabPageState {
           horizontal: Spacing.of(context).spaces.normal,
         ),
         child: DictionaryHistoryPage(
+          headerWidget: buildSearchToolsSliver(),
           onSearch: onSearch,
           onStash: onStash,
           onShare: onShare,
@@ -129,13 +133,9 @@ class _HomeDictionaryPageState<T extends BaseTabPage> extends BaseTabPageState {
       onQueryChanged: onQueryChanged,
       onSubmitted: search,
       debounceDelay: Duration(milliseconds: appModel.searchDebounceDelay),
-      leadingActions: [
-        buildDictionaryButton(),
-        buildBackButton(),
-      ],
+      leadingActions: [buildDictionaryButton(), buildBackButton()],
       actions: [
         buildWordListsButton(),
-        buildRadicalSearchButton(),
         buildDictionarySettingsButton(),
         buildClearButton(),
         buildSearchClearButton(),
@@ -185,10 +185,7 @@ class _HomeDictionaryPageState<T extends BaseTabPage> extends BaseTabPageState {
 
   String get _currentQuery => mediaType.floatingSearchBarController.query;
 
-  void search(
-    String query, {
-    int? overrideMaximumTerms,
-  }) async {
+  void search(String query, {int? overrideMaximumTerms}) async {
     if (lastQuery == query && overrideMaximumTerms == null) {
       return;
     } else {
@@ -206,10 +203,7 @@ class _HomeDictionaryPageState<T extends BaseTabPage> extends BaseTabPageState {
     _runSearch(query, overrideMaximumTerms: overrideMaximumTerms);
   }
 
-  void _runSearch(
-    String query, {
-    int? overrideMaximumTerms,
-  }) async {
+  void _runSearch(String query, {int? overrideMaximumTerms}) async {
     final int maximumTerms = overrideMaximumTerms ?? appModel.maximumTerms;
 
     _searchInFlight = true;
@@ -217,12 +211,31 @@ class _HomeDictionaryPageState<T extends BaseTabPage> extends BaseTabPageState {
 
     DictionarySearchResult? result;
     try {
-      result = await appModel.searchDictionary(
-        searchTerm: query,
-        searchWithWildcards: true,
-        overrideMaximumTerms: maximumTerms,
-        isStale: () => _pendingSearch != null || query != _currentQuery,
-      );
+      final DictionarySearchMode mode = appModel.patternSearchAvailable
+          ? _searchMode
+          : DictionarySearchMode.auto;
+      String? note;
+      if (query.trim().isNotEmpty && appModel.patternSearchAvailable) {
+        if (mode == DictionarySearchMode.regex &&
+            TermPatternIndex.compile(mode, query.trim()) == null) {
+          note = t.search_regex_invalid;
+        } else if (mode != DictionarySearchMode.auto ||
+            TermPatternIndex.hasWildcards(query)) {
+          await ensurePatternIndex();
+        }
+      }
+      if (mounted && note != _patternNote) {
+        setState(() => _patternNote = note);
+      }
+      result = note != null
+          ? DictionarySearchResult(searchTerm: query)
+          : await appModel.searchDictionary(
+              searchTerm: query,
+              searchWithWildcards: true,
+              searchMode: mode,
+              overrideMaximumTerms: maximumTerms,
+              isStale: () => _pendingSearch != null || query != _currentQuery,
+            );
     } finally {
       _searchInFlight = false;
 
@@ -344,24 +357,184 @@ class _HomeDictionaryPageState<T extends BaseTabPage> extends BaseTabPageState {
     );
   }
 
-  /// Opens the radical picker; the chosen kanji is appended to the query.
-  Widget buildRadicalSearchButton() {
-    return FloatingSearchBarAction(
-      showIfOpened: true,
-      child: JidoujishoIconButton(
-        size: Theme.of(context).textTheme.titleLarge?.fontSize,
-        tooltip: t.radical_search,
-        icon: Icons.grid_view,
-        onTap: () async {
-          final String? kanji = await RadicalSearchPage.open(context);
-          if (kanji == null || !mounted) return;
-          final controller = mediaType.floatingSearchBarController;
-          controller.query = controller.query + kanji;
-          controller.open();
-        },
+  /// Open the kanji finder; a kanji chosen there is appended to the
+  /// query, a word looked up from there replaces it.
+  Future<void> openKanjiFinder({required bool radicalsOpen}) async {
+    final controller = mediaType.floatingSearchBarController;
+    final String? kanji = await KanjiFinderPage.open(
+      context,
+      radicalsOpen: radicalsOpen,
+      onSearch: (term) {
+        controller.query = term;
+        controller.open();
+        search(term);
+      },
+    );
+    if (kanji == null || !mounted) return;
+    controller.query = controller.query + kanji;
+    controller.open();
+  }
+
+  /// The search tools of this build, in their default order.
+  List<SearchTool> get searchTools => [
+    SearchTool(
+      id: 'kanji_finder',
+      label: t.kanji_finder,
+      glyph: '漢',
+      role: MenuRole.contact,
+      main: false,
+      onTap: () => openKanjiFinder(radicalsOpen: false),
+    ),
+    SearchTool(
+      id: 'radicals',
+      label: t.kanji_finder_radicals,
+      icon: Icons.grid_view,
+      role: MenuRole.call,
+      onTap: () => openKanjiFinder(radicalsOpen: true),
+    ),
+    SearchTool(
+      id: 'filters',
+      label: _filters.count == 0
+          ? t.search_filters
+          : t.search_filters_n(n: _filters.count),
+      icon: Icons.tune,
+      role: MenuRole.call,
+      // Thick and bold while a filter narrows the results.
+      main: _filters.isActive,
+      onTap: openSearchFilters,
+    ),
+    SearchTool(
+      id: 'examples',
+      label: t.example_search,
+      icon: Icons.format_quote,
+      role: MenuRole.message,
+      onTap: () => ExampleSearchPage.open(context, onSearch: searchWord),
+    ),
+    SearchTool(
+      id: 'sentence',
+      label: t.sentence_split,
+      icon: Icons.segment,
+      role: MenuRole.share,
+      onTap: () => SentencePage.open(
+        context,
+        text: _currentQuery,
+        onSearch: searchWord,
+      ),
+    ),
+  ];
+
+  /// The row of search-tool pills, as a sliver heading a result list.
+  Widget buildSearchToolsSliver() =>
+      SliverToBoxAdapter(child: buildSearchHeader());
+
+  /// The tool pills and, for Japanese, the search-mode chips.
+  Widget buildSearchHeader() => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      SearchToolsRow(tools: searchTools),
+      if (appModel.patternSearchAvailable)
+        SearchModeChips(
+          mode: _searchMode,
+          note: _patternNote,
+          onChanged: setSearchMode,
+        ),
+    ],
+  );
+
+  /// What the results are narrowed to; chosen in the filter dialog.
+  SearchFilters _filters = const SearchFilters();
+
+  /// Put [word] in the search bar and search it.
+  void searchWord(String word) {
+    mediaType.floatingSearchBarController.query = word;
+    search(word);
+  }
+
+  /// Open the filter dialog and search again under what was chosen.
+  Future<void> openSearchFilters() async {
+    final SearchFilters? chosen = await showSearchFiltersDialog(
+      context,
+      current: _filters,
+      dictionaries: appModel.dictionaries
+          .where(
+            (d) =>
+                !d.hiddenLanguages.contains(
+                  appModel.targetLanguage.languageCode,
+                ),
+          )
+          .toList(),
+    );
+    if (chosen == null || !mounted) return;
+    setState(() => _filters = chosen);
+    lastQuery = '';
+    _result = null;
+    search(_currentQuery);
+  }
+
+  /// How the query is matched; chosen with the chips, auto at start.
+  DictionarySearchMode _searchMode = DictionarySearchMode.auto;
+
+  /// Why the present query was not searched, shown under the chips.
+  String? _patternNote;
+
+  /// Whether building the list for pattern searches failed this session;
+  /// it is not tried again on every key.
+  bool _patternIndexFailed = false;
+
+  /// Select [mode] and search the present query under it.
+  void setSearchMode(DictionarySearchMode mode) {
+    if (mode == _searchMode) return;
+    setState(() {
+      _searchMode = mode;
+      _patternNote = null;
+    });
+    lastQuery = '';
+    _result = null;
+    search(_currentQuery);
+  }
+
+  /// Build the list pattern searches scan, behind the progress dialog
+  /// that cannot be dismissed. Returns whether the list is there.
+  Future<bool> ensurePatternIndex() async {
+    if (appModel.termPatternIndexCurrent) return true;
+    if (_patternIndexFailed || !mounted) return false;
+
+    final ValueNotifier<String> progressNotifier = ValueNotifier<String>(
+      t.import_start,
+    );
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => DictionaryDialogImportPage(
+        progressNotifier: progressNotifier,
+        countNotifier: ValueNotifier<int?>(null),
+        totalNotifier: ValueNotifier<int?>(null),
       ),
     );
+    final bool done = await appModel.buildTermPatternIndex(
+      progressNotifier: progressNotifier,
+    );
+    if (mounted) Navigator.pop(context);
+    if (!done) {
+      _patternIndexFailed = true;
+      Fluttertoast.showToast(
+        msg: t.pattern_index_failed,
+        toastLength: Toast.LENGTH_LONG,
+      );
+    }
+    return done;
   }
+
+  /// [body] under the row of search-tool pills, for the states that
+  /// show no list of their own.
+  Widget buildUnderSearchTools(Widget body) => Column(
+    children: [
+      SizedBox(height: Spacing.of(context).spaces.normal),
+      buildSearchHeader(),
+      Expanded(child: body),
+    ],
+  );
 
   /// Dictionary settings bar action.
   Widget buildDictionarySettingsButton() {
@@ -390,20 +563,17 @@ class _HomeDictionaryPageState<T extends BaseTabPage> extends BaseTabPageState {
   void showDeleteSearchHistoryPrompt() async {
     Widget alertDialog = PillDialog(
       title: Text(t.clear_search_title),
-      content: Text(
-        t.clear_search_description,
-      ),
+      content: Text(t.clear_search_description),
       actions: <Widget>[
         TextButton(
           child: Text(
             t.dialog_clear,
-            style: TextStyle(
-              color: theme.colorScheme.primary,
-            ),
+            style: TextStyle(color: theme.colorScheme.primary),
           ),
           onPressed: () async {
             appModel.clearSearchHistory(
-                historyKey: DictionaryMediaType.instance.uniqueKey);
+              historyKey: DictionaryMediaType.instance.uniqueKey,
+            );
             mediaType.floatingSearchBarController.clear();
 
             setState(() {});
@@ -417,25 +587,18 @@ class _HomeDictionaryPageState<T extends BaseTabPage> extends BaseTabPageState {
       ],
     );
 
-    await showDialog(
-      context: context,
-      builder: (context) => alertDialog,
-    );
+    await showDialog(context: context, builder: (context) => alertDialog);
   }
 
   void showDeleteDictionaryHistoryPrompt() async {
     Widget alertDialog = PillDialog(
       title: Text(t.clear_dictionary_title),
-      content: Text(
-        t.clear_dictionary_description,
-      ),
+      content: Text(t.clear_dictionary_description),
       actions: <Widget>[
         TextButton(
           child: Text(
             t.dialog_clear,
-            style: TextStyle(
-              color: theme.colorScheme.primary,
-            ),
+            style: TextStyle(color: theme.colorScheme.primary),
           ),
           onPressed: () async {
             Navigator.pop(context);
@@ -451,10 +614,7 @@ class _HomeDictionaryPageState<T extends BaseTabPage> extends BaseTabPageState {
       ],
     );
 
-    await showDialog(
-      context: context,
-      builder: (context) => alertDialog,
-    );
+    await showDialog(context: context, builder: (context) => alertDialog);
   }
 
   Widget buildFloatingSearchBody(
@@ -466,20 +626,22 @@ class _HomeDictionaryPageState<T extends BaseTabPage> extends BaseTabPageState {
     }
     if (mediaType.floatingSearchBarController.query.isEmpty) {
       if (appModel.getSearchHistory(historyKey: mediaType.uniqueKey).isEmpty) {
-        return buildEnterSearchTermPlaceholderMessage();
+        return buildUnderSearchTools(buildEnterSearchTermPlaceholderMessage());
       } else {
-        return JidoujishoSearchHistory(
-          uniqueKey: mediaType.uniqueKey,
-          onSearchTermSelect: (searchTerm) {
-            setState(() {
-              mediaType.floatingSearchBarController.query = searchTerm;
-              search(searchTerm);
-              FocusManager.instance.primaryFocus?.unfocus();
-            });
-          },
-          onUpdate: () {
-            setState(() {});
-          },
+        return buildUnderSearchTools(
+          JidoujishoSearchHistory(
+            uniqueKey: mediaType.uniqueKey,
+            onSearchTermSelect: (searchTerm) {
+              setState(() {
+                mediaType.floatingSearchBarController.query = searchTerm;
+                search(searchTerm);
+                FocusManager.instance.primaryFocus?.unfocus();
+              });
+            },
+            onUpdate: () {
+              setState(() {});
+            },
+          ),
         );
       }
     }
@@ -492,7 +654,7 @@ class _HomeDictionaryPageState<T extends BaseTabPage> extends BaseTabPageState {
     }
 
     if (_result == null || _result!.headings.isEmpty) {
-      return buildNoSearchResultsPlaceholderMessage();
+      return buildUnderSearchTools(buildNoSearchResultsPlaceholderMessage());
     }
 
     return buildSearchResult();
@@ -504,6 +666,7 @@ class _HomeDictionaryPageState<T extends BaseTabPage> extends BaseTabPageState {
       onStash: onStash,
       onShare: onShare,
       result: _result!,
+      headerWidget: buildSearchToolsSliver(),
       footerWidget: footerWidget,
     );
   }

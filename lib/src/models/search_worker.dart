@@ -191,6 +191,7 @@ void searchWorkerEntry(SearchWorkerInit init) {
             message.params.maximumDictionaryTermsInResult,
         enabledDictionaryIds: message.params.enabledDictionaryIds,
         searchWithWildcards: message.params.searchWithWildcards,
+        searchMode: message.params.searchMode,
         sendPort: init.replyPort,
         directoryPath: message.params.directoryPath,
       );

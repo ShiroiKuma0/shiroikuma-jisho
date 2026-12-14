@@ -177,6 +177,33 @@ class KanjiPage extends ConsumerWidget {
                 size: size * 6,
               ),
             ),
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  for (final (label, pattern) in [
+                    (t.kanji_page_words_begin(kanji: character), '$character*'),
+                    (t.kanji_page_words_end(kanji: character), '*$character'),
+                    (
+                      t.kanji_page_words_contain(kanji: character),
+                      '*$character*',
+                    ),
+                  ])
+                    IconPill(
+                      label: label,
+                      icon: Icons.search,
+                      role: MenuRole.view,
+                      opens: true,
+                      onTap: () {
+                        Navigator.pop(context);
+                        onSearch(pattern);
+                      },
+                    ),
+                ],
+              ),
+            ),
             if (words.isNotEmpty) ...[
               Padding(
                 padding: const EdgeInsets.only(top: 12, bottom: 4),

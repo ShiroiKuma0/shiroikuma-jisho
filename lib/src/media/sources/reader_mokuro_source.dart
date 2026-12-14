@@ -49,6 +49,13 @@ class ReaderMokuroSource extends ReaderMediaSource {
   /// Get the singleton instance of this media type.
   static ReaderMokuroSource get instance => _instance;
 
+  @override
+  String getLocalisedSourceName(AppModel appModel) => t.rd_source_mokuro_name;
+
+  @override
+  String getLocalisedDescription(AppModel appModel) =>
+      t.rd_source_mokuro_description;
+
   static final ReaderMokuroSource _instance =
       ReaderMokuroSource._privateConstructor();
 

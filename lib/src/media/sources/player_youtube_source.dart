@@ -72,6 +72,13 @@ class PlayerYoutubeSource extends PlayerMediaSource {
   /// Get the singleton instance of this media type.
   static PlayerYoutubeSource get instance => _instance;
 
+  @override
+  String getLocalisedSourceName(AppModel appModel) => t.rd_source_youtube_name;
+
+  @override
+  String getLocalisedDescription(AppModel appModel) =>
+      t.rd_source_youtube_description;
+
   static final PlayerYoutubeSource _instance =
       PlayerYoutubeSource._privateConstructor();
 

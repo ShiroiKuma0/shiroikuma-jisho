@@ -14,8 +14,8 @@ class TatoebaExampleSentencesEnhancement extends Enhancement {
   TatoebaExampleSentencesEnhancement()
       : super(
           uniqueKey: key,
-          label: 'Tatoeba Example Sentences',
-          description: 'Pick example phrases and sentences from Tatoeba.',
+          label: () => t.hm_enh_tatoeba_example_sentences_label,
+          description: () => t.hm_enh_tatoeba_example_sentences_desc,
           icon: Icons.article_outlined,
           field: TermField.instance,
         );

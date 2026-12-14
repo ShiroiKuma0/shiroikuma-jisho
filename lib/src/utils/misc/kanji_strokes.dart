@@ -9,6 +9,7 @@ import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as path;
 import 'package:path_parsing/path_parsing.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:shiroikumanojisho/i18n/strings.g.dart';
 
 /// Stroke-order data from KanjiVG (CC BY-SA 3.0, Ulrich Apel and
 /// contributors; kanjivg.tagaini.net). Not bundled: downloaded once on
@@ -24,8 +25,7 @@ class KanjiStrokes {
       'kanjivg-20260714.xml.gz';
 
   /// Attribution KanjiVG's licence asks for.
-  static const String attribution =
-      'Stroke order: KanjiVG, © Ulrich Apel, CC BY-SA 3.0';
+  static String get attribution => t.hm_strokes_attribution;
 
   static Directory? _dir;
 
@@ -49,12 +49,13 @@ class KanjiStrokes {
 
   /// Download and split the data, reporting progress through [progress].
   static Future<void> download(ValueNotifier<String> progress) async {
-    progress.value = 'Downloading stroke order data…';
+    progress.value = t.hm_strokes_downloading;
     final response = await http.get(Uri.parse(sourceUrl));
     if (response.statusCode != 200) {
-      throw Exception('KanjiVG download failed (HTTP ${response.statusCode})');
+      throw Exception(
+          t.hm_strokes_download_failed(code: response.statusCode));
     }
-    progress.value = 'Preparing stroke order data…';
+    progress.value = t.hm_strokes_preparing;
     final dir = await _directory();
     await compute(_split, (response.bodyBytes, dir.path));
   }

@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:shiroikumanojisho/creator.dart';
 import 'package:shiroikumanojisho/models.dart';
+import 'package:shiroikumanojisho/i18n/strings.g.dart';
 
 /// Word audio from a local, offline collection: the `android.db` that
 /// local-audio-yomichan builds for AnkiConnect Android (the desktop
@@ -18,10 +19,8 @@ class LocalAudioEnhancement extends AudioEnhancement {
   LocalAudioEnhancement()
       : super(
           uniqueKey: key,
-          label: 'Local Audio',
-          description: 'Word audio from a local audio collection (the '
-              'android.db of local-audio-yomichan / AnkiConnect Android), '
-              'offline.',
+          label: () => t.hm_enh_local_audio_label,
+          description: () => t.hm_enh_local_audio_desc,
           icon: Icons.sd_storage_outlined,
           field: AudioField.instance,
         );

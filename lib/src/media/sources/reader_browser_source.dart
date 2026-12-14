@@ -25,6 +25,13 @@ class ReaderBrowserSource extends ReaderMediaSource with ChangeNotifier {
   /// Get the singleton instance of this media type.
   static ReaderBrowserSource get instance => _instance;
 
+  @override
+  String getLocalisedSourceName(AppModel appModel) => t.rd_source_browser_name;
+
+  @override
+  String getLocalisedDescription(AppModel appModel) =>
+      t.rd_source_browser_description;
+
   static final ReaderBrowserSource _instance =
       ReaderBrowserSource._privateConstructor();
 

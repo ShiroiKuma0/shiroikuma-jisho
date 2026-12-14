@@ -287,6 +287,49 @@ public class MainActivity extends AudioServiceActivity {
                     }
                 });
 
+        // What the “About this app” block of the UI page shows, read from
+        // the installed package: label, icon, version code, the two
+        // installation times and the start of this process.
+        new MethodChannel(flutterEngine.getDartExecutor().getBinaryMessenger(),
+                "shiroikuma.jisho/about")
+            .setMethodCallHandler(
+                (call, result) -> {
+                    if (!"info".equals(call.method)) {
+                        result.notImplemented();
+                        return;
+                    }
+                    try {
+                        android.content.pm.PackageManager pm = getPackageManager();
+                        android.content.pm.PackageInfo info =
+                            pm.getPackageInfo(getPackageName(), 0);
+                        java.util.HashMap<String, Object> map = new java.util.HashMap<>();
+                        map.put("label",
+                            pm.getApplicationLabel(getApplicationInfo()).toString());
+                        map.put("versionCode",
+                            android.os.Build.VERSION.SDK_INT >= 28
+                                ? info.getLongVersionCode()
+                                : (long) info.versionCode);
+                        map.put("firstInstall", info.firstInstallTime);
+                        map.put("lastUpdate", info.lastUpdateTime);
+                        map.put("processStart",
+                            System.currentTimeMillis()
+                                - (android.os.SystemClock.elapsedRealtime()
+                                    - android.os.Process.getStartElapsedRealtime()));
+                        android.graphics.drawable.Drawable icon =
+                            pm.getApplicationIcon(getApplicationInfo());
+                        android.graphics.Bitmap bitmap = android.graphics.Bitmap.createBitmap(
+                            192, 192, android.graphics.Bitmap.Config.ARGB_8888);
+                        icon.setBounds(0, 0, 192, 192);
+                        icon.draw(new android.graphics.Canvas(bitmap));
+                        java.io.ByteArrayOutputStream png = new java.io.ByteArrayOutputStream();
+                        bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, png);
+                        map.put("icon", png.toByteArray());
+                        result.success(map);
+                    } catch (Exception e) {
+                        result.error("about", String.valueOf(e), null);
+                    }
+                });
+
         // Foreground-service leash for long imports (scanned-PDF OCR):
         // "start"/"update" (re)post the progress notification, "stop"
         // ends the service. See ImportForegroundService.

@@ -16,9 +16,8 @@ class AudioField extends AudioExportField {
   AudioField._privateConstructor()
       : super(
           uniqueKey: key,
-          label: 'Term Audio',
-          description: 'Audio pertaining to the term. Text field can be used'
-              ' to enter search terms for audio sources.',
+          label: () => t.hm_field_audio_label,
+          description: () => t.hm_field_audio_desc,
           icon: Icons.audiotrack,
         );
 

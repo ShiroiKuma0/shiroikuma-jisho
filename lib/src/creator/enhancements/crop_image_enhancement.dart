@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shiroikumanojisho/creator.dart';
 import 'package:shiroikumanojisho/models.dart';
 import 'package:shiroikumanojisho/pages.dart';
+import 'package:shiroikumanojisho/i18n/strings.g.dart';
 
 /// An enhancement that can be used to crop the current image.
 class CropImageEnhancement extends ImageEnhancement {
@@ -15,8 +16,8 @@ class CropImageEnhancement extends ImageEnhancement {
   CropImageEnhancement()
       : super(
           uniqueKey: key,
-          label: 'Crop Image',
-          description: 'Crop the current selected image.',
+          label: () => t.hm_enh_crop_image_label,
+          description: () => t.hm_enh_crop_image_desc,
           icon: Icons.crop,
           field: ImageField.instance,
         );

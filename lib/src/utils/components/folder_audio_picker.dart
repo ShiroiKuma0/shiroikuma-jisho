@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:shiroikumanojisho/i18n/strings.g.dart';
 import 'package:shiroikumanojisho/models.dart';
 
 /// Full-screen directory-tree browser for picking an audio file.
@@ -157,7 +158,7 @@ class _FolderAudioPickerState extends State<FolderAudioPicker> {
       final dir = Directory(dirPath);
       if (!dir.existsSync()) {
         setState(() {
-          _error = 'Directory does not exist';
+          _error = t.rd_directory_missing;
           _entries = [];
         });
         return;
@@ -195,7 +196,7 @@ class _FolderAudioPickerState extends State<FolderAudioPicker> {
       // Permission-denied on a subdirectory, or similar. Show the
       // error inline instead of blowing up the picker.
       setState(() {
-        _error = 'Error listing directory: $e';
+        _error = t.rd_directory_list_error(error: e);
         _entries = [];
       });
     }
@@ -245,7 +246,7 @@ class _FolderAudioPickerState extends State<FolderAudioPicker> {
 
   /// Human-readable label for a volume root.
   String _labelForVolume(String path) {
-    if (path == _internalRoot) return 'Internal storage';
+    if (path == _internalRoot) return t.rd_internal_storage;
     return path.split('/').last;
   }
 
@@ -256,7 +257,7 @@ class _FolderAudioPickerState extends State<FolderAudioPicker> {
 
     final String titleText;
     if (cur == null) {
-      titleText = 'Storage';
+      titleText = t.rd_storage;
     } else if (volRoot != null && cur == volRoot) {
       titleText = _labelForVolume(volRoot);
     } else if (volRoot != null) {
@@ -286,7 +287,7 @@ class _FolderAudioPickerState extends State<FolderAudioPicker> {
         actions: [
           if (showUpButton)
             IconButton(
-              tooltip: 'Parent folder',
+              tooltip: t.rd_parent_directory,
               icon: const Icon(Icons.arrow_upward),
               color: const Color(0xFFFFFF00),
               onPressed: _goUp,
@@ -326,10 +327,10 @@ class _FolderAudioPickerState extends State<FolderAudioPicker> {
 
   Widget _buildDirListing() {
     if (_entries.isEmpty && _error == null) {
-      return const Center(
+      return Center(
         child: Text(
-          '(empty)',
-          style: TextStyle(color: Color(0xFFFFFF00)),
+          t.rd_empty_directory,
+          style: const TextStyle(color: Color(0xFFFFFF00)),
         ),
       );
     }

@@ -380,7 +380,16 @@ class _SubtitleOptionsDialogPage
                 JidoujishoDropdown<String>(
                   options: fontWeights,
                   initialOption: fontWeights[fontWeightIdx],
-                  generateLabel: (weight) => weight,
+                  generateLabel: (weight) {
+                    switch (weight) {
+                      case 'Thin':
+                        return t.rd_font_weight_thin;
+                      case 'Bold':
+                        return t.rd_font_weight_bold;
+                      default:
+                        return t.rd_font_weight_normal;
+                    }
+                  },
                   onChanged: (weight) {
                     fontWeightIdx = fontWeights.indexOf(weight ?? 'Normal');
                     setState(() {});

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shiroikumanojisho/creator.dart';
 import 'package:shiroikumanojisho/dictionary.dart';
 import 'package:shiroikumanojisho/models.dart';
+import 'package:shiroikumanojisho/i18n/strings.g.dart';
 
 /// Supplies supplementary data that may be useful to include in a card.
 class NotesField extends Field {
@@ -10,8 +11,8 @@ class NotesField extends Field {
   NotesField._privateConstructor()
       : super(
           uniqueKey: key,
-          label: 'Notes',
-          description: 'Supplementary information or personal observations.',
+          label: () => t.hm_field_notes_label,
+          description: () => t.hm_field_notes_desc,
           icon: Icons.description,
         );
 

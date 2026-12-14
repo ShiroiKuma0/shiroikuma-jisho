@@ -4,6 +4,7 @@ import 'package:shiroikumanojisho/creator.dart';
 import 'package:shiroikumanojisho/media.dart';
 import 'package:shiroikumanojisho/models.dart';
 import 'package:shiroikumanojisho/dictionary.dart';
+import 'package:shiroikumanojisho/i18n/strings.g.dart';
 
 /// An enhancement used effectively as a shortcut for exporting a card.
 class InstantExportAction extends QuickAction {
@@ -11,9 +12,9 @@ class InstantExportAction extends QuickAction {
   InstantExportAction()
       : super(
           uniqueKey: key,
-          label: 'Instant Export',
+          label: () => t.hm_action_instant_export_label,
           description:
-              'Export a card with the selected dictionary entry parameters.',
+              () => t.hm_action_instant_export_desc,
           icon: Icons.send,
           showInSingleDictionary: true,
         );

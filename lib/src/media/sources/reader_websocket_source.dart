@@ -25,6 +25,13 @@ class ReaderWebsocketSource extends ReaderMediaSource {
   /// Get the singleton instance of this media type.
   static ReaderWebsocketSource get instance => _instance;
 
+  @override
+  String getLocalisedSourceName(AppModel appModel) => t.rd_source_websocket_name;
+
+  @override
+  String getLocalisedDescription(AppModel appModel) =>
+      t.rd_source_websocket_description;
+
   static final ReaderWebsocketSource _instance =
       ReaderWebsocketSource._privateConstructor();
 

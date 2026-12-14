@@ -13,11 +13,12 @@ abstract class QuickAction {
   /// Initialise this action with the predetermined and hardset values.
   QuickAction({
     required this.uniqueKey,
-    required this.label,
-    required this.description,
+    required String Function() label,
+    required String Function() description,
     required this.icon,
     this.showInSingleDictionary = false,
-  });
+  })  : _label = label,
+        _description = description;
 
   /// A unique name that allows distinguishing this type from others,
   /// particularly for the purposes of differentiating between persistent
@@ -25,11 +26,13 @@ abstract class QuickAction {
   final String uniqueKey;
 
   /// Name of the action that very shortly describes what it does.
-  final String label;
+  String get label => _label();
+  final String Function() _label;
 
   /// A longer description of what the action can do, or details left
   /// by or regarding the developer.
-  final String description;
+  String get description => _description();
+  final String Function() _description;
 
   /// An icon that will show the action if activated by the user in the
   /// quick menu.

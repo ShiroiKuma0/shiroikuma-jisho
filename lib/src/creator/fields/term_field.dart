@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shiroikumanojisho/creator.dart';
 import 'package:shiroikumanojisho/dictionary.dart';
 import 'package:shiroikumanojisho/models.dart';
+import 'package:shiroikumanojisho/i18n/strings.g.dart';
 
 /// Returns the word or phrase particular to a selected headword.
 class TermField extends Field {
@@ -10,8 +11,8 @@ class TermField extends Field {
   TermField._privateConstructor()
       : super(
           uniqueKey: key,
-          label: 'Term',
-          description: 'Dictionary headword or phrase.',
+          label: () => t.hm_field_term_label,
+          description: () => t.hm_field_term_desc,
           icon: Icons.speaker_notes_outlined,
         );
 

@@ -26,11 +26,12 @@ abstract class Enhancement {
   /// Initialise this enhancement with the predetermined and hardset values.
   Enhancement({
     required this.uniqueKey,
-    required this.label,
-    required this.description,
+    required String Function() label,
+    required String Function() description,
     required this.field,
     required this.icon,
-  });
+  })  : _label = label,
+        _description = description;
 
   /// A unique name that allows distinguishing this type from others,
   /// particularly for the purposes of differentiating between persistent
@@ -38,11 +39,13 @@ abstract class Enhancement {
   final String uniqueKey;
 
   /// Name of the enhancement that very shortly describes what it does.
-  final String label;
+  String get label => _label();
+  final String Function() _label;
 
   /// A longer description of what the enhancement can do, or details left
   /// by or regarding the developer.
-  final String description;
+  String get description => _description();
+  final String Function() _description;
 
   /// An icon that will show the enhancement if activated by the user in the
   /// quick menu.

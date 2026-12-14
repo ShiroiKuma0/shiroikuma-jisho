@@ -11,11 +11,12 @@ abstract class Field {
   /// Initialise this field with the predetermined and hardset values.
   Field({
     required this.uniqueKey,
-    required this.label,
-    required this.description,
+    required String Function() label,
+    required String Function() description,
     required this.icon,
     this.multiline = true,
-  });
+  })  : _label = label,
+        _description = description;
 
   /// A unique name that allows distinguishing this type from others,
   /// particularly for the purposes of differentiating between persistent
@@ -23,11 +24,13 @@ abstract class Field {
   final String uniqueKey;
 
   /// Name of the field that very shortly describes what it does.
-  final String label;
+  String get label => _label();
+  final String Function() _label;
 
   /// A longer description of the field that will be used as its placeholder
   /// message.
-  final String description;
+  String get description => _description();
+  final String Function() _description;
 
   /// An icon that will show the enhancement if activated by the user in the
   /// quick menu.

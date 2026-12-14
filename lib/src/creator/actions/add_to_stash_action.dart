@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shiroikumanojisho/creator.dart';
 import 'package:shiroikumanojisho/dictionary.dart';
 import 'package:shiroikumanojisho/models.dart';
+import 'package:shiroikumanojisho/i18n/strings.g.dart';
 
 /// An enhancement used as a shortcut for adding text items to the Stash.
 class AddToStashAction extends QuickAction {
@@ -10,9 +11,9 @@ class AddToStashAction extends QuickAction {
   AddToStashAction()
       : super(
           uniqueKey: key,
-          label: 'Add To Stash',
+          label: () => t.hm_action_add_to_stash_label,
           description:
-              'Quickly save the headword of a dictionary entry to the Stash.',
+              () => t.hm_action_add_to_stash_desc,
           icon: Icons.bookmark_add,
         );
 

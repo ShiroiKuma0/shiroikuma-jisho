@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shiroikumanojisho/media.dart';
 import 'package:shiroikumanojisho/models.dart';
 import 'package:shiroikumanojisho/pages.dart';
+import 'package:shiroikumanojisho/utils.dart';
 
 /// The video counterpart of [ReaderLibrarySource]: a browse-only
 /// source merging every video that actually lives on the device —
@@ -31,6 +32,13 @@ class PlayerLibrarySource extends PlayerMediaSource {
 
   /// Get the singleton instance of this media source.
   static PlayerLibrarySource get instance => _instance;
+
+  @override
+  String getLocalisedSourceName(AppModel appModel) => t.rd_source_all_videos_name;
+
+  @override
+  String getLocalisedDescription(AppModel appModel) =>
+      t.rd_source_all_videos_description;
 
   static final PlayerLibrarySource _instance =
       PlayerLibrarySource._privateConstructor();

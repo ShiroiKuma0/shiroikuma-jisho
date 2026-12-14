@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shiroikumanojisho/creator.dart';
 import 'package:shiroikumanojisho/dictionary.dart';
 import 'package:shiroikumanojisho/models.dart';
+import 'package:shiroikumanojisho/i18n/strings.g.dart';
 
 /// Used to return a formatted text from multiple dictionary entries from
 /// expanded dictionaries only.
@@ -11,9 +12,8 @@ class ExpandedMeaningField extends Field {
   ExpandedMeaningField._privateConstructor()
       : super(
             uniqueKey: key,
-            label: 'Expanded Meaning',
-            description: 'Dictionary definitions only from expanded'
-                ' dictionaries.',
+            label: () => t.hm_field_expanded_meaning_label,
+            description: () => t.hm_field_expanded_meaning_desc,
             icon: Icons.open_in_full);
 
   /// Get the singleton instance of this field.

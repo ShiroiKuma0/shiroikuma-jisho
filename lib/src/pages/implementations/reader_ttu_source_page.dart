@@ -472,7 +472,7 @@ return await new Promise((resolve) => {
       _secondaryShown = false;
     });
     Fluttertoast.showToast(
-      msg: 'The translation book is no longer in the library — detached.',
+      msg: t.rd_translation_book_detached,
     );
   }
 
@@ -1094,7 +1094,7 @@ return await new Promise((resolve) => {
                   onPressed: _importEpubViaFilePicker,
                   backgroundColor: Colors.black,
                   foregroundColor: const Color(0xFFFFFF00),
-                  tooltip: 'Import EPUB',
+                  tooltip: t.rd_import_epub,
                   child: const Icon(Icons.note_add),
                 )
               : null,
@@ -1859,8 +1859,8 @@ return await new Promise((resolve) => {
     if (target == null) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text(
-            'Open the TTU library manager first.')),
+          SnackBar(content: Text(
+            t.rd_open_library_manager_first)),
         );
       }
       return;
@@ -1876,7 +1876,7 @@ return await new Promise((resolve) => {
       // Picker itself failed — surface to user and bail.
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Picker failed: $e')),
+          SnackBar(content: Text(t.rd_picker_failed(error: e))),
         );
       }
       return;
@@ -1892,7 +1892,7 @@ return await new Promise((resolve) => {
     if (bytes == null) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not read picked file')),
+          SnackBar(content: Text(t.rd_could_not_read_file)),
         );
       }
       return;
@@ -1957,11 +1957,11 @@ return await new Promise((resolve) => {
       // tripped a non-string for legitimate reasons (e.g., the
       // webview was mid-rebuild) and the dispatch likely succeeded.
       if (parsed != null && parsed['ok'] == false) {
-        final String err = parsed['err']?.toString() ?? 'unknown error';
+        final String err = parsed['err']?.toString() ?? t.rd_unknown_error;
         await _disarmTitleCollisionGuard(target);
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Import failed: $err')),
+            SnackBar(content: Text(t.rd_import_failed(error: err))),
           );
         }
         return;
@@ -1975,7 +1975,7 @@ return await new Promise((resolve) => {
       await _disarmTitleCollisionGuard(target);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Injection failed: $e')),
+          SnackBar(content: Text(t.rd_injection_failed(error: e))),
         );
       }
     }
@@ -2128,8 +2128,8 @@ return await new Promise((resolve) => {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             duration: const Duration(seconds: 8),
-            content: Text('“$from” was already in the library. '
-                'Imported as “$to” instead of replacing it.'),
+            content: Text(
+                t.rd_book_already_in_library(from: from, to: to)),
           ),
         );
       }

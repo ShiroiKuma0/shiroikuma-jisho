@@ -11,8 +11,8 @@ class TextSegmentationEnhancement extends Enhancement {
   TextSegmentationEnhancement({required super.field})
       : super(
           uniqueKey: key,
-          label: 'Text Segmentation',
-          description: 'Search or select a new term from segmented text.',
+          label: () => t.hm_enh_text_segmentation_label,
+          description: () => t.hm_enh_text_segmentation_desc,
           icon: Icons.account_tree,
         );
 

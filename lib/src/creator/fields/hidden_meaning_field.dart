@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shiroikumanojisho/creator.dart';
 import 'package:shiroikumanojisho/dictionary.dart';
 import 'package:shiroikumanojisho/models.dart';
+import 'package:shiroikumanojisho/i18n/strings.g.dart';
 
 /// Used to return a formatted text from hidden dictionary entries.
 class HiddenMeaningField extends Field {
@@ -10,9 +11,8 @@ class HiddenMeaningField extends Field {
   HiddenMeaningField._privateConstructor()
       : super(
           uniqueKey: key,
-          label: 'Hidden Meaning',
-          description: 'Dictionary definitions only from hidden'
-              ' dictionaries.',
+          label: () => t.hm_field_hidden_meaning_label,
+          description: () => t.hm_field_hidden_meaning_desc,
           icon: Icons.visibility_off,
         );
 

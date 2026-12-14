@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shiroikumanojisho/creator.dart';
 import 'package:shiroikumanojisho/dictionary.dart';
 import 'package:shiroikumanojisho/models.dart';
+import 'package:shiroikumanojisho/i18n/strings.g.dart';
 
 /// Organise notes in a deck with space-delimited labels.
 class TagsField extends Field {
@@ -10,8 +11,8 @@ class TagsField extends Field {
   TagsField._privateConstructor()
       : super(
           uniqueKey: key,
-          label: 'Tags',
-          description: 'Organise notes in a deck with space-delimited labels.',
+          label: () => t.hm_field_tags_label,
+          description: () => t.hm_field_tags_desc,
           icon: Icons.sell,
         );
 

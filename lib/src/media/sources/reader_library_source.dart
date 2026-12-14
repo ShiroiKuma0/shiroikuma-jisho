@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shiroikumanojisho/media.dart';
 import 'package:shiroikumanojisho/models.dart';
 import 'package:shiroikumanojisho/pages.dart';
+import 'package:shiroikumanojisho/utils.dart';
 
 /// A browse-only source that merges every book source into a single
 /// shelf: EPUBs held by the ッツ reader, OCR'd scanned PDFs, and
@@ -30,6 +31,13 @@ class ReaderLibrarySource extends ReaderMediaSource {
 
   /// Get the singleton instance of this media source.
   static ReaderLibrarySource get instance => _instance;
+
+  @override
+  String getLocalisedSourceName(AppModel appModel) => t.rd_source_all_books_name;
+
+  @override
+  String getLocalisedDescription(AppModel appModel) =>
+      t.rd_source_all_books_description;
 
   static final ReaderLibrarySource _instance =
       ReaderLibrarySource._privateConstructor();

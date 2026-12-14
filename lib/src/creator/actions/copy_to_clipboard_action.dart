@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shiroikumanojisho/creator.dart';
 import 'package:shiroikumanojisho/models.dart';
 import 'package:shiroikumanojisho/dictionary.dart';
+import 'package:shiroikumanojisho/i18n/strings.g.dart';
 
 /// An enhancement that is useful for copying the headword term.
 class CopyToClipboardAction extends QuickAction {
@@ -10,9 +11,9 @@ class CopyToClipboardAction extends QuickAction {
   CopyToClipboardAction()
       : super(
           uniqueKey: key,
-          label: 'Copy To Clipboard',
+          label: () => t.hm_action_copy_to_clipboard_label,
           description:
-              'Copy the headword of a dictionary entry to the clipboard.',
+              () => t.hm_action_copy_to_clipboard_desc,
           icon: Icons.copy,
         );
 

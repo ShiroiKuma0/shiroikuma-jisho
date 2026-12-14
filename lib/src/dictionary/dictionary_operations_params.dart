@@ -111,6 +111,7 @@ class DictionarySearchParams extends IsolateParams {
     required this.maximumDictionaryTermsInResult,
     required this.enabledDictionaryIds,
     required this.searchWithWildcards,
+    this.searchMode = DictionarySearchMode.auto,
     required super.sendPort,
     required super.directoryPath,
   });
@@ -127,6 +128,10 @@ class DictionarySearchParams extends IsolateParams {
   /// Whether or not this search performs a wildcard search.
   final bool searchWithWildcards;
 
+  /// How the term is matched; anything but auto is a pattern search of
+  /// headwords and readings.
+  final DictionarySearchMode searchMode;
+
   /// IDs of dictionaries that are not disabled.
   final List<int> enabledDictionaryIds;
 
@@ -137,6 +142,7 @@ class DictionarySearchParams extends IsolateParams {
       other.maximumDictionaryTermsInResult ==
           other.maximumDictionaryTermsInResult &&
       searchWithWildcards == other.searchWithWildcards &&
+      searchMode == other.searchMode &&
       listEquals(enabledDictionaryIds, other.enabledDictionaryIds);
 
   @override

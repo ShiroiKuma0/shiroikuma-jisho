@@ -11,8 +11,8 @@ class SentencePickerEnhancement extends Enhancement {
   SentencePickerEnhancement({required super.field})
       : super(
           uniqueKey: key,
-          label: 'Sentence Picker',
-          description: 'Pick sentences delimited by punctuation and spacing.',
+          label: () => t.hm_enh_sentence_picker_label,
+          description: () => t.hm_enh_sentence_picker_desc,
           icon: Icons.colorize,
         );
 

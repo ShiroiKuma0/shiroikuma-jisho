@@ -259,14 +259,13 @@ enum _Extra {
   strokes;
 
   String get label => switch (this) {
-        _Extra.examples => 'Example sentences (Tatoeba)',
-        _Extra.strokes => 'Stroke order (KanjiVG)',
+        _Extra.examples => t.hm_extra_examples_label,
+        _Extra.strokes => t.hm_extra_strokes_label,
       };
 
   String get description => switch (this) {
-        _Extra.examples => '148,000 Japanese–English sentence pairs, shown '
-            'under a 例文 chip on each word.',
-        _Extra.strokes => 'Animated stroke order for the kanji page.',
+        _Extra.examples => t.hm_extra_examples_desc,
+        _Extra.strokes => t.hm_extra_strokes_desc,
       };
 
   int get megabytes => switch (this) {

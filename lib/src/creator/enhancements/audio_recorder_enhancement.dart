@@ -8,6 +8,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:shiroikumanojisho/creator.dart';
 import 'package:shiroikumanojisho/models.dart';
 import 'package:shiroikumanojisho/pages.dart';
+import 'package:shiroikumanojisho/i18n/strings.g.dart';
 
 /// An enhancement that can be used to record audio.
 class AudioRecorderEnhancement extends AudioEnhancement {
@@ -15,9 +16,9 @@ class AudioRecorderEnhancement extends AudioEnhancement {
   AudioRecorderEnhancement({required super.field})
       : super(
           uniqueKey: key,
-          label: 'Audio Recorder',
+          label: () => t.hm_enh_audio_recorder_label,
           description:
-              'Record and use audio captured from the device microphone.',
+              () => t.hm_enh_audio_recorder_desc,
           icon: Icons.mic,
         );
 
