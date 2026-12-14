@@ -63,3 +63,6 @@ keystore.properties
 *.jks
 *.keystore
 .scratch/
+
+# The chat keeps its permissions in the untracked settings.local.json.
+.claude/settings.json
