@@ -7,7 +7,7 @@ and, where a release contains a new upstream base, `### Upstream jidoujisho <ver
 releases the top section is `## Unreleased`. Sections up to 1.6.0+042 keep the older
 Keep-a-Changelog form in which they were written.
 
-## Unreleased
+## 1.7.0+002 — 2026-12-14
 
 ### 白い熊 辞書
 

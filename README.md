@@ -10,7 +10,7 @@ A fork of [arianneorpilla/jidoujisho](https://github.com/arianneorpilla/jidoujis
 
 Installs **side-by-side** with jidoujisho (app id `shiroikuma.jisho`).
 
-**📥 Latest release: [`1.6.0+042`](https://github.com/ShiroiKuma0/shiroikuma-jisho/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-jisho/releases)
+**📥 Latest release: [`1.7.0+002`](https://github.com/ShiroiKuma0/shiroikuma-jisho/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-jisho/releases)
 
 </div>
 
@@ -75,6 +75,16 @@ A yellow-on-black high-contrast theme, wrapping menus, and UI-fit work targeted 
 
 ## 🐻 A Japanese dictionary that stands on its own
 Everything a phone dictionary like Takoboto does, offline. **Download dictionaries** fetches Jitendex, JMdict, KANJIDIC, pitch accent, frequency lists, the Tatoeba example sentences and KanjiVG stroke order from inside the app, already-installed ones marked as such. **Search in English** — “eat” finds 食べる — from a gloss index built once at import. Conjugated words are recognised with **Yomitan's current deinflection rules**, and each language keeps its own dictionary order, set by dragging. Results are **compact cards**: one header line with reading, other spellings and frequency, a chip per dictionary, inline glosses, pinch to resize. Beside the dictionary chips, **活用** shows a full conjugation table for any verb or i-adjective and **例文** lists example sentences using the word, marked as it is written. Tap any kanji for its **kanji page** — KANJIDIC readings, meanings, stroke count, grade, JLPT level and frequency, with the strokes drawn in order — or **find a kanji by its radicals**. **Word audio** plays offline from a local AnkiConnect-Android audio database, falling back to text-to-speech. The **★** puts a word in named **word lists**, which export as CSV or TSV or go to Anki as a deck of cards in one step. And it is never more than a tap away: **白い熊 辞書検索** — its own yellow launcher icon, a long-press shortcut and a text-selection entry — opens the dictionary in Japanese whatever language you are reading in, on top of an open German book without touching it, and closing it returns you to the app you came from. Lookups are **instant** — about a quarter of a second from the tap to the result on screen, kana words included.
+
+---
+
+## 🔎 Search that finds what you half remember
+Under the search bar sits a row of **tool pills**, dragged into the order you like. The **kanji finder** finds a kanji by what is known of it — its parts, stroke count, school grade, JLPT level, a reading in kana or rōmaji, a word of its meaning, a SKIP code, all combined — and shows whole tables: Jōyō by grade, JLPT levels, the most frequent. **Search modes** match a query at the beginning, at the end, anywhere or exactly, with pattern signs (`人?的`, `#々`, `*的`) and full **regular expressions**, answered at once from an index built a single time. Type a kanji and part of a reading (然 ぜん), or a handful of kanji in any order, and get the words made of them. **Filters** narrow the results to common words, a word class, a pitch accent or one dictionary. The English search knows quoted phrases, exclusions and word beginnings; the **example search** reads the full text of the example sentences; and the **sentence splitter** turns a pasted sentence into words to tap.
+
+---
+
+## 🇯🇵 日本語 throughout
+The whole app is translated into Japanese — over a thousand strings — and has a language of its own, chosen in the first section of the UI page: 日本語, English, or the phone's. The UI page itself has a **search field** that finds any setting in both languages at once and flashes it, and an **About this app** block with version and installation details.
 
 ---
 
