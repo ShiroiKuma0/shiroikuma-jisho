@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:hive/hive.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
+import 'package:shiroikumanojisho/src/utils/components/filter_look.dart';
 
 /// Preference-backed knobs for the app-wide black/yellow UI, surfaced on
 /// the 白い熊 辞書 UI settings page and consumed by [AppModel.darkTheme].
@@ -209,6 +210,80 @@ class UiThemeSettings {
       _box.get('ui_button_corner_radius', defaultValue: 24.0);
   set buttonCornerRadius(double value) {
     _box.put('ui_button_corner_radius', value);
+    _notify();
+  }
+
+  // ─── Filters ───
+
+  /// Frame of a filter chip, token or segment that is on, dp.
+  double get filterOnWidth =>
+      (_box.get('ui_filter_on_width', defaultValue: 3.0) as num).toDouble();
+  set filterOnWidth(double value) {
+    _box.put('ui_filter_on_width', value);
+    _notify();
+  }
+
+  /// Frame of a filter chip that is off, dp.
+  double get filterOffWidth =>
+      (_box.get('ui_filter_off_width', defaultValue: 1.25) as num).toDouble();
+  set filterOffWidth(double value) {
+    _box.put('ui_filter_off_width', value);
+    _notify();
+  }
+
+  /// Blur of the glow around a filter that is on, dp; 0 for none.
+  double get filterGlow =>
+      (_box.get('ui_filter_glow', defaultValue: 6.0) as num).toDouble();
+  set filterGlow(double value) {
+    _box.put('ui_filter_glow', value);
+    _notify();
+  }
+
+  /// Height of the share bar's segments, dp.
+  double get filterBarHeight =>
+      (_box.get('ui_filter_bar_height', defaultValue: 6.0) as num).toDouble();
+  set filterBarHeight(double value) {
+    _box.put('ui_filter_bar_height', value);
+    _notify();
+  }
+
+  /// Opacity of the share bar's other segments while one is chosen.
+  double get filterBarDim =>
+      (_box.get('ui_filter_bar_dim', defaultValue: 0.38) as num).toDouble();
+  set filterBarDim(double value) {
+    _box.put('ui_filter_bar_dim', value);
+    _notify();
+  }
+
+  /// The badge on the fold button.
+  int get filterBadgeColor =>
+      _box.get('ui_filter_badge_color', defaultValue: 0xFFFFFF00);
+  set filterBadgeColor(int value) {
+    _box.put('ui_filter_badge_color', value);
+    _notify();
+  }
+
+  /// Whether the fold-under of [screen] is open, its size, and the order
+  /// and pins of its chips. Kept per screen; travels in the export like
+  /// every `ui_` key.
+  FilterLayout filterLayout(String screen) => FilterLayout(
+        read: (key) => _box.get('ui_filters_${screen}_$key'),
+        write: (key, value) => _box.put('ui_filters_${screen}_$key', value),
+      );
+
+  /// Forget the order and the pins of every screen's filter chips; the
+  /// open state and the size of the fold-unders stay.
+  void resetFilterOrder() {
+    final keys = [
+      for (final key in _box.keys)
+        if (key is String &&
+            key.startsWith('ui_filters_') &&
+            (key.endsWith('_pins') ||
+                key.endsWith('_groups') ||
+                key.contains('_chips_')))
+          key,
+    ];
+    _box.deleteAll(keys);
     _notify();
   }
 

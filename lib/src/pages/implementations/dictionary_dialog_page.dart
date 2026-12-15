@@ -427,6 +427,7 @@ class _DictionaryDialogPageState extends BasePageState with ChangeNotifier {
           ),
         );
       },
+      onReorderStart: (_) => holdTick(),
       onReorder: (oldIndex, newIndex) {
         if (newIndex > oldIndex) {
           newIndex -= 1;

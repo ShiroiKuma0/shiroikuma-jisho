@@ -129,6 +129,31 @@ class DictionaryGloss {
     return collector.out;
   }
 
+  /// The beginning of an entry's stored [definitions] as one line of
+  /// plain text, in whatever language they are written — for a list that
+  /// shows a word with a hint of its meaning.
+  static String firstText(List<String> definitions, {int length = 80}) {
+    for (final String definition in definitions) {
+      final String trimmed = definition.trimLeft();
+      String text = definition;
+      if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
+        try {
+          text = _flatten(jsonDecode(trimmed));
+        } catch (_) {
+          text = definition;
+        }
+      }
+      text = text.replaceAll(RegExp(r'\s+'), ' ').trim();
+      if (text.isNotEmpty) {
+        final runes = text.runes;
+        return runes.length > length
+            ? String.fromCharCodes(runes.take(length))
+            : text;
+      }
+    }
+    return '';
+  }
+
   /// The same, straight from a Yomitan term-bank row's glossary array
   /// (strings, `{type: text}` and `{type: structured-content}` objects),
   /// so an import indexes without encoding and re-parsing.

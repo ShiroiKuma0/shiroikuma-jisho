@@ -4,10 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shiroikumanojisho/dictionary.dart';
 import 'package:shiroikumanojisho/models.dart';
-import 'package:shiroikumanojisho/pages.dart';
 import 'package:shiroikumanojisho/utils.dart';
 
-/// The label of [wordClass] in the filter dialog.
+/// The label of [wordClass] among the result filters.
 String wordClassLabel(WordClass wordClass) => switch (wordClass) {
   WordClass.noun => t.search_filter_class_noun,
   WordClass.verb => t.search_filter_class_verb,
@@ -17,141 +16,6 @@ String wordClassLabel(WordClass wordClass) => switch (wordClass) {
   WordClass.expression => t.search_filter_class_expression,
   WordClass.other => t.search_filter_class_other,
 };
-
-/// Let the person narrow and order the results. Returns the chosen
-/// filters, or null when the dialog was dismissed without a choice.
-Future<SearchFilters?> showSearchFiltersDialog(
-  BuildContext context, {
-  required SearchFilters current,
-  required List<Dictionary> dictionaries,
-}) {
-  SearchFilters filters = current;
-  return showDialog<SearchFilters>(
-    context: context,
-    builder: (context) => StatefulBuilder(
-      builder: (context, setState) {
-        final pills = PillTheme.of(context);
-        final double size = IconPill.defaultSize(context) * 0.88;
-        void set(SearchFilters next) => setState(() => filters = next);
-
-        Widget heading(String text) => Padding(
-          padding: const EdgeInsets.only(top: 12, bottom: 6),
-          child: Text(
-            text,
-            style: TextStyle(
-              color: pills.label,
-              fontWeight: FontWeight.bold,
-              decoration: TextDecoration.underline,
-              decorationColor: pills.label,
-            ),
-          ),
-        );
-        Widget chips(List<Widget> children) =>
-            Wrap(spacing: 6, runSpacing: 6, children: children);
-        Widget chip(String label, bool selected, VoidCallback onTap) =>
-            SelectChip(
-              label: label,
-              selected: selected,
-              size: size,
-              pills: pills,
-              onTap: onTap,
-            );
-
-        return PillDialog(
-          title: Text(t.search_filters_title),
-          content: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        t.search_filter_common,
-                        style: TextStyle(color: pills.label),
-                      ),
-                    ),
-                    PillSwitch(
-                      value: filters.commonOnly,
-                      onChanged: (value) =>
-                          set(filters.copyWith(commonOnly: value)),
-                    ),
-                  ],
-                ),
-                heading(t.search_filter_class),
-                chips([
-                  for (final c in WordClass.values)
-                    chip(wordClassLabel(c), filters.classes.contains(c), () {
-                      final next = {...filters.classes};
-                      if (!next.remove(c)) next.add(c);
-                      set(filters.copyWith(classes: next));
-                    }),
-                ]),
-                heading(t.search_filter_pitch),
-                chips([
-                  chip(
-                    t.search_filter_any,
-                    filters.pitch == null,
-                    () => set(filters.copyWith(pitch: () => null)),
-                  ),
-                  for (int n = 0; n <= 5; n++)
-                    chip(
-                      n == 0 ? t.search_filter_pitch_heiban : '[$n]',
-                      filters.pitch == n,
-                      () => set(filters.copyWith(pitch: () => n)),
-                    ),
-                ]),
-                heading(t.search_filter_dictionary),
-                chips([
-                  chip(
-                    t.search_filter_any,
-                    filters.dictionaryId == null,
-                    () => set(filters.copyWith(dictionaryId: () => null)),
-                  ),
-                  for (final d in dictionaries)
-                    chip(
-                      d.name,
-                      filters.dictionaryId == d.id,
-                      () => set(filters.copyWith(dictionaryId: () => d.id)),
-                    ),
-                ]),
-                heading(t.search_filter_sort),
-                chips([
-                  chip(
-                    t.search_filter_sort_relevance,
-                    filters.sort == SearchSort.relevance,
-                    () => set(filters.copyWith(sort: SearchSort.relevance)),
-                  ),
-                  chip(
-                    t.search_filter_sort_frequency,
-                    filters.sort == SearchSort.frequency,
-                    () => set(filters.copyWith(sort: SearchSort.frequency)),
-                  ),
-                  chip(
-                    t.search_filter_sort_length,
-                    filters.sort == SearchSort.length,
-                    () => set(filters.copyWith(sort: SearchSort.length)),
-                  ),
-                ]),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, const SearchFilters()),
-              child: Text(t.search_filters_reset),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(context, filters),
-              child: Text(t.search_filters_apply),
-            ),
-          ],
-        );
-      },
-    ),
-  );
-}
 
 /// Full-text search of the example sentences, Japanese and English. A
 /// tap on a sentence opens it split into its words.

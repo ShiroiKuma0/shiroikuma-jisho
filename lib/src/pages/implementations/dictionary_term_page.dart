@@ -132,7 +132,7 @@ class DictionaryTermPage extends ConsumerWidget {
               ),
               // Each kanji of the headword with its first meaning, opening
               // the kanji page.
-              KanjiBreakdown(term: heading.term, onSearch: onSearch),
+              KanjiBreakdown(term: heading.term),
               // One chip per dictionary; only the selected dictionary's
               // definitions are shown.
               _DictionaryTabs(
@@ -888,11 +888,7 @@ class _PlainHeadword extends ConsumerWidget {
                   alignment: PlaceholderAlignment.baseline,
                   baseline: TextBaseline.alphabetic,
                   child: GestureDetector(
-                    onTap: () => KanjiPage.open(
-                      context,
-                      character: c,
-                      onSearch: onSearch,
-                    ),
+                    onTap: () => KanjiPage.open(context, character: c),
                     child: Text(c, style: style),
                   ),
                 )

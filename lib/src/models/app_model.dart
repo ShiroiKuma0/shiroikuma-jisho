@@ -714,6 +714,12 @@ class AppModel with ChangeNotifier {
       switchOn: accent,
       switchOff: Color(uiTheme.switchOffColor),
       noteColor: Color(uiTheme.noteColor),
+      filterOnWidth: uiTheme.filterOnWidth,
+      filterOffWidth: uiTheme.filterOffWidth,
+      filterGlow: uiTheme.filterGlow,
+      filterBarHeight: uiTheme.filterBarHeight,
+      filterBarDim: uiTheme.filterBarDim,
+      filterBadge: Color(uiTheme.filterBadgeColor),
       roles: {
         MenuRole.call: Color(uiTheme.menuCallColor),
         MenuRole.message: Color(uiTheme.menuMessageColor),
@@ -4415,36 +4421,40 @@ class AppModel with ChangeNotifier {
       return;
     }
 
-    final Route<void> route = PageRouteBuilder(
-      // The name is referenced by RecursiveDictionaryPage's
-      // close-all button, which pops routes until the predicate
-      // `route.settings.name != 'recursive_dictionary'` holds --
-      // i.e. we land on whatever pushed the dict (reader, player,
-      // creator, etc.). Also useful for debug navigation logs.
-      settings: const RouteSettings(name: 'recursive_dictionary'),
-      pageBuilder: (context, animation1, animation2) =>
-          RecursiveDictionaryPage(
-        searchTerm: searchTerm,
-        killOnPop: killOnPop,
-        onUpdateQuery: onUpdateQuery,
-        openSearchDialog: openSearchDialog,
-      ),
-      transitionDuration: Duration.zero,
-      reverseTransitionDuration: Duration.zero,
-    );
+    // A screen of the look-up chain (see [ScreenTrail]): the close
+    // button of RecursiveDictionaryPage pops every chain screen at once,
+    // landing on whatever pushed the first one (reader, player, creator,
+    // the home search). A look-up from outside the app cannot be
+    // reopened by "forward": it leaves through
+    // [leaveExternalDictionary].
+    Route<void> createRoute() {
+      final route = TrailInstantRoute<void>(
+        settings: const RouteSettings(name: 'recursive_dictionary'),
+        reopen: killOnPop ? null : createRoute,
+        builder: (context) => RecursiveDictionaryPage(
+          searchTerm: searchTerm,
+          killOnPop: killOnPop,
+          onUpdateQuery: onUpdateQuery,
+          openSearchDialog: openSearchDialog,
+        ),
+      );
+      route.popped.then((_) => refreshDictionaryHistory());
+      return route;
+    }
+
+    final Route<void> route = createRoute();
 
     final Route<dynamic>? previousExternalRoute = _externalDictionaryRoute;
     if (killOnPop) {
       _externalDictionaryRoute = route;
     }
     try {
-      await Navigator.push(_navigatorKey.currentContext!, route);
+      await ScreenTrail.push<void>(_navigatorKey.currentState!, () => route);
     } finally {
       if (killOnPop) {
         _externalDictionaryRoute = previousExternalRoute;
       }
     }
-    refreshDictionaryHistory();
   }
 
   /// The dictionary route opened from outside the app (text selection,
@@ -4479,8 +4489,10 @@ class AppModel with ChangeNotifier {
     if (navigator == null || !route.isActive) {
       return;
     }
-    navigator.popUntil((r) => r == route);
-    navigator.pop();
+    ScreenTrail.silently(() {
+      navigator.popUntil((r) => r == route);
+      navigator.pop();
+    });
   }
 
   /// A helper function for showing a result already in dictionary history.

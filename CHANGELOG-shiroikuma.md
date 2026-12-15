@@ -7,6 +7,54 @@ and, where a release contains a new upstream base, `### Upstream jidoujisho <ver
 releases the top section is `## Unreleased`. Sections up to 1.6.0+042 keep the older
 Keep-a-Changelog form in which they were written.
 
+## Unreleased
+
+### 白い熊 辞書
+
+- **Back and forward through a look-up.** A word looked up from a kanji's
+  page — one of its common words, or the words beginning with, ending
+  with or containing the kanji — now opens on top of that page instead of
+  closing it and the kanji finder. Back returns one screen at a time, to
+  the kanji and then to the finder with its filters; a new “→” beside the
+  “←” reopens the screen just left; “✕” closes the whole chain and
+  returns to the search it started from, which is left as it was.
+- **The filter look of the 白い熊 apps, in the kanji finder.** At the
+  top a search field that reads what is typed by what it is — kana as a
+  reading, digits with hyphens as a SKIP code, anything else as words of
+  the meaning — and says so beside the count “found / all”; a ✕ there
+  switches every filter off. Under it, while the table is grouped by
+  grade, JLPT level or frequency, a share bar shows how the kanji are
+  shared among those states; a tap on a segment shows that state alone.
+  Then one row with what is on, each with its ✕ — or the pinned filters
+  while nothing is on — and the fold button with the number of things
+  on. The fold-under opens in place, above the table: one line per group
+  (the states with their counts, Find by, Tables, View, Grouping), “All”
+  or “Less”, and “Clear”; it stays open until it is folded. The radicals
+  pad, the stroke range and the reading, meaning and SKIP boxes are
+  panels of their own in it. Every change applies at once. Chips are
+  held and carried to rearrange them, and carried up into the row to pin
+  them. Kanji without a grade, a JLPT level or a frequency rank can now
+  be chosen as a state of their own, and the frequency bands as a filter.
+- **The dictionary's result filters in the same look.** The “Filters”
+  dialog is gone: what narrows the results stands as tokens in a row
+  under the search-mode chips, and the fold button opens the groups —
+  Show only, Word class, Pitch accent, Dictionary, Order — in place.
+- **UI page: a section “Filters”** sets the frames, the glow, the share
+  bar and the fold button's badge, and “Reset filter order” in
+  Maintenance puts every filter's chips back in their own order. The
+  order, the pins and the open state travel in the UI page's export.
+- **Kanji finder: exact words and regular expressions.** In the meaning
+  box a word in quotation marks matches only the whole word, and text
+  between slashes is a regular expression, in the reading box too. An
+  “ⓘ” in the search field and in both boxes opens a page on the search
+  syntax.
+- **A vibration when something held is ready to move** — a filter chip
+  or group heading, a search-tool pill, a section in the UI page's index,
+  a dictionary in the dictionary list.
+- **Meanings in a kanji's common words.** Every word in the list on a
+  kanji's page shows a meaning after its reading: the first English gloss
+  of any of its entries, or else the beginning of its first definition.
+
 ## 1.7.0+002 — 2026-12-14
 
 ### 白い熊 辞書

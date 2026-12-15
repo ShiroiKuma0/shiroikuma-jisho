@@ -143,6 +143,71 @@ void main() {
     expect(find((f) => f.reading = 'か'), ['化']);
   });
 
+  test('the one search field: kana, Latin, SKIP, expressions', () {
+    expect(KanjiQuery.kindOf('やす'), KanjiQueryKind.reading);
+    expect(KanjiQuery.kindOf('キュウ'), KanjiQueryKind.reading);
+    expect(KanjiQuery.kindOf('rest'), KanjiQueryKind.meaning);
+    expect(KanjiQuery.kindOf('1-2'), KanjiQueryKind.skip);
+    expect(KanjiQuery.kindOf('1-'), KanjiQueryKind.skip);
+    expect(KanjiQuery.kindOf('/^きゅ/'), KanjiQueryKind.reading);
+    expect(KanjiQuery.kindOf('/^rest/'), KanjiQueryKind.meaning);
+    expect(KanjiQuery.kindOf('  '), isNull);
+    expect(find((f) => f.query = 'やす'), ['休']);
+    expect(find((f) => f.query = 'rest'), ['休']);
+    expect(find((f) => f.query = '1-2-2'), ['化', '仏']);
+    expect(find((f) => f.query = '/^きゅ/'), ['休']);
+    // The field and the panels combine.
+    expect(
+      find(
+        (f) => f
+          ..query = 'for'
+          ..grades.add(1),
+      ),
+      ['林'],
+    );
+    expect(KanjiQuery.isInvalid('/(rest'), isTrue);
+    expect(find((f) => f.query = '/(rest').length, 7);
+  });
+
+  test('none as a state, and frequency bands', () {
+    // 亘 has no JLPT level; 本 has no data at all.
+    expect(find((f) => f.jlpt.add(0)), ['亘', '本']);
+    expect(find((f) => f.grades.add(0)), ['本']);
+    expect(find((f) => f.bands.add(0)), ['体', '化']);
+    expect(find((f) => f.bands.add(1)), ['休', '林']);
+    expect(find((f) => f.bands.add(-1)), ['亘', '本']);
+  });
+
+  test('meaning by exact words and phrases', () {
+    expect(find((f) => f.meaning = '"for"'), isEmpty);
+    expect(find((f) => f.meaning = '"form"'), ['化']);
+    expect(find((f) => f.meaning = '“form”'), ['化']);
+    expect(find((f) => f.meaning = '"day off"'), ['休']);
+    expect(find((f) => f.meaning = '"off day"'), isEmpty);
+    // A quotation mark still open is a plain word.
+    expect(find((f) => f.meaning = '"res'), ['休']);
+  });
+
+  test('meaning by regular expression, on each meaning, ignoring case', () {
+    expect(find((f) => f.meaning = r'/^rest$/'), ['休']);
+    expect(find((f) => f.meaning = '/^REST'), ['休']);
+    expect(find((f) => f.meaning = '/est/'), ['休', '林', '亘']);
+    expect(find((f) => f.meaning = '/^off/'), isEmpty);
+    expect(find((f) => f.meaning = '/^rest|body/'), ['体', '休']);
+    // An unfinished expression does not narrow the result.
+    expect(KanjiPattern.isInvalid('/(rest', reading: false), isTrue);
+    expect(find((f) => f.meaning = '/(rest').length, 7);
+    expect(find((f) => f.meaning = '/').length, 7);
+  });
+
+  test('reading by regular expression, in hiragana', () {
+    expect(find((f) => f.reading = '/^きゅ/'), ['休']);
+    expect(find((f) => f.reading = '/^キュ/'), ['休']);
+    expect(find((f) => f.reading = r'/^やす$/'), ['休']);
+    expect(find((f) => f.reading = r'/まる$'), ['休']);
+    expect(KanjiPattern.isInvalid('/[きゅ', reading: true), isTrue);
+  });
+
   test('meaning by word beginnings, all words required', () {
     expect(find((f) => f.meaning = 'for'), ['化', '林']);
     expect(find((f) => f.meaning = 'take form'), ['化']);

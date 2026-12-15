@@ -6,6 +6,107 @@ import 'package:kana_kit/kana_kit.dart';
 import 'package:shiroikumanojisho/dictionary.dart';
 import 'package:shiroikumanojisho/models.dart';
 
+/// What was typed into the finder's reading or meaning box, taken apart.
+///
+/// Text beginning with a slash is a regular expression (`/water|river/`;
+/// the closing slash may be left out). Otherwise a meaning is plain words
+/// — each the beginning of a word of the meaning — and quoted words or
+/// phrases (`"sun"`, `"day off"`), which must stand there whole; a
+/// reading is matched as it is.
+class KanjiPattern {
+  const KanjiPattern._({
+    this.expression,
+    this.words = const [],
+    this.phrases = const [],
+    this.plain = false,
+  });
+
+  /// Take a meaning box's [text] apart. Throws a [FormatException] for
+  /// an expression that is not valid (yet).
+  factory KanjiPattern.meaning(String text) {
+    final expression = _expressionOf(text, caseSensitive: false);
+    if (expression != null) return KanjiPattern._(expression: expression);
+    if (text.trim().startsWith('/')) return none;
+
+    final words = <String>[];
+    final phrases = <List<String>>[];
+    for (final m in _piece.allMatches(text.toLowerCase())) {
+      final quoted = m.group(1) ?? m.group(2);
+      if (quoted != null) {
+        final phrase = quoted
+            .split(RegExp('[^a-z0-9]+'))
+            .where((w) => w.isNotEmpty)
+            .toList();
+        if (phrase.isNotEmpty) phrases.add(phrase);
+      } else {
+        // A quotation mark still open is not part of the word.
+        final word = m.group(3)!.replaceAll(RegExp('["“”]'), '');
+        if (word.isNotEmpty) words.add(word);
+      }
+    }
+    return KanjiPattern._(words: words, phrases: phrases);
+  }
+
+  /// Take a reading box's [text] apart. Readings are compared in
+  /// hiragana, so katakana in an expression is turned into hiragana.
+  /// Throws a [FormatException] for an expression that is not valid
+  /// (yet).
+  factory KanjiPattern.reading(String text) {
+    final trimmed = text.trim();
+    if (!trimmed.startsWith('/')) {
+      return trimmed.isEmpty ? none : const KanjiPattern._(plain: true);
+    }
+    final hiragana = String.fromCharCodes([
+      for (final c in trimmed.runes) c >= 0x30A1 && c <= 0x30F6 ? c - 0x60 : c,
+    ]);
+    final expression = _expressionOf(hiragana, caseSensitive: true);
+    return expression == null ? none : KanjiPattern._(expression: expression);
+  }
+
+  /// A pattern that asks for nothing.
+  static const KanjiPattern none = KanjiPattern._();
+
+  static final RegExp _piece = RegExp(r'"([^"]*)"|“([^”]*)”|(\S+)');
+
+  /// The expression in [text], or null when it holds none.
+  static RegExp? _expressionOf(String text, {required bool caseSensitive}) {
+    final trimmed = text.trim();
+    if (!trimmed.startsWith('/')) return null;
+    var body = trimmed.substring(1);
+    if (body.endsWith('/') && !body.endsWith(r'\/')) {
+      body = body.substring(0, body.length - 1);
+    }
+    if (body.isEmpty) return null;
+    return RegExp(body, caseSensitive: caseSensitive, unicode: true);
+  }
+
+  /// Whether [text] is an expression that cannot be read (yet).
+  static bool isInvalid(String text, {required bool reading}) {
+    try {
+      reading ? KanjiPattern.reading(text) : KanjiPattern.meaning(text);
+      return false;
+    } on FormatException {
+      return true;
+    }
+  }
+
+  /// The regular expression, when one was typed.
+  final RegExp? expression;
+
+  /// Plain words of a meaning, lower case.
+  final List<String> words;
+
+  /// Quoted words and phrases of a meaning, each as its words.
+  final List<List<String>> phrases;
+
+  /// Whether this is a reading to compare as it is.
+  final bool plain;
+
+  /// Whether the pattern asks for nothing.
+  bool get isEmpty =>
+      expression == null && words.isEmpty && phrases.isEmpty && !plain;
+}
+
 /// What the kanji finder knows about one kanji: the searchable fields of
 /// its [DictionaryKanji] row, parsed once.
 class KanjiInfo {
@@ -85,11 +186,15 @@ class KanjiFilter {
   /// Most strokes, inclusive.
   int? strokesMax;
 
-  /// Grades allowed (KANJIDIC numbering); empty allows all.
+  /// Grades allowed (KANJIDIC numbering, 0 for none); empty allows all.
   final Set<int> grades = {};
 
-  /// JLPT levels allowed; empty allows all.
+  /// JLPT levels allowed (0 for none); empty allows all.
   final Set<int> jlpt = {};
+
+  /// Frequency bands allowed ([KanjiIndex.bandOf], -1 for none); empty
+  /// allows all.
+  final Set<int> bands = {};
 
   /// A reading, in kana or rōmaji.
   String reading = '';
@@ -100,6 +205,10 @@ class KanjiFilter {
   /// The beginning of a SKIP code.
   String skip = '';
 
+  /// What was typed in the finder's search field; read as a reading, a
+  /// meaning or a SKIP code by [KanjiQuery.kindOf].
+  String query = '';
+
   /// Whether no filter is set.
   bool get isEmpty =>
       radicals.isEmpty &&
@@ -107,9 +216,11 @@ class KanjiFilter {
       strokesMax == null &&
       grades.isEmpty &&
       jlpt.isEmpty &&
+      bands.isEmpty &&
       reading.isEmpty &&
       meaning.isEmpty &&
-      skip.isEmpty;
+      skip.isEmpty &&
+      query.isEmpty;
 
   /// Remove every filter.
   void clear() {
@@ -118,9 +229,69 @@ class KanjiFilter {
     strokesMax = null;
     grades.clear();
     jlpt.clear();
+    bands.clear();
     reading = '';
     meaning = '';
     skip = '';
+    query = '';
+  }
+
+  /// A copy, to be changed without changing this one.
+  KanjiFilter copy() => KanjiFilter()
+    ..radicals.addAll(radicals)
+    ..strokesMin = strokesMin
+    ..strokesMax = strokesMax
+    ..grades.addAll(grades)
+    ..jlpt.addAll(jlpt)
+    ..bands.addAll(bands)
+    ..reading = reading
+    ..meaning = meaning
+    ..skip = skip
+    ..query = query;
+}
+
+/// What the finder's one search field takes typed text to be.
+enum KanjiQueryKind {
+  /// Kana: a reading.
+  reading,
+
+  /// Latin letters: words of the meaning.
+  meaning,
+
+  /// Digits with hyphens: the beginning of a SKIP code.
+  skip,
+}
+
+/// How the finder's search field reads what is typed: text with kana is a
+/// reading, a digit 1–4 with hyphens and digits (1-2-4) the beginning of a
+/// SKIP code, anything else words of the meaning. Text between slashes is
+/// a regular expression — of a reading when it holds kana, else of a
+/// meaning. Rōmaji readings are typed in the Reading panel.
+class KanjiQuery {
+  KanjiQuery._();
+
+  static final RegExp _skip = RegExp(r'^[1-4](-\d*){0,2}$');
+
+  static bool _hasKana(String text) => text.runes.any(
+    (c) => (c >= 0x3041 && c <= 0x309F) || (c >= 0x30A0 && c <= 0x30FF),
+  );
+
+  /// What [text] is taken to be; null when it is empty.
+  static KanjiQueryKind? kindOf(String text) {
+    final trimmed = text.trim();
+    if (trimmed.isEmpty) return null;
+    if (_skip.hasMatch(trimmed)) return KanjiQueryKind.skip;
+    return _hasKana(trimmed) ? KanjiQueryKind.reading : KanjiQueryKind.meaning;
+  }
+
+  /// Whether [text] is an expression that cannot be read (yet).
+  static bool isInvalid(String text) {
+    final kind = kindOf(text);
+    if (kind == null || kind == KanjiQueryKind.skip) return false;
+    return KanjiPattern.isInvalid(
+      text,
+      reading: kind == KanjiQueryKind.reading,
+    );
   }
 }
 
@@ -260,6 +431,28 @@ class KanjiIndex {
     reading.toLowerCase().replaceAll(RegExp(r'[.\-\s]'), ''),
   );
 
+  static final RegExp _notWord = RegExp('[^a-z0-9]+');
+
+  /// Kanji per frequency band.
+  static const int bandSize = 500;
+
+  /// The frequency band of [k]: 0 for ranks 1–500, 1 for 501–1000, …;
+  /// -1 without a rank.
+  static int bandOf(KanjiInfo k) =>
+      k.frequency == null ? -1 : (k.frequency! - 1) ~/ bandSize;
+
+  /// Whether [phrase] stands in [tokens], word for word and in order.
+  static bool _contains(List<String> tokens, List<String> phrase) {
+    for (var i = 0; i + phrase.length <= tokens.length; i++) {
+      var same = true;
+      for (var j = 0; j < phrase.length && same; j++) {
+        same = tokens[i + j] == phrase[j];
+      }
+      if (same) return true;
+    }
+    return false;
+  }
+
   /// The kanji passing [filter], most frequent first, then by code point.
   List<KanjiInfo> search(KanjiFilter filter) {
     Set<String>? withRadicals;
@@ -270,33 +463,79 @@ class KanjiIndex {
           : withRadicals.intersection(set);
     }
 
-    final reading = _foldReading(filter.reading.trim());
-    final words = filter.meaning
-        .toLowerCase()
-        .split(RegExp(r'\s+'))
-        .where((w) => w.isNotEmpty)
-        .toList();
-    final skip = filter.skip.trim();
-
-    bool readingMatches(KanjiInfo k) {
-      for (final r in k.onyomi) {
-        if (_foldReading(r) == reading) return true;
+    // A filter that cannot be read yet (an unfinished expression) does
+    // not narrow the result.
+    final tests = <bool Function(KanjiInfo)>[];
+    void addReading(String text) {
+      final KanjiPattern pattern;
+      try {
+        pattern = KanjiPattern.reading(text);
+      } on FormatException {
+        return;
       }
-      for (final r in k.kunyomi) {
-        // あ.げる matches both あげる and its stem あ.
-        if (_foldReading(r) == reading) return true;
-        final dot = r.indexOf('.');
-        if (dot > 0 && _foldReading(r.substring(0, dot)) == reading) {
-          return true;
+      if (pattern.isEmpty) return;
+      final folded = _foldReading(text.trim());
+      final expression = pattern.expression;
+      bool hit(String r) => expression == null
+          ? _foldReading(r) == folded
+          : expression.hasMatch(_foldReading(r));
+      tests.add((k) {
+        for (final r in k.onyomi) {
+          if (hit(r)) return true;
         }
-      }
-      return false;
+        for (final r in k.kunyomi) {
+          // あ.げる matches both あげる and its stem あ.
+          if (hit(r)) return true;
+          final dot = r.indexOf('.');
+          if (dot > 0 && hit(r.substring(0, dot))) return true;
+        }
+        return false;
+      });
     }
 
-    bool meaningMatches(KanjiInfo k) {
-      final text = k.meanings.join(' ; ').toLowerCase();
-      final tokens = text.split(RegExp('[^a-z0-9]+'));
-      return words.every((w) => tokens.any((t) => t.startsWith(w)));
+    void addMeaning(String text) {
+      final KanjiPattern pattern;
+      try {
+        pattern = KanjiPattern.meaning(text);
+      } on FormatException {
+        return;
+      }
+      if (pattern.isEmpty) return;
+      final expression = pattern.expression;
+      tests.add((k) {
+        if (expression != null) return k.meanings.any(expression.hasMatch);
+        final perMeaning = [
+          for (final m in k.meanings)
+            m.toLowerCase().split(_notWord).where((t) => t.isNotEmpty).toList(),
+        ];
+        return pattern.words.every(
+              (w) =>
+                  perMeaning.any((tokens) => tokens.any((t) => t.startsWith(w))),
+            ) &&
+            pattern.phrases.every(
+              (phrase) => perMeaning.any((tokens) => _contains(tokens, phrase)),
+            );
+      });
+    }
+
+    void addSkip(String text) {
+      final skip = text.trim();
+      if (skip.isEmpty) return;
+      tests.add((k) => k.skip != null && k.skip!.startsWith(skip));
+    }
+
+    addReading(filter.reading);
+    addMeaning(filter.meaning);
+    addSkip(filter.skip);
+    switch (KanjiQuery.kindOf(filter.query)) {
+      case KanjiQueryKind.reading:
+        addReading(filter.query);
+      case KanjiQueryKind.meaning:
+        addMeaning(filter.query);
+      case KanjiQueryKind.skip:
+        addSkip(filter.query);
+      case null:
+        break;
     }
 
     final result = <KanjiInfo>[
@@ -306,11 +545,10 @@ class KanjiIndex {
                 (k.strokes != null && k.strokes! >= filter.strokesMin!)) &&
             (filter.strokesMax == null ||
                 (k.strokes != null && k.strokes! <= filter.strokesMax!)) &&
-            (filter.grades.isEmpty || filter.grades.contains(k.grade)) &&
-            (filter.jlpt.isEmpty || filter.jlpt.contains(k.jlpt)) &&
-            (reading.isEmpty || readingMatches(k)) &&
-            (words.isEmpty || meaningMatches(k)) &&
-            (skip.isEmpty || (k.skip != null && k.skip!.startsWith(skip))))
+            (filter.grades.isEmpty || filter.grades.contains(k.grade ?? 0)) &&
+            (filter.jlpt.isEmpty || filter.jlpt.contains(k.jlpt ?? 0)) &&
+            (filter.bands.isEmpty || filter.bands.contains(bandOf(k))) &&
+            tests.every((test) => test(k)))
           k,
     ];
     result.sort((a, b) {
@@ -331,8 +569,7 @@ class KanjiIndex {
       KanjiGrouping.grade => k.grade == 10 ? 9 : k.grade,
       // Level 4 is the easiest: show it first.
       KanjiGrouping.jlpt => k.jlpt == null ? null : -k.jlpt!,
-      KanjiGrouping.frequency =>
-        k.frequency == null ? null : (k.frequency! - 1) ~/ 500,
+      KanjiGrouping.frequency => k.frequency == null ? null : bandOf(k),
     };
     final groups = <int?, List<KanjiInfo>>{};
     for (final k in found) {

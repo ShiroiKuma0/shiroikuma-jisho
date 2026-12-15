@@ -8,29 +8,25 @@ import 'package:shiroikumanojisho/utils.dart';
 
 /// Everything about one kanji: its readings, meanings and stats from the
 /// kanji dictionaries (KANJIDIC), its frequency rank, and the most common
-/// words that begin with it. Opened by tapping a kanji in a headword or in
-/// a result's kanji breakdown.
+/// words that begin with it. Opened by tapping a kanji in a headword, in
+/// a result's kanji breakdown or in the kanji finder.
+///
+/// It is a screen of the look-up chain (see [ScreenTrail]): a word looked
+/// up from here opens on top of it, so back returns here.
 class KanjiPage extends ConsumerWidget {
   /// Create the page for [character].
-  const KanjiPage({required this.character, required this.onSearch, super.key});
+  const KanjiPage({required this.character, super.key});
 
   /// The kanji shown.
   final String character;
 
-  /// Looks a word up (and closes this page first).
-  final Function(String) onSearch;
-
   /// Open the page for [character] over the current screen.
-  static Future<void> open(
-    BuildContext context, {
-    required String character,
-    required Function(String) onSearch,
-  }) {
-    return Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => KanjiPage(character: character, onSearch: onSearch),
-      ),
+  static Future<void> open(BuildContext context, {required String character}) {
+    Route<void> create() => TrailMaterialRoute<void>(
+      reopen: create,
+      builder: (_) => KanjiPage(character: character),
     );
+    return ScreenTrail.push<void>(Navigator.of(context), create);
   }
 
   @override
@@ -69,7 +65,17 @@ class KanjiPage extends ConsumerWidget {
         .where((f) => f.reading.isEmpty && visible(f.dictionaryId))
         .toList();
 
-    final words = _commonWords(db, visible);
+    final words = _commonWords(
+      db,
+      visible,
+      (id) => dictionaries[id]?.order ?? 1 << 30,
+    );
+
+    // A look-up opens on top of this page.
+    void onSearch(String term) => appModel.openRecursiveDictionarySearch(
+      searchTerm: term,
+      killOnPop: false,
+    );
 
     TextStyle text(double scale, {Color? c, FontWeight? weight}) => TextStyle(
       fontSize: size * scale,
@@ -105,15 +111,25 @@ class KanjiPage extends ConsumerWidget {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
+        leadingWidth: 96,
+        leading: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const BackButton(),
+            TrailForwardButton(tooltip: t.trail_forward),
+          ],
+        ),
         title: Text(character),
         actions: [
           IconButton(
             tooltip: t.search,
             icon: const Icon(Icons.search),
-            onPressed: () {
-              Navigator.pop(context);
-              onSearch(character);
-            },
+            onPressed: () => onSearch(character),
+          ),
+          IconButton(
+            tooltip: t.trail_close,
+            icon: const Icon(Icons.close),
+            onPressed: () => ScreenTrail.closeAll(context),
           ),
         ],
       ),
@@ -196,10 +212,7 @@ class KanjiPage extends ConsumerWidget {
                       icon: Icons.search,
                       role: MenuRole.view,
                       opens: true,
-                      onTap: () {
-                        Navigator.pop(context);
-                        onSearch(pattern);
-                      },
+                      onTap: () => onSearch(pattern),
                     ),
                 ],
               ),
@@ -214,10 +227,7 @@ class KanjiPage extends ConsumerWidget {
               ),
               for (final (term, reading, gloss) in words)
                 InkWell(
-                  onTap: () {
-                    Navigator.pop(context);
-                    onSearch(term);
-                  },
+                  onTap: () => onSearch(term),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 3),
                     child: Text.rich(
@@ -246,26 +256,33 @@ class KanjiPage extends ConsumerWidget {
   }
 
   /// Up to 40 words beginning with the kanji, most frequent first, each
-  /// with its first English gloss where the gloss index has one.
+  /// with a meaning: the first English gloss of the first of its entries
+  /// — in the order of the dictionaries — that the gloss index knows, or
+  /// else the beginning of its first definition.
   List<(String, String, String)> _commonWords(
     Isar db,
     bool Function(int) visible,
+    int Function(int) order,
   ) {
-    final entries = db.dictionaryEntrys
-        .where()
-        .termStartsWith(character)
-        .limit(600)
-        .findAllSync()
-        .where((e) => e.term != character && visible(e.dictionaryId))
-        .toList();
+    final entries =
+        db.dictionaryEntrys
+            .where()
+            .termStartsWith(character)
+            .limit(600)
+            .findAllSync()
+            .where((e) => e.term != character && visible(e.dictionaryId))
+            .toList()
+          ..sort(
+            (a, b) => order(a.dictionaryId).compareTo(order(b.dictionaryId)),
+          );
     if (entries.isEmpty) return const [];
 
-    final Map<String, DictionaryEntry> byWord = {};
+    final Map<String, List<DictionaryEntry>> byWord = {};
     for (final e in entries) {
-      byWord.putIfAbsent('${e.term}\u0001${e.reading}', () => e);
+      byWord.putIfAbsent('${e.term}\u0001${e.reading}', () => []).add(e);
     }
 
-    final terms = byWord.values.map((e) => e.term).toSet().toList();
+    final terms = entries.map((e) => e.term).toSet().toList();
     final Map<String, double> rank = {};
     for (final f
         in db.dictionaryFrequencys
@@ -274,7 +291,7 @@ class KanjiPage extends ConsumerWidget {
             .findAllSync()) {
       if (!visible(f.dictionaryId)) continue;
       for (final entry in byWord.entries) {
-        final e = entry.value;
+        final e = entry.value.first;
         if (e.term == f.term && (f.reading.isEmpty || f.reading == e.reading)) {
           final previous = rank[entry.key];
           if (previous == null || f.value < previous) rank[entry.key] = f.value;
@@ -288,19 +305,39 @@ class KanjiPage extends ConsumerWidget {
             (rank[a] ?? double.infinity).compareTo(rank[b] ?? double.infinity),
       );
 
-    final out = <(String, String, String)>[];
-    for (final key in keys.take(40)) {
-      final e = byWord[key]!;
-      String gloss = '';
+    String indexed(DictionaryEntry e) {
       final row = db.dictionaryGloss
           .where()
           .entryIdEqualTo(e.id!)
           .findFirstSync();
-      if (row != null && row.glosses.isNotEmpty) {
-        final g = row.glosses.first;
-        gloss = g.substring(g.indexOf('\t') + 1);
+      if (row == null || row.glosses.isEmpty) return '';
+      final g = row.glosses.first;
+      return g.substring(g.indexOf('\t') + 1);
+    }
+
+    String defined(DictionaryEntry e) {
+      try {
+        return DictionaryGloss.firstText(
+          DefinitionCodec.decodeSync(e.compressedDefinitions),
+        );
+      } on FormatException {
+        return '';
       }
-      out.add((e.term, e.reading, gloss));
+    }
+
+    final out = <(String, String, String)>[];
+    for (final key in keys.take(40)) {
+      final sameWord = byWord[key]!;
+      var gloss = '';
+      for (final e in sameWord) {
+        gloss = indexed(e);
+        if (gloss.isNotEmpty) break;
+      }
+      for (final e in sameWord) {
+        if (gloss.isNotEmpty) break;
+        gloss = defined(e);
+      }
+      out.add((sameWord.first.term, sameWord.first.reading, gloss));
     }
     return out;
   }
@@ -310,13 +347,10 @@ class KanjiPage extends ConsumerWidget {
 /// 小 small · 屋 roof — each opening its [KanjiPage].
 class KanjiBreakdown extends ConsumerWidget {
   /// Create the breakdown of [term].
-  const KanjiBreakdown({required this.term, required this.onSearch, super.key});
+  const KanjiBreakdown({required this.term, super.key});
 
   /// The headword.
   final String term;
-
-  /// Passed on to the kanji page.
-  final Function(String) onSearch;
 
   /// Whether [c] is a CJK ideograph.
   static bool isKanji(String c) {
@@ -346,8 +380,7 @@ class KanjiBreakdown extends ConsumerWidget {
       final meaning = k?.meanings.firstOrNull ?? '';
       spans.add(
         InkWell(
-          onTap: () =>
-              KanjiPage.open(context, character: c, onSearch: onSearch),
+          onTap: () => KanjiPage.open(context, character: c),
           child: Text.rich(
             TextSpan(
               children: [

@@ -74,6 +74,7 @@ class SearchToolsRow extends ConsumerWidget {
         proxyDecorator: (child, _, _) =>
             Material(color: Colors.transparent, child: child),
         itemCount: shown.length,
+        onReorderStart: (_) => holdTick(),
         onReorderItem: (from, to) {
           final ids = [for (final tool in shown) tool.id];
           final moved = ids.removeAt(from);

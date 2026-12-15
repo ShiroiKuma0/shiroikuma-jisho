@@ -7,6 +7,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:shiroikumanojisho/src/utils/components/pills.dart';
+import 'package:shiroikumanojisho/src/utils/misc/hold_tick.dart';
 import 'package:flutter/services.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:intl/intl.dart';
@@ -595,6 +596,7 @@ class _JishoUiSettingsPageState extends BasePageState<JishoUiSettingsPage> {
     'Typography': 'typography',
     'Dictionary': 'dictionary',
     'Shapes & borders': 'shapes',
+    'Filters': 'filters',
     'Maintenance': 'maintenance',
   };
 
@@ -963,6 +965,68 @@ class _JishoUiSettingsPageState extends BasePageState<JishoUiSettingsPage> {
             ),
             _buildShapeSample(),
           ]),
+      'filters': _UiSection(t.ui_section_filters, Icons.filter_alt, MenuRole.call, () => [
+            _row(
+              title: t.ui_section_filters,
+              icon: Icons.info_outline,
+              summary: t.ui_filters_note,
+            ),
+            _sliderRow(
+              title: t.ui_filters_on_width,
+              icon: Icons.border_outer,
+              inset: _insetRow,
+              value: ui.filterOnWidth,
+              min: 1,
+              max: 6,
+              display: (value) => value.toStringAsFixed(1),
+              onChanged: (value) =>
+                  ui.filterOnWidth = (value * 4).round() / 4,
+            ),
+            _sliderRow(
+              title: t.ui_filters_off_width,
+              icon: Icons.border_style,
+              inset: _insetRow,
+              value: ui.filterOffWidth,
+              min: 0.5,
+              max: 3,
+              display: (value) => value.toStringAsFixed(2),
+              onChanged: (value) =>
+                  ui.filterOffWidth = (value * 4).round() / 4,
+            ),
+            _sliderRow(
+              title: t.ui_filters_glow,
+              icon: Icons.blur_on,
+              inset: _insetRow,
+              value: ui.filterGlow,
+              min: 0,
+              max: 16,
+              display: (value) => value.round().toString(),
+              onChanged: (value) => ui.filterGlow = value.roundToDouble(),
+            ),
+            _sliderRow(
+              title: t.ui_filters_bar_height,
+              icon: Icons.linear_scale,
+              inset: _insetRow,
+              value: ui.filterBarHeight,
+              min: 2,
+              max: 14,
+              display: (value) => value.round().toString(),
+              onChanged: (value) => ui.filterBarHeight = value.roundToDouble(),
+            ),
+            _sliderRow(
+              title: t.ui_filters_bar_dim,
+              icon: Icons.opacity,
+              inset: _insetRow,
+              value: ui.filterBarDim * 100,
+              min: 10,
+              max: 100,
+              display: (value) => '${value.round()} %',
+              onChanged: (value) => ui.filterBarDim = value.round() / 100,
+            ),
+            _colorRow(t.ui_filters_badge, () => ui.filterBadgeColor,
+                (color) => ui.filterBadgeColor = color,
+                icon: Icons.circle_notifications),
+          ]),
       'maintenance': _UiSection(t.ui_section_maintenance, Icons.build, MenuRole.delete, () => [
             _actionRow(
               title: t.ui_reset_section_order,
@@ -972,6 +1036,16 @@ class _JishoUiSettingsPageState extends BasePageState<JishoUiSettingsPage> {
                 ui.sectionOrder = const [];
                 setState(() {});
                 Fluttertoast.showToast(msg: t.ui_section_order_reset);
+              },
+            ),
+            _actionRow(
+              title: t.ui_reset_filter_order,
+              icon: Icons.filter_alt_off,
+              summary: t.ui_reset_filter_order_summary,
+              onTap: () {
+                ui.resetFilterOrder();
+                setState(() {});
+                Fluttertoast.showToast(msg: t.ui_filter_order_reset);
               },
             ),
           ]),
@@ -2793,7 +2867,9 @@ class _SectionIndexState extends State<_SectionIndex> {
                 delay: const Duration(milliseconds: 350),
                 feedback: _chip(key, lifted: true),
                 childWhenDragging: _chip(key, ghost: true),
+                hapticFeedbackOnStart: false,
                 onDragStarted: () => setState(() {
+                  holdTick();
                   _live = [...widget.order];
                   _dragging = key;
                 }),

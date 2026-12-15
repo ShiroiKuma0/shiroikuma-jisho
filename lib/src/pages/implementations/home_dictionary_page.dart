@@ -358,21 +358,19 @@ class _HomeDictionaryPageState<T extends BaseTabPage> extends BaseTabPageState {
   }
 
   /// Open the kanji finder; a kanji chosen there is appended to the
-  /// query, a word looked up from there replaces it.
-  Future<void> openKanjiFinder({required bool radicalsOpen}) async {
+  /// query. A word looked up from there opens on top of it and leaves
+  /// this page's search as it was.
+  Future<void> openKanjiFinder({required bool radicalsOpen}) {
     final controller = mediaType.floatingSearchBarController;
-    final String? kanji = await KanjiFinderPage.open(
+    return KanjiFinderPage.open(
       context,
       radicalsOpen: radicalsOpen,
-      onSearch: (term) {
-        controller.query = term;
+      onPick: (kanji) {
+        if (!mounted) return;
+        controller.query = controller.query + kanji;
         controller.open();
-        search(term);
       },
     );
-    if (kanji == null || !mounted) return;
-    controller.query = controller.query + kanji;
-    controller.open();
   }
 
   /// The search tools of this build, in their default order.
@@ -391,17 +389,6 @@ class _HomeDictionaryPageState<T extends BaseTabPage> extends BaseTabPageState {
       icon: Icons.grid_view,
       role: MenuRole.call,
       onTap: () => openKanjiFinder(radicalsOpen: true),
-    ),
-    SearchTool(
-      id: 'filters',
-      label: _filters.count == 0
-          ? t.search_filters
-          : t.search_filters_n(n: _filters.count),
-      icon: Icons.tune,
-      role: MenuRole.call,
-      // Thick and bold while a filter narrows the results.
-      main: _filters.isActive,
-      onTap: openSearchFilters,
     ),
     SearchTool(
       id: 'examples',
@@ -427,8 +414,192 @@ class _HomeDictionaryPageState<T extends BaseTabPage> extends BaseTabPageState {
   Widget buildSearchToolsSliver() =>
       SliverToBoxAdapter(child: buildSearchHeader());
 
+  /// The tool pills, for Japanese the search-mode chips, then the filter
+  /// row of what narrows the results and, unfolded, the fold-under.
+  Widget buildSearchHeader() {
+    final set = resultFilterSet;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _searchHeaderTop(),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: FilterRow(set: set),
+        ),
+        if (set.layout.open)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 0, 8, 6),
+            child: FilterFoldUnder(set: set),
+          ),
+      ],
+    );
+  }
+
+  /// The key under which the result filters keep their layout.
+  static const String resultFilterScreen = 'dictionary_results';
+
+  /// Narrow and order the results by [next], and search again.
+  void setResultFilters(SearchFilters next) {
+    setState(() => _filters = next);
+    lastQuery = '';
+    _result = null;
+    search(_currentQuery);
+  }
+
+  /// The result filters in the filter look: show only, word class, pitch
+  /// accent, dictionary, and the order last.
+  FilterSet get resultFilterSet {
+    final f = _filters;
+    final dictionaries = appModel.dictionaries
+        .where(
+          (d) => !d.hiddenLanguages.contains(appModel.targetLanguage.languageCode),
+        )
+        .toList();
+    String pitchLabel(int n) => n == 0 ? t.search_filter_pitch_heiban : '[$n]';
+    String sortLabel(SearchSort sort) => switch (sort) {
+      SearchSort.relevance => t.search_filter_sort_relevance,
+      SearchSort.frequency => t.search_filter_sort_frequency,
+      SearchSort.length => t.search_filter_sort_length,
+    };
+    return FilterSet(
+      layout: appModel.uiTheme.filterLayout(resultFilterScreen),
+      fixedLastGroup: 'sort',
+      defaultPins: const ['show/common', 'sort/frequency'],
+      onLayoutChanged: () => setState(() {}),
+      onClearAll: () => setResultFilters(const SearchFilters()),
+      onOpenSettings: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => const JishoUiSettingsPage(initialSection: 'filters'),
+        ),
+      ),
+      groups: [
+        FilterGroupSpec(
+          id: 'show',
+          title: t.search_filter_show,
+          icon: Icons.filter_alt_outlined,
+          role: MenuRole.call,
+          chips: [
+            FilterChipSpec(
+              id: 'common',
+              label: t.search_filter_common_short,
+              icon: Icons.star_outline,
+              on: f.commonOnly,
+              onTap: () =>
+                  setResultFilters(f.copyWith(commonOnly: !f.commonOnly)),
+            ),
+          ],
+        ),
+        FilterGroupSpec(
+          id: 'class',
+          title: t.search_filter_class,
+          icon: Icons.category_outlined,
+          role: MenuRole.message,
+          fixedFirstChip: true,
+          chips: [
+            FilterChipSpec(
+              id: 'all',
+              label: t.search_filter_any,
+              on: f.classes.isEmpty,
+              token: false,
+              onTap: () => setResultFilters(f.copyWith(classes: const {})),
+            ),
+            for (final c in WordClass.values)
+              FilterChipSpec(
+                id: c.name,
+                label: wordClassLabel(c),
+                on: f.classes.contains(c),
+                onTap: () {
+                  final next = {...f.classes};
+                  if (!next.remove(c)) next.add(c);
+                  setResultFilters(f.copyWith(classes: next));
+                },
+              ),
+          ],
+        ),
+        FilterGroupSpec(
+          id: 'pitch',
+          title: t.search_filter_pitch,
+          icon: Icons.graphic_eq,
+          role: MenuRole.contact,
+          fixedFirstChip: true,
+          chips: [
+            FilterChipSpec(
+              id: 'any',
+              label: t.search_filter_any,
+              on: f.pitch == null,
+              token: false,
+              onTap: () => setResultFilters(f.copyWith(pitch: () => null)),
+            ),
+            for (int n = 0; n <= 5; n++)
+              FilterChipSpec(
+                id: '$n',
+                label: pitchLabel(n),
+                tokenLabel: '${t.search_filter_pitch}: ${pitchLabel(n)}',
+                on: f.pitch == n,
+                onTap: () => setResultFilters(
+                  f.copyWith(pitch: () => f.pitch == n ? null : n),
+                ),
+                onClear: () =>
+                    setResultFilters(f.copyWith(pitch: () => null)),
+              ),
+          ],
+        ),
+        FilterGroupSpec(
+          id: 'dictionary',
+          title: t.search_filter_dictionary,
+          icon: Icons.menu_book_outlined,
+          role: MenuRole.share,
+          fixedFirstChip: true,
+          chips: [
+            FilterChipSpec(
+              id: 'any',
+              label: t.search_filter_any,
+              on: f.dictionaryId == null,
+              token: false,
+              onTap: () =>
+                  setResultFilters(f.copyWith(dictionaryId: () => null)),
+            ),
+            for (final d in dictionaries)
+              FilterChipSpec(
+                id: 'd${d.id}',
+                label: d.name,
+                on: f.dictionaryId == d.id,
+                onTap: () => setResultFilters(
+                  f.copyWith(
+                    dictionaryId: () => f.dictionaryId == d.id ? null : d.id,
+                  ),
+                ),
+                onClear: () =>
+                    setResultFilters(f.copyWith(dictionaryId: () => null)),
+              ),
+          ],
+        ),
+        FilterGroupSpec(
+          id: 'sort',
+          title: t.search_filter_sort,
+          icon: Icons.sort,
+          role: MenuRole.view,
+          fixedFirstChip: true,
+          chips: [
+            for (final sort in SearchSort.values)
+              FilterChipSpec(
+                id: sort.name,
+                label: sortLabel(sort),
+                on: f.sort == sort,
+                token: sort != SearchSort.relevance,
+                onTap: () => setResultFilters(f.copyWith(sort: sort)),
+                onClear: () =>
+                    setResultFilters(f.copyWith(sort: SearchSort.relevance)),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
   /// The tool pills and, for Japanese, the search-mode chips.
-  Widget buildSearchHeader() => Column(
+  Widget _searchHeaderTop() => Column(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
@@ -442,34 +613,13 @@ class _HomeDictionaryPageState<T extends BaseTabPage> extends BaseTabPageState {
     ],
   );
 
-  /// What the results are narrowed to; chosen in the filter dialog.
+  /// What the results are narrowed to; chosen in the filter fold-under.
   SearchFilters _filters = const SearchFilters();
 
   /// Put [word] in the search bar and search it.
   void searchWord(String word) {
     mediaType.floatingSearchBarController.query = word;
     search(word);
-  }
-
-  /// Open the filter dialog and search again under what was chosen.
-  Future<void> openSearchFilters() async {
-    final SearchFilters? chosen = await showSearchFiltersDialog(
-      context,
-      current: _filters,
-      dictionaries: appModel.dictionaries
-          .where(
-            (d) =>
-                !d.hiddenLanguages.contains(
-                  appModel.targetLanguage.languageCode,
-                ),
-          )
-          .toList(),
-    );
-    if (chosen == null || !mounted) return;
-    setState(() => _filters = chosen);
-    lastQuery = '';
-    _result = null;
-    search(_currentQuery);
   }
 
   /// How the query is matched; chosen with the chips, auto at start.

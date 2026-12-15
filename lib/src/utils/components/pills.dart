@@ -45,7 +45,34 @@ class PillTheme extends ThemeExtension<PillTheme> {
     required this.switchOff,
     required this.roles,
     this.noteColor,
+    this.filterOnWidth = 3,
+    this.filterOffWidth = 1.25,
+    this.filterGlow = 6,
+    this.filterBarHeight = 6,
+    this.filterBarDim = 0.38,
+    this.filterBadge,
   });
+
+  /// Frame of a filter chip, token or segment that is on, dp.
+  final double filterOnWidth;
+
+  /// Frame of a filter chip that is off, dp.
+  final double filterOffWidth;
+
+  /// Blur of the glow around a filter that is on, dp; 0 for none.
+  final double filterGlow;
+
+  /// Height of the share bar's segments, dp.
+  final double filterBarHeight;
+
+  /// Opacity of the share bar's other segments while one is chosen.
+  final double filterBarDim;
+
+  /// The badge on the fold button; the frame colour when not given.
+  final Color? filterBadge;
+
+  /// The colour of the fold button's badge.
+  Color get badge => filterBadge ?? frame;
 
   /// Pill outlines.
   final Color frame;

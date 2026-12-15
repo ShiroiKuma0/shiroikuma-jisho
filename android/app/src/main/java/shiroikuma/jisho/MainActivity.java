@@ -241,6 +241,34 @@ public class MainActivity extends AudioServiceActivity {
         System.out.println("Deck: " + deckId);
     }
 
+    /** A 30 ms tick on the vibrator, as a touch vibration where the API has one. */
+    @SuppressWarnings("deprecation")
+    private void hapticTick() {
+        try {
+            android.os.Vibrator vibrator;
+            if (android.os.Build.VERSION.SDK_INT >= 31) {
+                android.os.VibratorManager manager =
+                    (android.os.VibratorManager) getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
+                vibrator = manager == null ? null : manager.getDefaultVibrator();
+            } else {
+                vibrator = (android.os.Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+            }
+            if (vibrator == null || !vibrator.hasVibrator()) return;
+            if (android.os.Build.VERSION.SDK_INT >= 33) {
+                vibrator.vibrate(
+                    android.os.VibrationEffect.createOneShot(30, android.os.VibrationEffect.DEFAULT_AMPLITUDE),
+                    android.os.VibrationAttributes.createForUsage(android.os.VibrationAttributes.USAGE_TOUCH));
+            } else if (android.os.Build.VERSION.SDK_INT >= 26) {
+                vibrator.vibrate(
+                    android.os.VibrationEffect.createOneShot(30, android.os.VibrationEffect.DEFAULT_AMPLITUDE));
+            } else {
+                vibrator.vibrate(30);
+            }
+        } catch (RuntimeException e) {
+            // No vibration is better than a crash while dragging a chip.
+        }
+    }
+
     @Override
     public void configureFlutterEngine(@NonNull FlutterEngine flutterEngine) {
         super.configureFlutterEngine(flutterEngine);
@@ -465,6 +493,22 @@ public class MainActivity extends AudioServiceActivity {
                             break;
                         default:
                             result.notImplemented();
+                    }
+                }
+            );
+
+        // One short vibration when a held filter chip becomes ready to
+        // move. Flutter's HapticFeedback goes through the decor view's
+        // performHapticFeedback, which EMUI on the Mate XT drops silently;
+        // the vibrator itself, as 白い熊 kxkb drives it, does reach it.
+        new MethodChannel(flutterEngine.getDartExecutor().getBinaryMessenger(), "shiroikuma.jisho/haptic")
+            .setMethodCallHandler(
+                (call, result) -> {
+                    if ("tick".equals(call.method)) {
+                        hapticTick();
+                        result.success(null);
+                    } else {
+                        result.notImplemented();
                     }
                 }
             );

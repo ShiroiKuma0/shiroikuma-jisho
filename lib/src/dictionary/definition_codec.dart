@@ -84,7 +84,12 @@ class DefinitionCodec {
   /// Returns an empty list if [bytes] is empty. Throws [FormatException] on
   /// header mismatch (which would indicate corruption or wrong-format data
   /// in the field).
-  static Future<List<String>> decode(List<int> bytes) async {
+  static Future<List<String>> decode(List<int> bytes) async =>
+      decodeSync(bytes);
+
+  /// [decode] without the future, for the few entries a page reads while
+  /// it builds.
+  static List<String> decodeSync(List<int> bytes) {
     if (bytes.isEmpty) return const <String>[];
 
     if (bytes.length < 2) {

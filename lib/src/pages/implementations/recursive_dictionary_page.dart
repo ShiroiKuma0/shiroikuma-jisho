@@ -191,20 +191,18 @@ class _RecursiveDictionaryPageState
   /// multi-stage WillPopScope handling required two back presses
   /// to exit. Both issues are structurally gone with this simpler
   /// Shared handler for the two close buttons in [_buildMinimalAppBar]
-  /// (one on the leading side next to Back, one on the actions side
-  /// next to the half-screen toggle). Pops every route named
-  /// `'recursive_dictionary'` off the navigator in a single
-  /// operation, landing on whatever pushed the first dict -- reader,
-  /// player, creator, etc. When the chain started outside the app
+  /// (one on the leading side next to Back and Forward, one on the
+  /// actions side next to the half-screen toggle). Pops every screen of
+  /// the look-up chain (see [ScreenTrail]) off the navigator in a single
+  /// operation, landing on whatever pushed the first one -- reader,
+  /// player, creator, the home search. When the chain started outside the app
   /// (text selection, share, the 日本語辞書 icon) the source to return to
   /// is that other app, so [AppModel.leaveExternalDictionary] takes over.
   void _closeAllDictionaryPages() {
     if (appModel.isExternalDictionaryOpen) {
       appModel.leaveExternalDictionary();
     } else {
-      Navigator.of(context).popUntil(
-        (route) => route.settings.name != 'recursive_dictionary',
-      );
+      ScreenTrail.closeAll(context);
     }
   }
 
@@ -227,7 +225,7 @@ class _RecursiveDictionaryPageState
       // leadingWidth is widened from the AppBar default of 56 so
       // both icons fit without clipping; the extra SizedBox between
       // them prevents visual crowding.
-      leadingWidth: 104,
+      leadingWidth: 148,
       leading: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -241,6 +239,18 @@ class _RecursiveDictionaryPageState
                 Navigator.pop(context);
               }
             },
+          ),
+          const SizedBox(width: 4),
+          // Reopens the screen last left with Back; dimmed when there
+          // is none.
+          ValueListenableBuilder<int>(
+            valueListenable: ScreenTrail.forwardCount,
+            builder: (context, count, _) => JidoujishoIconButton(
+              tooltip: t.trail_forward,
+              icon: Icons.arrow_forward,
+              enabled: count > 0,
+              onTap: () => ScreenTrail.forward(context),
+            ),
           ),
           const SizedBox(width: 4),
           JidoujishoIconButton(
