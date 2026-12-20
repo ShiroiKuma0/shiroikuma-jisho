@@ -1213,5 +1213,18 @@
     "about_based_on": "Based on",
     "about_licence": "Licence",
     "about_source": "Source code on GitHub",
-    "about_no_browser": "No browser is installed."
+    "about_no_browser": "No browser is installed.",
+    "entry_meanings": "Meanings",
+    "entry_conjugation": "Conjugation",
+    "entry_examples": "Examples",
+    "entry_kanji": "Kanji",
+    "entry_related": "Related words",
+    "entry_begins": "Begins with $term",
+    "entry_contains": "Contains $term",
+    "entry_same_reading": "Same reading ($reading)",
+    "entry_none": "None",
+    "entry_strokes": "$n strokes",
+    "entry_open": "Open the full entry",
+    "entry_frequency": "Frequency",
+    "entry_no_lists": "No word lists yet."
 }

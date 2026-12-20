@@ -51,6 +51,7 @@ class FloatingSearchBar extends ImplicitlyAnimatedWidget {
     this.clearQueryOnClose = true,
     this.automaticallyImplyDrawerHamburger = true,
     this.automaticallyImplyBackButton = true,
+    this.closeOnBack = true,
     this.closeOnBackdropTap = true,
     this.progress = false,
     this.transitionDuration = const Duration(milliseconds: 500),
@@ -219,6 +220,11 @@ class FloatingSearchBar extends ImplicitlyAnimatedWidget {
   /// When not specified, defaults to `true`.
   /// {@endtemplate}
   final bool automaticallyImplyBackButton;
+
+  /// LOCAL PATCH (shiroikuma-jisho): whether system Back closes an open
+  /// bar (the package's behaviour). False leaves Back to the route, for
+  /// a page whose bar is always open and whose Back leaves the page.
+  final bool closeOnBack;
 
   /// Whether the `FloatingSearchBar` should be closed when
   /// the backdrop was tapped.
@@ -630,7 +636,7 @@ class FloatingSearchBarState extends ImplicitlyAnimatedWidgetState<
     body = widget.builder(context, animation);
 
     final SizedBox searchBar = SizedBox.expand(
-      child: isAvailableSwipeBack
+      child: isAvailableSwipeBack || !widget.closeOnBack
           ? _getSearchBarWidget()
           : WillPopScope(
               onWillPop: _onPop,
@@ -772,6 +778,7 @@ class FloatingSearchBarState extends ImplicitlyAnimatedWidgetState<
       automaticallyImplyDrawerHamburger:
           widget.automaticallyImplyDrawerHamburger,
       automaticallyImplyBackButton: widget.automaticallyImplyBackButton,
+      closeOnBack: widget.closeOnBack,
       contextMenuBuilder: widget.contextMenuBuilder,
       transitionDuration: widget.transitionDuration,
       transitionCurve: widget.transitionCurve,
@@ -934,6 +941,16 @@ class FloatingSearchBarController {
 
   /// Opens/Expands the [FloatingSearchBar].
   void open() => _appBarState?.open();
+
+  /// LOCAL PATCH (shiroikuma-jisho): opens the [FloatingSearchBar]
+  /// without focusing its input — the keyboard stays down.
+  void openWithoutFocus() {
+    if (_appBarState == null) {
+      postFrame(() => _appBarState?.openWithoutFocus());
+    } else {
+      _appBarState!.openWithoutFocus();
+    }
+  }
 
   /// Closes/Collapses the [FloatingSearchBar].
   void close() => _appBarState?.close();

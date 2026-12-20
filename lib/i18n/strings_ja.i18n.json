@@ -1213,5 +1213,18 @@
     "about_based_on": "元のアプリ",
     "about_licence": "ライセンス",
     "about_source": "GitHub のソースコード",
-    "about_no_browser": "ブラウザーがインストールされていません。"
+    "about_no_browser": "ブラウザーがインストールされていません。",
+    "entry_meanings": "意味",
+    "entry_conjugation": "活用",
+    "entry_examples": "例文",
+    "entry_kanji": "漢字",
+    "entry_related": "関連語",
+    "entry_begins": "「$term」で始まる",
+    "entry_contains": "「$term」を含む",
+    "entry_same_reading": "同じ読み（$reading）",
+    "entry_none": "なし",
+    "entry_strokes": "$n画",
+    "entry_open": "項目の詳細を開く",
+    "entry_frequency": "頻度",
+    "entry_no_lists": "単語帳はまだありません。"
 }

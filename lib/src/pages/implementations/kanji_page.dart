@@ -148,8 +148,10 @@ class KanjiPage extends ConsumerWidget {
                     fontSize: size * 4,
                     height: 1.1,
                     color: color,
+                    // Minchō, unless a heading font is set.
+                    fontWeight: FontWeight.bold,
                     fontFamily: appModel.dictionaryHeadingFontFamily.isEmpty
-                        ? null
+                        ? 'NotoSerifJP'
                         : appModel.dictionaryHeadingFontFamily,
                   ),
                 ),

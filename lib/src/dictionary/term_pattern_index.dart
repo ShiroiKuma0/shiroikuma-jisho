@@ -46,6 +46,18 @@ enum DictionarySearchMode {
 /// The text is derived data: a file beside the database, written by
 /// [buildTermPatternIndexHelper] behind a progress dialog and rebuilt
 /// when the set of dictionaries changes. It is not part of the export.
+/// For a worker isolate: the headwords and readings containing a term,
+/// shortest first. [arguments] are the database directory, the term and
+/// the most to return. Reads the list file in that isolate, so the
+/// screen does not wait for it.
+List<String> findTermsContaining((String, String, int) arguments) {
+  final index = TermPatternIndex.load(arguments.$1);
+  if (index == null) return const [];
+  return index.find(DictionarySearchMode.contains, [
+    arguments.$2,
+  ], limit: arguments.$3);
+}
+
 class TermPatternIndex {
   /// An index over [terms]; empty strings and strings with a line break
   /// are left out.

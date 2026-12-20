@@ -54,6 +54,17 @@ class _RecursiveDictionaryPageState
   bool _isSearching = false;
   late bool _isCreatorOpen;
 
+  /// Whether the top bar's term is a text field being edited. It turns
+  /// into one only on 白い熊's tap (or the 🔍), never by itself: a lookup
+  /// from another app or a link must not raise the keyboard.
+  bool _editing = false;
+  final TextEditingController _termController = TextEditingController();
+  final FocusNode _termFocus = FocusNode();
+
+  /// Whether the keyboard was up at the last build — to leave editing
+  /// when Back closes it.
+  bool _keyboardWasUp = false;
+
   @override
   void initState() {
     super.initState();
@@ -77,7 +88,7 @@ class _RecursiveDictionaryPageState
       search(widget.searchTerm);
 
       if (widget.openSearchDialog && widget.searchTerm.trim().isEmpty) {
-        _showSearchDialog();
+        _startEditing();
       }
     });
   }
@@ -87,6 +98,8 @@ class _RecursiveDictionaryPageState
     appModelNoUpdate.dictionarySearchAgainNotifier
         .removeListener(searchAgain);
     _queryNotifier.dispose();
+    _termController.dispose();
+    _termFocus.dispose();
     super.dispose();
   }
 
@@ -108,7 +121,7 @@ class _RecursiveDictionaryPageState
       }
     }
 
-    Widget page = Theme(
+    final Widget page = Theme(
       data: _withDictionaryLanguage(
           !_isCreatorOpen ? appModel.overrideDictionaryTheme ?? theme : theme),
       child: Scaffold(
@@ -122,61 +135,39 @@ class _RecursiveDictionaryPageState
       ),
     );
 
-    if (widget.killOnPop) {
-      // System back leaves for the calling app too; popping this route
-      // alone would show what this app had open underneath.
-      page = PopScope(
-        canPop: false,
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) {
-            appModel.leaveExternalDictionary();
-          }
-        },
-        child: page,
-      );
+    // Back while the term is edited closes the keyboard (the system does
+    // that) and then leaves editing. Leaving it the first way too: the
+    // keyboard going down ends editing.
+    final bool keyboardUp = MediaQuery.viewInsetsOf(context).bottom > 0;
+    if (_editing && _keyboardWasUp && !keyboardUp) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _stopEditing());
     }
+    _keyboardWasUp = keyboardUp;
 
-    return page;
-  }
-
-  /// [data] with the text in [AppModel.dictionaryLanguage]'s font and
-  /// locale, when a 日本語辞書 launch made that differ from the app's
-  /// language. The app-wide theme carries the target language's, and the
-  /// locale also decides which CJK glyph forms are drawn.
-  ThemeData _withDictionaryLanguage(ThemeData data) {
-    if (!appModel.hasDictionaryLanguageOverride) {
-      return data;
-    }
-    final language = appModel.dictionaryLanguage;
-    final String? fontFamily = appModel.uiTheme.fontFamily.isEmpty
-        ? language.defaultFontFamily
-        : null;
-    TextStyle? relocale(TextStyle? style) => style?.copyWith(
-          fontFamily: fontFamily,
-          locale: language.locale,
-          textBaseline: language.textBaseline,
-        );
-    final TextTheme tt = data.textTheme;
-    return data.copyWith(
-      textTheme: tt.copyWith(
-        displayLarge: relocale(tt.displayLarge),
-        displayMedium: relocale(tt.displayMedium),
-        displaySmall: relocale(tt.displaySmall),
-        headlineLarge: relocale(tt.headlineLarge),
-        headlineMedium: relocale(tt.headlineMedium),
-        headlineSmall: relocale(tt.headlineSmall),
-        titleLarge: relocale(tt.titleLarge),
-        titleMedium: relocale(tt.titleMedium),
-        titleSmall: relocale(tt.titleSmall),
-        bodyLarge: relocale(tt.bodyLarge),
-        bodyMedium: relocale(tt.bodyMedium),
-        bodySmall: relocale(tt.bodySmall),
-        labelLarge: relocale(tt.labelLarge),
-        labelMedium: relocale(tt.labelMedium),
-        labelSmall: relocale(tt.labelSmall),
-      ),
+    // Always wrapped, so that starting to edit does not change the tree
+    // above the Scaffold (which would rebuild the results and lose their
+    // scroll position). With killOnPop, system back leaves for the
+    // calling app too; popping this route alone would show what this
+    // app had open underneath.
+    return PopScope(
+      canPop: !_editing && !widget.killOnPop,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) {
+          return;
+        }
+        if (_editing) {
+          _stopEditing();
+        } else if (widget.killOnPop) {
+          appModel.leaveExternalDictionary();
+        }
+      },
+      child: page,
     );
   }
+
+  ThemeData _withDictionaryLanguage(ThemeData data) =>
+      withDictionaryLanguage(appModel, data);
+
 
   /// Lean top bar: a title showing the current search term, a
   /// half-screen toggle, and a magnifying glass that opens a
@@ -260,18 +251,41 @@ class _RecursiveDictionaryPageState
           ),
         ],
       ),
-      title: ValueListenableBuilder<String>(
-        valueListenable: _queryNotifier,
-        builder: (context, query, _) {
-          return JidoujishoMarquee(
-            text: query.isEmpty ? t.search_ellipsis : query,
-            style: TextStyle(
-              fontSize: textTheme.titleMedium?.fontSize,
-              fontWeight: FontWeight.bold,
+      // A tap on the term turns it into a text field in the same place —
+      // the way to change a term that came from outside (a tap in
+      // 自由作業盤, a text selection) without retyping it.
+      title: _editing
+          ? TextField(
+              controller: _termController,
+              focusNode: _termFocus,
+              textInputAction: TextInputAction.search,
+              style: TextStyle(
+                fontSize: textTheme.titleMedium?.fontSize,
+                fontWeight: FontWeight.bold,
+              ),
+              decoration: InputDecoration(
+                isDense: true,
+                hintText: t.search_ellipsis,
+              ),
+              onSubmitted: _submitTerm,
+              onTapOutside: (_) => _stopEditing(),
+            )
+          : GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: _startEditing,
+              child: ValueListenableBuilder<String>(
+                valueListenable: _queryNotifier,
+                builder: (context, query, _) {
+                  return JidoujishoMarquee(
+                    text: query.isEmpty ? t.search_ellipsis : query,
+                    style: TextStyle(
+                      fontSize: textTheme.titleMedium?.fontSize,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  );
+                },
+              ),
             ),
-          );
-        },
-      ),
       bottom: _isSearching
           ? const PreferredSize(
               preferredSize: Size.fromHeight(2),
@@ -305,7 +319,7 @@ class _RecursiveDictionaryPageState
         JidoujishoIconButton(
           tooltip: t.search,
           icon: Icons.search,
-          onTap: _showSearchDialog,
+          onTap: _startEditing,
         ),
         const SizedBox(width: 4),
       ],
@@ -358,56 +372,39 @@ class _RecursiveDictionaryPageState
     return buildSearchResult();
   }
 
-  /// Opens a modal dialog with a text field prefilled to the
-  /// current query. Submitting the form runs the search and
-  /// closes the dialog; the user can also tap outside or hit the
-  /// back button to cancel without searching. The dialog's
-  /// TextField autofocuses — which raises the keyboard — because
-  /// that's exactly what the user asked for by tapping the
-  /// magnifying glass. No fighting the keyboard here.
-  Future<void> _showSearchDialog() async {
-    final TextEditingController editingController =
-        TextEditingController(text: _queryNotifier.value);
-    final FocusNode dialogFocus = FocusNode();
-    try {
-      final String? submitted = await showDialog<String>(
-        context: context,
-        builder: (dialogContext) {
-          return PillDialog(
-            title: Text(t.search),
-            content: TextField(
-              controller: editingController,
-              focusNode: dialogFocus,
-              autofocus: true,
-              textInputAction: TextInputAction.search,
-              onSubmitted: (value) {
-                Navigator.pop(dialogContext, value.trim());
-              },
-              decoration: InputDecoration(
-                hintText: t.search_ellipsis,
-              ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(dialogContext),
-                child: Text(t.dialog_cancel),
-              ),
-              TextButton(
-                onPressed: () => Navigator.pop(
-                    dialogContext, editingController.text.trim()),
-                child: Text(t.search),
-              ),
-            ],
-          );
-        },
-      );
-      if (submitted != null && submitted.isNotEmpty) {
-        _queryNotifier.value = submitted;
-        search(submitted);
+  /// Turns the term in the top bar into a text field holding it, the
+  /// cursor at the end, and raises the keyboard. Only ever called from a
+  /// tap (or for an empty start, where there is nothing to show).
+  void _startEditing() {
+    final String query = _queryNotifier.value;
+    _termController.value = TextEditingValue(
+      text: query,
+      selection: TextSelection.collapsed(offset: query.length),
+    );
+    setState(() => _editing = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _editing) {
+        _termFocus.requestFocus();
       }
-    } finally {
-      editingController.dispose();
-      dialogFocus.dispose();
+    });
+  }
+
+  /// Back to the term as text, the keyboard down; nothing searched.
+  void _stopEditing() {
+    if (!_editing || !mounted) {
+      return;
+    }
+    _termFocus.unfocus();
+    setState(() => _editing = false);
+  }
+
+  /// Enter or the keyboard's search key: search for [value].
+  void _submitTerm(String value) {
+    final String term = value.trim();
+    _stopEditing();
+    if (term.isNotEmpty) {
+      _queryNotifier.value = term;
+      search(term);
     }
   }
 
@@ -623,4 +620,43 @@ class _RecursiveDictionaryPageState
       ),
     );
   }
+}
+
+/// [data] with the text in [AppModel.dictionaryLanguage]'s font and
+/// locale, when a 日本語辞書 launch made that differ from the app's
+/// language. The app-wide theme carries the target language's, and the
+/// locale also decides which CJK glyph forms are drawn.
+ThemeData withDictionaryLanguage(AppModel appModel, ThemeData data) {
+  if (!appModel.hasDictionaryLanguageOverride) {
+    return data;
+  }
+  final language = appModel.dictionaryLanguage;
+  final String? fontFamily = appModel.uiTheme.fontFamily.isEmpty
+      ? language.defaultFontFamily
+      : null;
+  TextStyle? relocale(TextStyle? style) => style?.copyWith(
+        fontFamily: fontFamily,
+        locale: language.locale,
+        textBaseline: language.textBaseline,
+      );
+  final TextTheme tt = data.textTheme;
+  return data.copyWith(
+    textTheme: tt.copyWith(
+      displayLarge: relocale(tt.displayLarge),
+      displayMedium: relocale(tt.displayMedium),
+      displaySmall: relocale(tt.displaySmall),
+      headlineLarge: relocale(tt.headlineLarge),
+      headlineMedium: relocale(tt.headlineMedium),
+      headlineSmall: relocale(tt.headlineSmall),
+      titleLarge: relocale(tt.titleLarge),
+      titleMedium: relocale(tt.titleMedium),
+      titleSmall: relocale(tt.titleSmall),
+      bodyLarge: relocale(tt.bodyLarge),
+      bodyMedium: relocale(tt.bodyMedium),
+      bodySmall: relocale(tt.bodySmall),
+      labelLarge: relocale(tt.labelLarge),
+      labelMedium: relocale(tt.labelMedium),
+      labelSmall: relocale(tt.labelSmall),
+    ),
+  );
 }

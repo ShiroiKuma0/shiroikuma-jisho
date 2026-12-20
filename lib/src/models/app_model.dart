@@ -30,7 +30,8 @@ import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:remove_emoji/remove_emoji.dart';
 import 'package:restart_app/restart_app.dart';
-import 'package:shiroikumanojisho/src/utils/components/folder_audio_picker.dart' show FolderAudioPicker;
+import 'package:shiroikumanojisho/src/utils/components/folder_audio_picker.dart'
+    show FolderAudioPicker;
 import 'package:subtitle/subtitle.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:shiroikumanojisho/creator.dart';
@@ -64,36 +65,32 @@ final List<CollectionSchema> globalSchemas = [
 ];
 
 /// A list of fields that the app will support at runtime.
-final List<Field> globalFields = List<Field>.unmodifiable(
-  [
-    SentenceField.instance,
-    TermField.instance,
-    ReadingField.instance,
-    MeaningField.instance,
-    NotesField.instance,
-    ImageField.instance,
-    AudioField.instance,
-    AudioSentenceField.instance,
-    PitchAccentField.instance,
-    FuriganaField.instance,
-    FrequencyField.instance,
-    ContextField.instance,
-    ClozeBeforeField.instance,
-    ClozeInsideField.instance,
-    ClozeAfterField.instance,
-    ExpandedMeaningField.instance,
-    CollapsedMeaningField.instance,
-    HiddenMeaningField.instance,
-    TagsField.instance,
-  ],
-);
+final List<Field> globalFields = List<Field>.unmodifiable([
+  SentenceField.instance,
+  TermField.instance,
+  ReadingField.instance,
+  MeaningField.instance,
+  NotesField.instance,
+  ImageField.instance,
+  AudioField.instance,
+  AudioSentenceField.instance,
+  PitchAccentField.instance,
+  FuriganaField.instance,
+  FrequencyField.instance,
+  ContextField.instance,
+  ClozeBeforeField.instance,
+  ClozeInsideField.instance,
+  ClozeAfterField.instance,
+  ExpandedMeaningField.instance,
+  CollapsedMeaningField.instance,
+  HiddenMeaningField.instance,
+  TagsField.instance,
+]);
 
 /// A list of media types that the app will support at runtime.
 final Map<String, Field> fieldsByKey = Map.unmodifiable(
   Map<String, Field>.fromEntries(
-    globalFields.map(
-      (field) => MapEntry(field.uniqueKey, field),
-    ),
+    globalFields.map((field) => MapEntry(field.uniqueKey, field)),
   ),
 );
 
@@ -104,26 +101,29 @@ final appProvider = ChangeNotifierProvider<AppModel>((ref) {
 
 /// Provides color for all quick actions.
 final quickActionColorProvider =
-    FutureProvider.family<Map<String, Color?>, DictionaryHeading>(
-        (ref, heading) async {
-  AppModel appModel = ref.watch(appProvider);
-  List<Future<Color?>> futures = appModel.quickActions.values.map((e) async {
-    return e.getIconColor(
-      appModel: appModel,
-      heading: heading,
-    );
-  }).toList();
+    FutureProvider.family<Map<String, Color?>, DictionaryHeading>((
+      ref,
+      heading,
+    ) async {
+      AppModel appModel = ref.watch(appProvider);
+      List<Future<Color?>> futures = appModel.quickActions.values.map((
+        e,
+      ) async {
+        return e.getIconColor(appModel: appModel, heading: heading);
+      }).toList();
 
-  List<Color?> colors = await Future.wait(futures);
-  return Map<String, Color?>.fromEntries(
-      appModel.quickActions.values.mapIndexed((i, action) {
-    return MapEntry(action.uniqueKey, colors[i]);
-  }));
-});
+      List<Color?> colors = await Future.wait(futures);
+      return Map<String, Color?>.fromEntries(
+        appModel.quickActions.values.mapIndexed((i, action) {
+          return MapEntry(action.uniqueKey, colors[i]);
+        }),
+      );
+    });
 
 /// A global [Provider] for maintaining visible once state.
-final visibleOnceProvider =
-    StateProvider.family<bool, DictionaryHeading>((ref, heading) => false);
+final visibleOnceProvider = StateProvider.family<bool, DictionaryHeading>(
+  (ref, heading) => false,
+);
 
 /// A global [Provider] for listening to search term changes in PIP mode.
 final pipSearchTermProvider = StateProvider<String>((ref) => '');
@@ -454,10 +454,7 @@ class AppModel with ChangeNotifier {
 
   Stream<void> _watchDictionaryItemStream(int id) {
     final controller = StreamController<void>.broadcast();
-    final notifier = _resultChangeNotifiers.putIfAbsent(
-      id,
-      ChangeNotifier.new,
-    );
+    final notifier = _resultChangeNotifiers.putIfAbsent(id, ChangeNotifier.new);
     void listener() => controller.add(null);
     notifier.addListener(listener);
     controller.onCancel = () {
@@ -516,64 +513,64 @@ class AppModel with ChangeNotifier {
 
   /// Get the app-wide text style.
   TextStyle get textStyle => TextStyle(
-        fontFamily: targetLanguage.defaultFontFamily,
-        fontFeatures: const [FontFeature('liga', 0)],
-        locale: targetLanguage.locale,
-        textBaseline: targetLanguage.textBaseline,
-      );
+    fontFamily: targetLanguage.defaultFontFamily,
+    fontFeatures: const [FontFeature('liga', 0)],
+    locale: targetLanguage.locale,
+    textBaseline: targetLanguage.textBaseline,
+  );
 
   /// Text style with dark theme color applied. Family, weight, and
   /// color come from the UI theme settings; '' family = the target
   /// language's default.
   TextStyle get darkTextStyle => TextStyle(
-        fontFamily: uiTheme.fontFamily.isEmpty
-            ? targetLanguage.defaultFontFamily
-            : uiTheme.fontFamily,
-        fontWeight: uiTheme.fontWeightValue,
-        fontFeatures: const [FontFeature('liga', 0)],
-        locale: targetLanguage.locale,
-        textBaseline: targetLanguage.textBaseline,
-        color: Color(darkThemeTextColor),
-      );
+    fontFamily: uiTheme.fontFamily.isEmpty
+        ? targetLanguage.defaultFontFamily
+        : uiTheme.fontFamily,
+    fontWeight: uiTheme.fontWeightValue,
+    fontFeatures: const [FontFeature('liga', 0)],
+    locale: targetLanguage.locale,
+    textBaseline: targetLanguage.textBaseline,
+    color: Color(darkThemeTextColor),
+  );
 
   /// Dark text theme using the custom color.
   TextTheme get darkTextTheme => TextTheme(
-        displayLarge: darkTextStyle,
-        displayMedium: darkTextStyle,
-        displaySmall: darkTextStyle,
-        headlineLarge: darkTextStyle,
-        headlineMedium: darkTextStyle,
-        headlineSmall: darkTextStyle,
-        titleLarge: darkTextStyle,
-        titleMedium: darkTextStyle,
-        titleSmall: darkTextStyle,
-        bodyLarge: darkTextStyle,
-        bodyMedium: darkTextStyle,
-        bodySmall: darkTextStyle,
-        labelLarge: darkTextStyle,
-        labelMedium: darkTextStyle,
-        labelSmall: darkTextStyle,
-      );
+    displayLarge: darkTextStyle,
+    displayMedium: darkTextStyle,
+    displaySmall: darkTextStyle,
+    headlineLarge: darkTextStyle,
+    headlineMedium: darkTextStyle,
+    headlineSmall: darkTextStyle,
+    titleLarge: darkTextStyle,
+    titleMedium: darkTextStyle,
+    titleSmall: darkTextStyle,
+    bodyLarge: darkTextStyle,
+    bodyMedium: darkTextStyle,
+    bodySmall: darkTextStyle,
+    labelLarge: darkTextStyle,
+    labelMedium: darkTextStyle,
+    labelSmall: darkTextStyle,
+  );
 
   /// This override is a workaround required to theme the app-wide [TextTheme]
   /// based on the [Locale] and [TextBaseline] of the active target language.
   TextTheme get textTheme => TextTheme(
-        displayLarge: textStyle,
-        displayMedium: textStyle,
-        displaySmall: textStyle,
-        headlineLarge: textStyle,
-        headlineMedium: textStyle,
-        headlineSmall: textStyle,
-        titleLarge: textStyle,
-        titleMedium: textStyle,
-        titleSmall: textStyle,
-        bodyLarge: textStyle,
-        bodyMedium: textStyle,
-        bodySmall: textStyle,
-        labelLarge: textStyle,
-        labelMedium: textStyle,
-        labelSmall: textStyle,
-      );
+    displayLarge: textStyle,
+    displayMedium: textStyle,
+    displaySmall: textStyle,
+    headlineLarge: textStyle,
+    headlineMedium: textStyle,
+    headlineSmall: textStyle,
+    titleLarge: textStyle,
+    titleMedium: textStyle,
+    titleSmall: textStyle,
+    bodyLarge: textStyle,
+    bodyMedium: textStyle,
+    bodySmall: textStyle,
+    labelLarge: textStyle,
+    labelMedium: textStyle,
+    labelSmall: textStyle,
+  );
 
   /// Pill colours of the light theme: black frames on white, the role
   /// colours darkened so a thin glyph still reads on a white ground.
@@ -596,104 +593,98 @@ class AppModel with ChangeNotifier {
 
   /// Shows when the current mode is a light theme.
   ThemeData get theme => ThemeData(
-        // Material 3 opt-out (toolchain migration, decision 3): M3 has
-        // been the framework default since Flutter 3.16 and would
-        // restyle the entire black/yellow e-ink look. M3 adoption is a
-        // separate project.
-        useMaterial3: false,
-        scaffoldBackgroundColor: Colors.white,
-        unselectedWidgetColor: Colors.black54,
-        textTheme: textTheme,
-        appBarTheme: const AppBarTheme(
-          elevation: 0,
-          centerTitle: false,
-          backgroundColor: Colors.white,
-          foregroundColor: Colors.black,
-        ),
-        switchTheme: SwitchThemeData(
-          thumbColor: WidgetStateColor.resolveWith((states) {
-            return states.contains(WidgetState.selected)
-                ? Colors.red
-                : Colors.white;
-          }),
-          trackColor: WidgetStateColor.resolveWith((states) {
-            return states.contains(WidgetState.selected)
-                ? Colors.red.withValues(alpha: 0.5)
-                : Colors.grey;
-          }),
-        ),
-        bottomNavigationBarTheme: BottomNavigationBarThemeData(
-          elevation: 0,
-          type: BottomNavigationBarType.fixed,
-          selectedLabelStyle: textTheme.labelSmall,
-          unselectedLabelStyle: textTheme.labelSmall,
-          showSelectedLabels: true,
-          showUnselectedLabels: true,
-          backgroundColor: Colors.white,
-        ),
-        popupMenuTheme: const PopupMenuThemeData(
-          color: Colors.white,
-          shape: RoundedRectangleBorder(),
-        ),
-        dialogTheme: const DialogThemeData(
-          backgroundColor: Colors.white,
-          shape: RoundedRectangleBorder(),
-        ),
-        cardColor: Colors.white,
-        // The same shapes as the dark theme, in this theme's colours.
-        extensions: const [_lightPills],
-        textButtonTheme: TextButtonThemeData(
-          style: pillButtonStyle(
-              pills: _lightPills, base: textTheme.labelLarge),
-        ),
-        outlinedButtonTheme: OutlinedButtonThemeData(
-          style: pillButtonStyle(
-              pills: _lightPills, base: textTheme.labelLarge),
-        ),
-        floatingActionButtonTheme: const FloatingActionButtonThemeData(
-          backgroundColor: Colors.white,
-          foregroundColor: Colors.black,
-          elevation: 0,
-          shape: StadiumBorder(
-            side: BorderSide(width: kPillMainWidth),
-          ),
-        ),
-        listTileTheme: ListTileThemeData(
-          dense: true,
-          selectedTileColor: Colors.grey.shade300,
-          selectedColor: Colors.black,
-          horizontalTitleGap: 0,
-        ),
-        inputDecorationTheme: const InputDecorationTheme(
-          enabledBorder: UnderlineInputBorder(
-            borderSide: BorderSide(
-              color: Colors.black54,
-            ),
-          ),
-          focusedBorder: UnderlineInputBorder(
-            borderSide: BorderSide(color: Colors.red),
-          ),
-        ),
-        scrollbarTheme: ScrollbarThemeData(
-          thickness: WidgetStateProperty.all(3),
-          thumbVisibility: WidgetStateProperty.all(true),
-        ),
-        sliderTheme: const SliderThemeData(
-          thumbColor: Colors.red,
-          activeTrackColor: Colors.red,
-          inactiveTrackColor: Colors.grey,
-          trackShape: RectangularSliderTrackShape(),
-          trackHeight: 2,
-          thumbShape: RoundSliderThumbShape(enabledThumbRadius: 6),
-        ),
-        colorScheme: ColorScheme.fromSwatch()
-            .copyWith(
-              primary: Colors.red,
-              secondary: Colors.red,
-              brightness: Brightness.light,
-            )
-            .copyWith(surface: Colors.white),
-      );
+    // Material 3 opt-out (toolchain migration, decision 3): M3 has
+    // been the framework default since Flutter 3.16 and would
+    // restyle the entire black/yellow e-ink look. M3 adoption is a
+    // separate project.
+    useMaterial3: false,
+    scaffoldBackgroundColor: Colors.white,
+    unselectedWidgetColor: Colors.black54,
+    textTheme: textTheme,
+    appBarTheme: const AppBarTheme(
+      elevation: 0,
+      centerTitle: false,
+      backgroundColor: Colors.white,
+      foregroundColor: Colors.black,
+    ),
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateColor.resolveWith((states) {
+        return states.contains(WidgetState.selected)
+            ? Colors.red
+            : Colors.white;
+      }),
+      trackColor: WidgetStateColor.resolveWith((states) {
+        return states.contains(WidgetState.selected)
+            ? Colors.red.withValues(alpha: 0.5)
+            : Colors.grey;
+      }),
+    ),
+    bottomNavigationBarTheme: BottomNavigationBarThemeData(
+      elevation: 0,
+      type: BottomNavigationBarType.fixed,
+      selectedLabelStyle: textTheme.labelSmall,
+      unselectedLabelStyle: textTheme.labelSmall,
+      showSelectedLabels: true,
+      showUnselectedLabels: true,
+      backgroundColor: Colors.white,
+    ),
+    popupMenuTheme: const PopupMenuThemeData(
+      color: Colors.white,
+      shape: RoundedRectangleBorder(),
+    ),
+    dialogTheme: const DialogThemeData(
+      backgroundColor: Colors.white,
+      shape: RoundedRectangleBorder(),
+    ),
+    cardColor: Colors.white,
+    // The same shapes as the dark theme, in this theme's colours.
+    extensions: const [_lightPills],
+    textButtonTheme: TextButtonThemeData(
+      style: pillButtonStyle(pills: _lightPills, base: textTheme.labelLarge),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: pillButtonStyle(pills: _lightPills, base: textTheme.labelLarge),
+    ),
+    floatingActionButtonTheme: const FloatingActionButtonThemeData(
+      backgroundColor: Colors.white,
+      foregroundColor: Colors.black,
+      elevation: 0,
+      shape: StadiumBorder(side: BorderSide(width: kPillMainWidth)),
+    ),
+    listTileTheme: ListTileThemeData(
+      dense: true,
+      selectedTileColor: Colors.grey.shade300,
+      selectedColor: Colors.black,
+      horizontalTitleGap: 0,
+    ),
+    inputDecorationTheme: const InputDecorationTheme(
+      enabledBorder: UnderlineInputBorder(
+        borderSide: BorderSide(color: Colors.black54),
+      ),
+      focusedBorder: UnderlineInputBorder(
+        borderSide: BorderSide(color: Colors.red),
+      ),
+    ),
+    scrollbarTheme: ScrollbarThemeData(
+      thickness: WidgetStateProperty.all(3),
+      thumbVisibility: WidgetStateProperty.all(true),
+    ),
+    sliderTheme: const SliderThemeData(
+      thumbColor: Colors.red,
+      activeTrackColor: Colors.red,
+      inactiveTrackColor: Colors.grey,
+      trackShape: RectangularSliderTrackShape(),
+      trackHeight: 2,
+      thumbShape: RoundSliderThumbShape(enabledThumbRadius: 6),
+    ),
+    colorScheme: ColorScheme.fromSwatch()
+        .copyWith(
+          primary: Colors.red,
+          secondary: Colors.red,
+          brightness: Brightness.light,
+        )
+        .copyWith(surface: Colors.white),
+  );
 
   /// Shows when the current mode is a dark theme.
   ThemeData get darkTheme {
@@ -731,157 +722,154 @@ class AppModel with ChangeNotifier {
       },
     );
     return ThemeData(
-        // Material 3 opt-out — see [theme].
-        useMaterial3: false,
-        scaffoldBackgroundColor: background,
-        // One panel color across every surface — canvas (modal bottom
-        // sheets like the player's track menu), cards, dialogs and popup
-        // menus. Grey panels read badly on e-ink and clash with the
-        // black/yellow theme (白い熊, 2026-07-22).
-        canvasColor: background,
-        bottomSheetTheme: BottomSheetThemeData(
-          backgroundColor: background,
+      // Material 3 opt-out — see [theme].
+      useMaterial3: false,
+      scaffoldBackgroundColor: background,
+      // One panel color across every surface — canvas (modal bottom
+      // sheets like the player's track menu), cards, dialogs and popup
+      // menus. Grey panels read badly on e-ink and clash with the
+      // black/yellow theme (白い熊, 2026-07-22).
+      canvasColor: background,
+      bottomSheetTheme: BottomSheetThemeData(backgroundColor: background),
+      unselectedWidgetColor: text.withValues(alpha: 0.7),
+      textTheme: darkTextTheme,
+      iconTheme: IconThemeData(color: icon),
+      // Toggles are the accent colour throughout: solid when on,
+      // the same colour at low alpha when off. Material's default
+      // grey-for-off read as a dead control on a black panel and
+      // put a second hue on screen for no reason.
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateColor.resolveWith((states) {
+          return states.contains(WidgetState.selected)
+              ? accent
+              : accent.withValues(alpha: 0.35);
+        }),
+        trackColor: WidgetStateColor.resolveWith((states) {
+          return states.contains(WidgetState.selected)
+              ? accent.withValues(alpha: 0.45)
+              : accent.withValues(alpha: 0.12);
+        }),
+        trackOutlineColor: WidgetStateProperty.all(
+          accent.withValues(alpha: 0.5),
         ),
-        unselectedWidgetColor: text.withValues(alpha: 0.7),
-        textTheme: darkTextTheme,
+      ),
+      // Checkboxes: bordered square with a checkmark in the border
+      // color, never a filled block (白い熊, 2026-07-25).
+      checkboxTheme: CheckboxThemeData(
+        fillColor: WidgetStateProperty.all(Colors.transparent),
+        checkColor: WidgetStateProperty.all(border),
+        side: BorderSide(color: border, width: 1.5),
+      ),
+      appBarTheme: AppBarTheme(
+        elevation: 0,
+        centerTitle: false,
+        backgroundColor: background,
+        foregroundColor: text,
         iconTheme: IconThemeData(color: icon),
-        // Toggles are the accent colour throughout: solid when on,
-        // the same colour at low alpha when off. Material's default
-        // grey-for-off read as a dead control on a black panel and
-        // put a second hue on screen for no reason.
-        switchTheme: SwitchThemeData(
-          thumbColor: WidgetStateColor.resolveWith((states) {
-            return states.contains(WidgetState.selected)
-                ? accent
-                : accent.withValues(alpha: 0.35);
-          }),
-          trackColor: WidgetStateColor.resolveWith((states) {
-            return states.contains(WidgetState.selected)
-                ? accent.withValues(alpha: 0.45)
-                : accent.withValues(alpha: 0.12);
-          }),
-          trackOutlineColor:
-              WidgetStateProperty.all(accent.withValues(alpha: 0.5)),
+      ),
+      bottomNavigationBarTheme: BottomNavigationBarThemeData(
+        elevation: 0,
+        type: BottomNavigationBarType.fixed,
+        selectedLabelStyle: darkTextTheme.labelSmall,
+        unselectedLabelStyle: darkTextTheme.labelSmall,
+        unselectedItemColor: text.withValues(alpha: 0.7),
+        showSelectedLabels: true,
+        showUnselectedLabels: true,
+        backgroundColor: background,
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: background,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(color: pills.divider),
         ),
-        // Checkboxes: bordered square with a checkmark in the border
-        // color, never a filled block (白い熊, 2026-07-25).
-        checkboxTheme: CheckboxThemeData(
-          fillColor: WidgetStateProperty.all(Colors.transparent),
-          checkColor: WidgetStateProperty.all(border),
-          side: BorderSide(color: border, width: 1.5),
-        ),
-        appBarTheme: AppBarTheme(
-          elevation: 0,
-          centerTitle: false,
-          backgroundColor: background,
-          foregroundColor: text,
-          iconTheme: IconThemeData(color: icon),
-        ),
-        bottomNavigationBarTheme: BottomNavigationBarThemeData(
-          elevation: 0,
-          type: BottomNavigationBarType.fixed,
-          selectedLabelStyle: darkTextTheme.labelSmall,
-          unselectedLabelStyle: darkTextTheme.labelSmall,
-          unselectedItemColor: text.withValues(alpha: 0.7),
-          showSelectedLabels: true,
-          showUnselectedLabels: true,
-          backgroundColor: background,
-        ),
-        popupMenuTheme: PopupMenuThemeData(
+      ),
+      // Long-press hints (the result cards' quick actions and every
+      // other Tooltip) in the theme's own colours — text-coloured words
+      // on the background in a rounded border-coloured frame — instead
+      // of Material's black on near-white.
+      tooltipTheme: TooltipThemeData(
+        decoration: BoxDecoration(
           color: background,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-            side: BorderSide(color: pills.divider),
-          ),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: border, width: 1.5),
         ),
-        // Long-press hints (the result cards' quick actions and every
-        // other Tooltip) in the theme's own colours — text-coloured words
-        // on the background in a rounded border-coloured frame — instead
-        // of Material's black on near-white.
-        tooltipTheme: TooltipThemeData(
-          decoration: BoxDecoration(
-            color: background,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: border, width: 1.5),
-          ),
-          textStyle: darkTextTheme.bodySmall?.copyWith(color: text),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        textStyle: darkTextTheme.bodySmall?.copyWith(color: text),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      ),
+      // Dialogs ("Exit Media" and every other AlertDialog) carry the
+      // black/yellow identity: bordered rounded panel, TextButtons as
+      // bordered pills (白い熊, 2026-07-24) — all four knobs settable.
+      dialogTheme: DialogThemeData(
+        backgroundColor: background,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(uiTheme.dialogCornerRadius),
+          side: dialogSide,
         ),
-        // Dialogs ("Exit Media" and every other AlertDialog) carry the
-        // black/yellow identity: bordered rounded panel, TextButtons as
-        // bordered pills (白い熊, 2026-07-24) — all four knobs settable.
-        dialogTheme: DialogThemeData(
-          backgroundColor: background,
-          shape: RoundedRectangleBorder(
-            borderRadius:
-                BorderRadius.circular(uiTheme.dialogCornerRadius),
-            side: dialogSide,
-          ),
-        ),
-        cardColor: background,
-        // Every button is an outlined pill, never a filled one and
-        // never bare text (the black-yellow pill rule). PillDialog
-        // thickens the main action of a dialog.
-        extensions: [pills],
-        textButtonTheme: TextButtonThemeData(
-          style: pillButtonStyle(
-              pills: pills, base: darkTextTheme.labelLarge),
-        ),
-        outlinedButtonTheme: OutlinedButtonThemeData(
-          style: pillButtonStyle(
-              pills: pills, base: darkTextTheme.labelLarge),
-        ),
-        elevatedButtonTheme: ElevatedButtonThemeData(
-          style: pillButtonStyle(
-                  pills: pills, base: darkTextTheme.labelLarge, main: true)
-              .copyWith(
-            backgroundColor: WidgetStateProperty.all(Colors.transparent),
-            elevation: WidgetStateProperty.all(0),
-          ),
-        ),
-        floatingActionButtonTheme: FloatingActionButtonThemeData(
-          backgroundColor: background,
-          foregroundColor: text,
-          elevation: 0,
-          shape: StadiumBorder(
-            side: BorderSide(color: border, width: kPillMainWidth),
-          ),
-        ),
-        listTileTheme: ListTileThemeData(
-          dense: true,
-          selectedTileColor: Colors.grey.shade600,
-          selectedColor: text,
-          horizontalTitleGap: 0,
-        ),
-        inputDecorationTheme: InputDecorationTheme(
-          enabledBorder: UnderlineInputBorder(
-            borderSide: BorderSide(
-              color: text.withValues(alpha: 0.7),
+      ),
+      cardColor: background,
+      // Every button is an outlined pill, never a filled one and
+      // never bare text (the black-yellow pill rule). PillDialog
+      // thickens the main action of a dialog.
+      extensions: [pills],
+      textButtonTheme: TextButtonThemeData(
+        style: pillButtonStyle(pills: pills, base: darkTextTheme.labelLarge),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: pillButtonStyle(pills: pills, base: darkTextTheme.labelLarge),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style:
+            pillButtonStyle(
+              pills: pills,
+              base: darkTextTheme.labelLarge,
+              main: true,
+            ).copyWith(
+              backgroundColor: WidgetStateProperty.all(Colors.transparent),
+              elevation: WidgetStateProperty.all(0),
             ),
-          ),
-          focusedBorder: UnderlineInputBorder(
-            borderSide: BorderSide(color: accent),
-          ),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: background,
+        foregroundColor: text,
+        elevation: 0,
+        shape: StadiumBorder(
+          side: BorderSide(color: border, width: kPillMainWidth),
         ),
-        scrollbarTheme: ScrollbarThemeData(
-          thumbVisibility: WidgetStateProperty.all(true),
+      ),
+      listTileTheme: ListTileThemeData(
+        dense: true,
+        selectedTileColor: Colors.grey.shade600,
+        selectedColor: text,
+        horizontalTitleGap: 0,
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        enabledBorder: UnderlineInputBorder(
+          borderSide: BorderSide(color: text.withValues(alpha: 0.7)),
         ),
-        sliderTheme: SliderThemeData(
-          thumbColor: accent,
-          activeTrackColor: accent,
-          inactiveTrackColor: accent.withValues(alpha: 0.25),
-          trackShape: const RectangularSliderTrackShape(),
-          trackHeight: 2,
-          thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
+        focusedBorder: UnderlineInputBorder(
+          borderSide: BorderSide(color: accent),
         ),
-        colorScheme: ColorScheme.fromSwatch()
-            .copyWith(
-              primary: accent,
-              secondary: accent,
-              brightness: Brightness.dark,
-            )
-            .copyWith(surface: background),
-      );
+      ),
+      scrollbarTheme: ScrollbarThemeData(
+        thumbVisibility: WidgetStateProperty.all(true),
+      ),
+      sliderTheme: SliderThemeData(
+        thumbColor: accent,
+        activeTrackColor: accent,
+        inactiveTrackColor: accent.withValues(alpha: 0.25),
+        trackShape: const RectangularSliderTrackShape(),
+        trackHeight: 2,
+        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
+      ),
+      colorScheme: ColorScheme.fromSwatch()
+          .copyWith(
+            primary: accent,
+            secondary: accent,
+            brightness: Brightness.dark,
+          )
+          .copyWith(surface: background),
+    );
   }
 
   /// Get the sentence to be used by the [SentenceField] upon card creation.
@@ -891,9 +879,7 @@ class AppModel with ChangeNotifier {
     } else {
       MediaType mediaType = mediaTypes.values.toList()[currentHomeTabIndex];
       if (mediaType is DictionaryMediaType) {
-        return JidoujishoTextSelection(
-          text: '',
-        );
+        return JidoujishoTextSelection(text: '');
       } else {
         return (_currentMediaSource ??
                 (getCurrentSourceForMediaType(mediaType: mediaType)))
@@ -911,8 +897,9 @@ class AppModel with ChangeNotifier {
 
   /// Current subtitle.
   ValueNotifier<Subtitle?> get currentSubtitle => _currentSubtitle;
-  final ValueNotifier<Subtitle?> _currentSubtitle =
-      ValueNotifier<Subtitle?>(null);
+  final ValueNotifier<Subtitle?> _currentSubtitle = ValueNotifier<Subtitle?>(
+    null,
+  );
 
   /// Current subtitle options.
   ValueNotifier<SubtitleOptions>? get currentSubtitleOptions {
@@ -922,14 +909,16 @@ class AppModel with ChangeNotifier {
 
   /// Get the current secondary subtitle options notifier.
   ValueNotifier<SecondarySubtitleOptions>? get currentSecondarySubtitleOptions {
-    _currentSecondarySubtitleOptions ??= ValueNotifier<SecondarySubtitleOptions>(secondarySubtitleOptions);
+    _currentSecondarySubtitleOptions ??=
+        ValueNotifier<SecondarySubtitleOptions>(secondarySubtitleOptions);
     return _currentSecondarySubtitleOptions;
   }
 
   /// Current player bottom bar options.
   ValueNotifier<PlayerBasicOptions>? get currentPlayerBasicOptions {
-    _currentPlayerBasicOptions ??=
-        ValueNotifier<PlayerBasicOptions>(playerBasicOptions);
+    _currentPlayerBasicOptions ??= ValueNotifier<PlayerBasicOptions>(
+      playerBasicOptions,
+    );
     return _currentPlayerBasicOptions;
   }
 
@@ -1075,15 +1064,13 @@ class AppModel with ChangeNotifier {
     final int v = (raw is int)
         ? raw
         : int.tryParse(raw.toString()) ?? _defaultReaderAudioToolbarHeight;
-    return v.clamp(
-        _minReaderAudioToolbarHeight, _maxReaderAudioToolbarHeight);
+    return v.clamp(_minReaderAudioToolbarHeight, _maxReaderAudioToolbarHeight);
   }
 
   set readerAudioToolbarHeight(int value) {
     _preferences.put(
       'reader_audio_toolbar_height',
-      value.clamp(
-          _minReaderAudioToolbarHeight, _maxReaderAudioToolbarHeight),
+      value.clamp(_minReaderAudioToolbarHeight, _maxReaderAudioToolbarHeight),
     );
     notifyListeners();
   }
@@ -1169,10 +1156,7 @@ class AppModel with ChangeNotifier {
   /// actions anyway, so it ships hidden and only appears here when
   /// this is turned on from the 白い熊 辞書 UI page.
   bool get showCardCreatorButton {
-    return _preferences.get(
-      'show_card_creator_button',
-      defaultValue: false,
-    );
+    return _preferences.get('show_card_creator_button', defaultValue: false);
   }
 
   /// Sets whether the Anki card creator button is shown in the media
@@ -1206,9 +1190,9 @@ class AppModel with ChangeNotifier {
 
   /// Change this once a field hide/show system is in place.
   List<Field> get activeFields => [
-        ...lastSelectedMapping.getCreatorFields(),
-        ...lastSelectedMapping.getCreatorCollapsedFields()
-      ];
+    ...lastSelectedMapping.getCreatorFields(),
+    ...lastSelectedMapping.getCreatorCollapsedFields(),
+  ];
 
   /// Update the user-defined order of a given dictionary in the database.
   /// See the dictionary dialog's [ReorderableListView] for usage.
@@ -1304,11 +1288,9 @@ class AppModel with ChangeNotifier {
   void populateLocales() async {
     /// A list of locales that the app will support at runtime. This is not
     /// related to supported target languages.
-    final List<Locale> availableLocales = List<Locale>.unmodifiable(
-      [
-        const Locale('en', 'US'),
-      ],
-    );
+    final List<Locale> availableLocales = List<Locale>.unmodifiable([
+      const Locale('en', 'US'),
+    ]);
 
     locales = Map<String, Locale>.unmodifiable(
       Map<String, Locale>.fromEntries(
@@ -1322,13 +1304,11 @@ class AppModel with ChangeNotifier {
   /// Populate maps for media types at startup to optimise performance.
   void populateMediaTypes() async {
     /// A list of media types that the app will support at runtime.
-    final List<MediaType> availableMediaTypes = List<MediaType>.unmodifiable(
-      [
-        PlayerMediaType.instance,
-        ReaderMediaType.instance,
-        DictionaryMediaType.instance,
-      ],
-    );
+    final List<MediaType> availableMediaTypes = List<MediaType>.unmodifiable([
+      PlayerMediaType.instance,
+      ReaderMediaType.instance,
+      DictionaryMediaType.instance,
+    ]);
 
     mediaTypes = Map<String, MediaType>.unmodifiable(
       Map<String, MediaType>.fromEntries(
@@ -1352,7 +1332,7 @@ class AppModel with ChangeNotifier {
         PlayerLocalMediaSource.instance,
         PlayerYoutubeOfflineSource.instance,
         PlayerYoutubeSource.instance,
-        PlayerNetworkStreamSource.instance
+        PlayerNetworkStreamSource.instance,
       ],
       ReaderMediaType.instance: [
         ReaderLibrarySource.instance,
@@ -1365,9 +1345,7 @@ class AppModel with ChangeNotifier {
         ReaderClipboardSource.instance,
         ReaderWebsocketSource.instance,
       ],
-      ViewerMediaType.instance: [
-        ViewerCameraSource.instance,
-      ],
+      ViewerMediaType.instance: [ViewerCameraSource.instance],
       DictionaryMediaType.instance: [],
     };
 
@@ -1377,9 +1355,7 @@ class AppModel with ChangeNotifier {
           type,
           Map<String, MediaSource>.unmodifiable(
             Map<String, MediaSource>.fromEntries(
-              sources.map(
-                (source) => MapEntry(source.uniqueKey, source),
-              ),
+              sources.map((source) => MapEntry(source.uniqueKey, source)),
             ),
           ),
         ),
@@ -1391,21 +1367,17 @@ class AppModel with ChangeNotifier {
   void populateDictionaryFormats() async {
     /// A list of dictionary formats that the app will support at runtime.
     final List<DictionaryFormat> availableDictionaryFormats =
-        List<DictionaryFormat>.unmodifiable(
-      [
-        YomichanFormat.instance,
-        MigakuFormat.instance,
-        AbbyyLingvoFormat.instance,
-      ],
-    );
+        List<DictionaryFormat>.unmodifiable([
+          YomichanFormat.instance,
+          MigakuFormat.instance,
+          AbbyyLingvoFormat.instance,
+        ]);
 
     dictionaryFormats = Map<String, DictionaryFormat>.unmodifiable(
       Map<String, DictionaryFormat>.fromEntries(
         availableDictionaryFormats.map(
-          (dictionaryFormat) => MapEntry(
-            dictionaryFormat.uniqueKey,
-            dictionaryFormat,
-          ),
+          (dictionaryFormat) =>
+              MapEntry(dictionaryFormat.uniqueKey, dictionaryFormat),
         ),
       ),
     );
@@ -1415,9 +1387,7 @@ class AppModel with ChangeNotifier {
   void populateFields() async {
     fields = Map<String, Field>.unmodifiable(
       Map<String, Field>.fromEntries(
-        globalFields.map(
-          (field) => MapEntry(field.uniqueKey, field),
-        ),
+        globalFields.map((field) => MapEntry(field.uniqueKey, field)),
       ),
     );
   }
@@ -1563,10 +1533,9 @@ class AppModel with ChangeNotifier {
   void populateDefaultMapping(Language language) async {
     if (_database.ankiMappings.where().findAllSync().isEmpty) {
       _database.writeTxnSync(() {
-        _database.ankiMappings.putSync(AnkiMapping.defaultMapping(
-          language: language,
-          order: 0,
-        ));
+        _database.ankiMappings.putSync(
+          AnkiMapping.defaultMapping(language: language, order: 0),
+        );
       });
     } else {
       AnkiMapping standardProfile = _database.ankiMappings
@@ -1586,29 +1555,23 @@ class AppModel with ChangeNotifier {
           newLabel = 'Legacy Standard ($attempts)';
         }
 
-        AnkiMapping legacyProfile = standardProfile.copyWith(
-          label: newLabel,
-        );
+        AnkiMapping legacyProfile = standardProfile.copyWith(label: newLabel);
 
         _database.writeTxnSync(() {
-          _database.ankiMappings.putAllSync(
-            [
-              legacyProfile,
-              AnkiMapping.defaultMapping(
-                language: language,
-                order: nextMappingOrder,
-              ),
-            ],
-          );
+          _database.ankiMappings.putAllSync([
+            legacyProfile,
+            AnkiMapping.defaultMapping(
+              language: language,
+              order: nextMappingOrder,
+            ),
+          ]);
         });
 
         await showDialog(
           context: _navigatorKey.currentContext!,
           builder: (context) => PillDialog(
             title: Text(t.info_standard_update),
-            content: Text(
-              t.info_standard_update_content,
-            ),
+            content: Text(t.info_standard_update_content),
             actions: [
               TextButton(
                 child: Text(t.dialog_close),
@@ -1652,8 +1615,9 @@ class AppModel with ChangeNotifier {
 
     List<BrowserBookmark> defaultBookmarks = [
       BrowserBookmark(
-          name: 'jidoujisho',
-          url: 'https://github.com/ShiroiKuma0/jidoujisho2'),
+        name: 'jidoujisho',
+        url: 'https://github.com/ShiroiKuma0/jidoujisho2',
+      ),
       BrowserBookmark(name: 'Google', url: 'https://google.com/'),
       BrowserBookmark(name: 'DuckDuckGo', url: 'https://duckduckgo.com/'),
       BrowserBookmark(name: 'Wikipedia', url: 'https://wikipedia.org/'),
@@ -1677,11 +1641,15 @@ class AppModel with ChangeNotifier {
   Future<Directory> prepareJidoujishoDirectory() async {
     String publicDirectory =
         await ExternalPath.getExternalStoragePublicDirectory(
-            ExternalPath.DIRECTORY_DCIM);
+          ExternalPath.DIRECTORY_DCIM,
+        );
     try {
       String directoryPath = path.join(publicDirectory, 'jidoujisho');
-      String noMediaFilePath =
-          path.join(publicDirectory, 'jidoujisho', '.nomedia');
+      String noMediaFilePath = path.join(
+        publicDirectory,
+        'jidoujisho',
+        '.nomedia',
+      );
 
       Directory jidoujishoDirectory = Directory(directoryPath);
       File noMediaFile = File(noMediaFilePath);
@@ -1705,8 +1673,11 @@ class AppModel with ChangeNotifier {
   /// a .nomedia file within the folder.
   Future<Directory> prepareFallbackJidoujishoDirectory() async {
     String directoryPath = path.join(appDirectory.path, 'jidoujishoExport');
-    String noMediaFilePath =
-        path.join(appDirectory.path, 'jidoujishoExport', '.nomedia');
+    String noMediaFilePath = path.join(
+      appDirectory.path,
+      'jidoujishoExport',
+      '.nomedia',
+    );
 
     Directory jidoujishoDirectory = Directory(directoryPath);
     File noMediaFile = File(noMediaFilePath);
@@ -1722,9 +1693,7 @@ class AppModel with ChangeNotifier {
   }
 
   /// Preloads the app icon so that there is no pop-in.
-  final Image appIcon = Image.asset(
-    'assets/meta/icon.png',
-  );
+  final Image appIcon = Image.asset('assets/meta/icon.png');
 
   /// Injects licenses to be displayed in the licenses page that aren't
   /// pre-included by Flutter upon compilation but are included as assets.
@@ -1740,8 +1709,9 @@ class AppModel with ChangeNotifier {
     ];
 
     for (String packageName in packageNames) {
-      String licenseText =
-          await rootBundle.loadString('assets/licenses/$packageName.txt');
+      String licenseText = await rootBundle.loadString(
+        'assets/licenses/$packageName.txt',
+      );
       LicenseRegistry.addLicense(
         () => Stream<LicenseEntry>.value(
           LicenseEntryWithLineBreaks(<String>[packageName], licenseText),
@@ -1783,19 +1753,23 @@ class AppModel with ChangeNotifier {
     _appDirectory = await getApplicationDocumentsDirectory();
     _databaseDirectory = await getApplicationSupportDirectory();
     _browserDirectory = Directory(path.join(appDirectory.path, 'browser'));
-    _thumbnailsDirectory =
-        Directory(path.join(appDirectory.path, 'thumbnails'));
+    _thumbnailsDirectory = Directory(
+      path.join(appDirectory.path, 'thumbnails'),
+    );
     _hiveDirectory = Directory(path.join(appDirectory.path, 'hive'));
 
-    _dictionaryResourceDirectory =
-        Directory(path.join(appDirectory.path, 'dictionaryResources'));
+    _dictionaryResourceDirectory = Directory(
+      path.join(appDirectory.path, 'dictionaryResources'),
+    );
 
     _dictionaryImportWorkingDirectory = Directory(
-        path.join(appDirectory.path, 'dictionaryImportWorkingDirectory'));
+      path.join(appDirectory.path, 'dictionaryImportWorkingDirectory'),
+    );
     _exportDirectory = await prepareJidoujishoDirectory();
     _alternateExportDirectory = await prepareFallbackJidoujishoDirectory();
-    _webArchiveDirectory =
-        Directory(path.join(appDirectory.path, 'webArchive'));
+    _webArchiveDirectory = Directory(
+      path.join(appDirectory.path, 'webArchive'),
+    );
 
     thumbnailsDirectory.createSync();
     hiveDirectory.createSync();
@@ -1807,7 +1781,8 @@ class AppModel with ChangeNotifier {
     /// after import. Image and other referenced assets are preserved.
     try {
       DictionaryResourceCleanup.cleanupAllDictionaries(
-          dictionaryResourceDirectory);
+        dictionaryResourceDirectory,
+      );
     } catch (e) {
       debugPrint('Startup dictionary cleanup failed: $e');
     }
@@ -1889,8 +1864,10 @@ class AppModel with ChangeNotifier {
     /// wipe is called out in the release notes; no confirmation dialog
     /// is shown.
     const migrationFlagKey = 'dictionary_schema_v3_initialized';
-    final bool migrated =
-        _preferences.get(migrationFlagKey, defaultValue: false);
+    final bool migrated = _preferences.get(
+      migrationFlagKey,
+      defaultValue: false,
+    );
     if (!migrated) {
       try {
         // Clear everything in-database that might reference the old
@@ -1923,10 +1900,10 @@ class AppModel with ChangeNotifier {
 
     /// Ensure dictionaries imported with auto-hide are also hidden for
     /// any languages added after the dictionary was imported.
-    List<String> allCodes =
-        languages.values.map((l) => l.languageCode).toList();
-    for (Dictionary dict
-        in _database.dictionarys.where().findAllSync()) {
+    List<String> allCodes = languages.values
+        .map((l) => l.languageCode)
+        .toList();
+    for (Dictionary dict in _database.dictionarys.where().findAllSync()) {
       if (dict.hiddenLanguages.isNotEmpty) {
         Set<String> hidden = dict.hiddenLanguages.toSet();
         // The import language is the first registered language not hidden
@@ -1938,8 +1915,9 @@ class AppModel with ChangeNotifier {
           }
         }
         if (importLanguage != null) {
-          List<String> newHidden =
-              allCodes.where((code) => code != importLanguage).toList();
+          List<String> newHidden = allCodes
+              .where((code) => code != importLanguage)
+              .toList();
           if (newHidden.length > dict.hiddenLanguages.length) {
             dict.hiddenLanguages = newHidden;
             _database.writeTxnSync(() {
@@ -1976,8 +1954,10 @@ class AppModel with ChangeNotifier {
   /// Get the target language from persisted preferences.
   Language get targetLanguage {
     String defaultLocaleTag = languages.values.first.locale.toLanguageTag();
-    String localeTag =
-        _preferences.get('target_language', defaultValue: defaultLocaleTag);
+    String localeTag = _preferences.get(
+      'target_language',
+      defaultValue: defaultLocaleTag,
+    );
 
     return languages[localeTag] ?? languages.values.first;
   }
@@ -2022,8 +2002,10 @@ class AppModel with ChangeNotifier {
 
   /// Get the last selected deck from persisted preferences.
   String get lastSelectedDeckName {
-    String deckName =
-        _preferences.get('last_selected_deck', defaultValue: 'Default');
+    String deckName = _preferences.get(
+      'last_selected_deck',
+      defaultValue: 'Default',
+    );
     return deckName;
   }
 
@@ -2096,7 +2078,8 @@ class AppModel with ChangeNotifier {
       defaultValue: mappings.first.label,
     );
 
-    AnkiMapping mapping = _database.ankiMappings
+    AnkiMapping mapping =
+        _database.ankiMappings
             .where()
             .labelEqualTo(mappingName)
             .findFirstSync() ??
@@ -2111,8 +2094,10 @@ class AppModel with ChangeNotifier {
   /// Get the last selected mapping's name from persisted preferences. This is
   /// faster than getting the mapping specifically from the database.
   String get lastSelectedMappingName {
-    String mappingName = _preferences.get('last_selected_mapping',
-        defaultValue: mappings.first.label);
+    String mappingName = _preferences.get(
+      'last_selected_mapping',
+      defaultValue: mappings.first.label,
+    );
     return mappingName;
   }
 
@@ -2140,10 +2125,13 @@ class AppModel with ChangeNotifier {
   /// Persist a new last selected dictionary format. This is called when the
   /// user changes the import format in the dictionary menu.
   Future<void> setLastSelectedDictionaryFormat(
-      DictionaryFormat dictionaryFormat) async {
+    DictionaryFormat dictionaryFormat,
+  ) async {
     String lastDictionaryFormatName = dictionaryFormat.uniqueKey;
     await _preferences.put(
-        'last_selected_dictionary_format', lastDictionaryFormatName);
+      'last_selected_dictionary_format',
+      lastDictionaryFormatName,
+    );
   }
 
   /// Persist a new last selected model name. This is called when the user
@@ -2161,8 +2149,10 @@ class AppModel with ChangeNotifier {
 
   /// Persist a new last selected model name. This is called when the user
   /// changes the selected model to map in the profiles menu.
-  Future<void> setLastSelectedMapping(AnkiMapping mapping,
-      {bool notify = true}) async {
+  Future<void> setLastSelectedMapping(
+    AnkiMapping mapping, {
+    bool notify = true,
+  }) async {
     await _preferences.put('last_selected_mapping', mapping.label);
     if (notify) {
       notifyListeners();
@@ -2196,9 +2186,8 @@ class AppModel with ChangeNotifier {
   Future<void> showLanguageMenu() async {
     await showDialog(
       context: navigatorKey.currentContext!,
-      builder: (context) => LanguageDialogPage(
-        isFirstTimeSetup: isFirstTimeSetup,
-      ),
+      builder: (context) =>
+          LanguageDialogPage(isFirstTimeSetup: isFirstTimeSetup),
     );
   }
 
@@ -2210,10 +2199,8 @@ class AppModel with ChangeNotifier {
 
     await showDialog(
       context: navigatorKey.currentContext!,
-      builder: (context) => ProfilesDialogPage(
-        models: models,
-        initialModel: initialModel,
-      ),
+      builder: (context) =>
+          ProfilesDialogPage(models: models, initialModel: initialModel),
     );
 
     notifyListeners();
@@ -2270,15 +2257,17 @@ class AppModel with ChangeNotifier {
         charset = result.charset;
       }
 
-      final int highestId = _database.dictionarys
+      final int highestId =
+          _database.dictionarys
               .where(sort: Sort.desc)
               .anyId()
               .findFirstSync()
               ?.id ??
           1;
       final int id = highestId + 1;
-      final Directory resourceDirectory =
-          Directory(path.join(dictionaryResourceDirectory.path, id.toString()));
+      final Directory resourceDirectory = Directory(
+        path.join(dictionaryResourceDirectory.path, id.toString()),
+      );
       if (resourceDirectory.existsSync()) {
         resourceDirectory.deleteSync(recursive: true);
       }
@@ -2304,8 +2293,10 @@ class AppModel with ChangeNotifier {
           .anyOrder()
           .findFirstSync();
 
-      Dictionary? sameNameDictionary =
-          _database.dictionarys.where().nameEqualTo(name).findFirstSync();
+      Dictionary? sameNameDictionary = _database.dictionarys
+          .where()
+          .nameEqualTo(name)
+          .findFirstSync();
       if (sameNameDictionary != null) {
         throw Exception(t.import_duplicate(name: name));
       }
@@ -2347,11 +2338,13 @@ class AppModel with ChangeNotifier {
       /// no longer needed on disk. Image, audio, CSS and other assets
       /// referenced via `jidoujisho://` URLs are kept.
       try {
-        final freed =
-            DictionaryResourceCleanup.cleanupBankFiles(resourceDirectory);
+        final freed = DictionaryResourceCleanup.cleanupBankFiles(
+          resourceDirectory,
+        );
         if (freed > 0) {
           debugPrint(
-              'Dictionary import: freed $freed bytes of bank JSON files');
+            'Dictionary import: freed $freed bytes of bank JSON files',
+          );
         }
       } catch (e) {
         debugPrint('Dictionary import: cleanup failed: $e');
@@ -2439,6 +2432,40 @@ class AppModel with ChangeNotifier {
     return rows.length > limit ? rows.sublist(0, limit) : rows;
   }
 
+  /// The order of the entry page's sections, by section key; empty
+  /// means the default order.
+  List<String> get entryPageSectionOrder => List<String>.from(
+    _preferences.get('entry_page_order', defaultValue: const <String>[])
+        as List,
+  );
+
+  set entryPageSectionOrder(List<String> value) =>
+      _preferences.put('entry_page_order', List<String>.of(value));
+
+  /// The entry page's sections that are unfolded; the meanings alone
+  /// until 白い熊 opens another.
+  Set<String> get entryPageOpenSections => Set<String>.from(
+    _preferences.get(
+          'entry_page_open',
+          defaultValue: const <String>['meanings'],
+        )
+        as List,
+  );
+
+  set entryPageOpenSections(Set<String> value) =>
+      _preferences.put('entry_page_open', value.toList());
+
+  /// Headwords and readings that contain [term], shortest first — from
+  /// the list pattern searches scan; empty when that list is not built
+  /// for the dictionaries now installed.
+  ///
+  /// The scan runs in a worker isolate: on the main one it froze the
+  /// screen for as long as it took.
+  Future<List<String>> termsContaining(String term, {int limit = 60}) async {
+    if (!patternSearchAvailable || !termPatternIndexCurrent) return const [];
+    return compute(findTermsContaining, (_databaseDirectory.path, term, limit));
+  }
+
   /// Whether pattern searches (a search mode, wildcards, a regular
   /// expression) are offered: Japanese only.
   bool get patternSearchAvailable => dictionaryLanguage.languageCode == 'ja';
@@ -2485,8 +2512,8 @@ class AppModel with ChangeNotifier {
   /// for languages without a catalog.
   List<CatalogDictionary> get dictionaryCatalog =>
       dictionaryLanguage.languageCode == 'ja'
-          ? japaneseDictionaryCatalog
-          : const <CatalogDictionary>[];
+      ? japaneseDictionaryCatalog
+      : const <CatalogDictionary>[];
 
   /// Whether a copy of [entry] is already imported.
   bool isCatalogDictionaryInstalled(CatalogDictionary entry) =>
@@ -2501,19 +2528,26 @@ class AppModel with ChangeNotifier {
     required ValueNotifier<String> progressNotifier,
     required Function() onImportSuccess,
   }) async {
-    final File file = File(path.join(
-      _temporaryDirectory.path,
-      'catalog_${DateTime.now().millisecondsSinceEpoch}.zip',
-    ));
+    final File file = File(
+      path.join(
+        _temporaryDirectory.path,
+        'catalog_${DateTime.now().millisecondsSinceEpoch}.zip',
+      ),
+    );
     final http.Client client = http.Client();
 
     try {
       progressNotifier.value = t.download_dictionary_start(name: entry.name);
-      final http.StreamedResponse response =
-          await client.send(http.Request('GET', Uri.parse(entry.url)));
+      final http.StreamedResponse response = await client.send(
+        http.Request('GET', Uri.parse(entry.url)),
+      );
       if (response.statusCode != 200) {
-        throw Exception(t.download_dictionary_http_error(
-            name: entry.name, code: response.statusCode));
+        throw Exception(
+          t.download_dictionary_http_error(
+            name: entry.name,
+            code: response.statusCode,
+          ),
+        );
       }
 
       final int? total = response.contentLength;
@@ -2560,16 +2594,17 @@ class AppModel with ChangeNotifier {
 
   /// Show the dictionary download dialog. [isFirstTimeSetup] words it as an
   /// offer the user can skip rather than a menu.
-  Future<void> showDictionaryDownloadMenu({bool isFirstTimeSetup = false}) async {
+  Future<void> showDictionaryDownloadMenu({
+    bool isFirstTimeSetup = false,
+  }) async {
     if (dictionaryCatalog.isEmpty) {
       return;
     }
 
     await showDialog(
       context: navigatorKey.currentContext!,
-      builder: (context) => DictionaryDownloadDialogPage(
-        isFirstTimeSetup: isFirstTimeSetup,
-      ),
+      builder: (context) =>
+          DictionaryDownloadDialogPage(isFirstTimeSetup: isFirstTimeSetup),
     );
 
     notifyListeners();
@@ -2586,7 +2621,7 @@ class AppModel with ChangeNotifier {
       } else {
         dictionary.collapsedLanguages = [
           ...dictionary.collapsedLanguages,
-          dictionaryLanguage.languageCode
+          dictionaryLanguage.languageCode,
         ];
       }
       _database.dictionarys.putSync(dictionary);
@@ -2603,7 +2638,7 @@ class AppModel with ChangeNotifier {
       } else {
         dictionary.hiddenLanguages = [
           ...dictionary.hiddenLanguages,
-          dictionaryLanguage.languageCode
+          dictionaryLanguage.languageCode,
         ];
       }
       _database.dictionarys.putSync(dictionary);
@@ -2650,7 +2685,8 @@ class AppModel with ChangeNotifier {
     unawaited(restoreDictionaryHistory(force: true));
 
     final directory = Directory(
-        path.join(dictionaryResourceDirectory.path, dictionary.id.toString()));
+      path.join(dictionaryResourceDirectory.path, dictionary.id.toString()),
+    );
 
     if (directory.existsSync()) {
       directory.deleteSync(recursive: true);
@@ -2683,12 +2719,15 @@ class AppModel with ChangeNotifier {
       final dir = Directory(path.join(dataRoot.path, dirName));
       if (!dir.existsSync()) continue;
       try {
-        for (final entity
-            in dir.listSync(recursive: true, followLinks: false)) {
+        for (final entity in dir.listSync(
+          recursive: true,
+          followLinks: false,
+        )) {
           if (entity is! Directory) continue;
           if (cacheNames.contains(path.basename(entity.path))) {
-            totalFreed +=
-                DictionaryResourceCleanup.clearDirectoryContents(entity);
+            totalFreed += DictionaryResourceCleanup.clearDirectoryContents(
+              entity,
+            );
           }
         }
       } catch (e) {
@@ -2716,8 +2755,10 @@ class AppModel with ChangeNotifier {
       final dir = Directory(path.join(dataRoot.path, dirName));
       if (!dir.existsSync()) continue;
       try {
-        for (final entity
-            in dir.listSync(recursive: true, followLinks: false)) {
+        for (final entity in dir.listSync(
+          recursive: true,
+          followLinks: false,
+        )) {
           if (entity is Directory &&
               cacheNames.contains(path.basename(entity.path))) {
             total += DictionaryResourceCleanup.directorySize(entity);
@@ -2902,8 +2943,11 @@ class AppModel with ChangeNotifier {
       _searchWorkerReady = null;
       _searchWorkerReceivePort?.close();
       _searchWorkerReceivePort = null;
-      ready.completeError(StateError(
-          'RootIsolateToken.instance is null; cannot spawn search worker'));
+      ready.completeError(
+        StateError(
+          'RootIsolateToken.instance is null; cannot spawn search worker',
+        ),
+      );
       return ready.future;
     }
 
@@ -2964,15 +3008,16 @@ class AppModel with ChangeNotifier {
     // branch to touch it.
     if (str.startsWith('[WORKER-INDEX-PROGRESS]')) {
       final match = RegExp(
-              r'lang=(\S+)\s+processed=(\d+)\s+total=(\d+)')
-          .firstMatch(str);
+        r'lang=(\S+)\s+processed=(\d+)\s+total=(\d+)',
+      ).firstMatch(str);
       if (match != null) {
         final langCode = match.group(1)!;
         final processed = int.parse(match.group(2)!);
         final total = int.parse(match.group(3)!);
         final current = indexBuildNotifier.value;
-        final existingIndex =
-            current.indexWhere((p) => p.languageCode == langCode);
+        final existingIndex = current.indexWhere(
+          (p) => p.languageCode == langCode,
+        );
         if (existingIndex < 0) {
           // First progress line for this language — append to the
           // list. The overlay renders one row per entry so order
@@ -3022,8 +3067,7 @@ class AppModel with ChangeNotifier {
       return;
     }
 
-    if ((str.startsWith('[WORKER-PERF]') ||
-            str.startsWith('[WORKER-ERROR]')) &&
+    if ((str.startsWith('[WORKER-PERF]') || str.startsWith('[WORKER-ERROR]')) &&
         _kSearchPerfLogging) {
       _logPerf(str);
     } else {
@@ -3043,7 +3087,7 @@ class AppModel with ChangeNotifier {
     required String languageCode,
     required bool buildInMemoryIndex,
     required Future<SearchResultData?> Function(DictionarySearchParams)
-        prepareFn,
+    prepareFn,
     required DictionarySearchParams params,
   }) async {
     await _ensureSearchWorkerStarted();
@@ -3054,13 +3098,15 @@ class AppModel with ChangeNotifier {
     final id = ++_searchWorkerRequestIdSeq;
     final completer = Completer<SearchResultData?>();
     _searchWorkerPending[id] = completer;
-    sendPort.send(SearchWorkerRequest(
-      id: id,
-      languageCode: languageCode,
-      buildInMemoryIndex: buildInMemoryIndex,
-      prepareFn: prepareFn,
-      params: params,
-    ));
+    sendPort.send(
+      SearchWorkerRequest(
+        id: id,
+        languageCode: languageCode,
+        buildInMemoryIndex: buildInMemoryIndex,
+        prepareFn: prepareFn,
+        params: params,
+      ),
+    );
     return completer.future;
   }
 
@@ -3117,7 +3163,8 @@ class AppModel with ChangeNotifier {
       // External-files path computed from the package name. If the
       // directory doesn't exist, we'll try to create it below.
       candidates.add(
-          '/sdcard/Android/data/shiroikuma.jisho/files/search-perf.txt');
+        '/sdcard/Android/data/shiroikuma.jisho/files/search-perf.txt',
+      );
 
       for (final path in candidates) {
         try {
@@ -3141,8 +3188,10 @@ class AppModel with ChangeNotifier {
 
       if (_searchPerfSink == null) {
         // ignore: avoid_print
-        print('[SEARCH-PERF] WARNING: no writable log sink '
-            '(tried: ${candidates.join(", ")})');
+        print(
+          '[SEARCH-PERF] WARNING: no writable log sink '
+          '(tried: ${candidates.join(", ")})',
+        );
       }
     }
 
@@ -3186,7 +3235,8 @@ class AppModel with ChangeNotifier {
       if (kLookupTrace) lookupTrace('searchDictionary cache-hit $cacheKey');
       if (_kSearchPerfLogging) {
         _logPerf(
-            '[SEARCH-PERF] cache-hit term="$searchTerm" total=${total.elapsedMilliseconds}ms');
+          '[SEARCH-PERF] cache-hit term="$searchTerm" total=${total.elapsedMilliseconds}ms',
+        );
       }
       return _dictionarySearchCache[cacheKey]!;
     }
@@ -3222,7 +3272,8 @@ class AppModel with ChangeNotifier {
     for (final d in dictionaries) {
       // A dictionary hidden for this language is left out too: its
       // entries would be dropped at display after taking result slots.
-      final bool included = !d.hiddenLanguages.contains(currentLanguageCode) &&
+      final bool included =
+          !d.hiddenLanguages.contains(currentLanguageCode) &&
           (d.primaryLanguage.isEmpty ||
               d.primaryLanguage == currentLanguageCode);
       if (included) languageDictIds.add(d.id);
@@ -3267,8 +3318,10 @@ class AppModel with ChangeNotifier {
       ..reset()
       ..start();
     if (kLookupTrace) {
-      lookupTrace('searchDictionary to worker $cacheKey '
-          'dicts=${languageDictIds.length} cache=$useCache');
+      lookupTrace(
+        'searchDictionary to worker $cacheKey '
+        'dicts=${languageDictIds.length} cache=$useCache',
+      );
     }
     _searchOperation = _invokeSearchOnWorker(
       languageCode: currentLanguageCode,
@@ -3279,8 +3332,10 @@ class AppModel with ChangeNotifier {
     final SearchResultData? data = await _searchOperation;
     final int workerMs = phase.elapsedMilliseconds;
     if (kLookupTrace) {
-      lookupTrace('searchDictionary worker back ${workerMs}ms '
-          'groups=${data?.groups.length} $cacheKey');
+      lookupTrace(
+        'searchDictionary worker back ${workerMs}ms '
+        'groups=${data?.groups.length} $cacheKey',
+      );
     }
 
     // The caller no longer wants this term (the query moved on while
@@ -3295,7 +3350,8 @@ class AppModel with ChangeNotifier {
     if (data == null || data.groups.isEmpty) {
       if (_kSearchPerfLogging) {
         _logPerf(
-            '[SEARCH-PERF] empty term="$searchTerm" worker=${workerMs}ms total=${total.elapsedMilliseconds}ms');
+          '[SEARCH-PERF] empty term="$searchTerm" worker=${workerMs}ms total=${total.elapsedMilliseconds}ms',
+        );
       }
       return DictionarySearchResult(searchTerm: searchTerm);
     }
@@ -3321,8 +3377,10 @@ class AppModel with ChangeNotifier {
     }
 
     if (kLookupTrace) {
-      lookupTrace('searchDictionary built total=${total.elapsedMilliseconds}ms '
-          '$cacheKey');
+      lookupTrace(
+        'searchDictionary built total=${total.elapsedMilliseconds}ms '
+        '$cacheKey',
+      );
     }
     if (result.headings.isEmpty) {
       return DictionarySearchResult(searchTerm: searchTerm);
@@ -3362,10 +3420,13 @@ class AppModel with ChangeNotifier {
     ph
       ..reset()
       ..start();
-    await Future.wait(loadedEntries.map((e) async {
-      e.decodedDefinitionsCache =
-          await DefinitionCodec.decode(e.compressedDefinitions);
-    }));
+    await Future.wait(
+      loadedEntries.map((e) async {
+        e.decodedDefinitionsCache = await DefinitionCodec.decode(
+          e.compressedDefinitions,
+        );
+      }),
+    );
     final int decodeMs = ph.elapsedMilliseconds;
 
     // Phase 4: collect every pitch and frequency id referenced by the
@@ -3380,15 +3441,17 @@ class AppModel with ChangeNotifier {
       frequencyIds.addAll(g.frequencyIds);
     }
     final pitchesById = <int, DictionaryPitch>{
-      for (final p in _database.dictionaryPitchs
-          .getAllSync(pitchIds.toList())
-          .whereType<DictionaryPitch>())
+      for (final p
+          in _database.dictionaryPitchs
+              .getAllSync(pitchIds.toList())
+              .whereType<DictionaryPitch>())
         p.id!: p,
     };
     final frequenciesById = <int, DictionaryFrequency>{
-      for (final f in _database.dictionaryFrequencys
-          .getAllSync(frequencyIds.toList())
-          .whereType<DictionaryFrequency>())
+      for (final f
+          in _database.dictionaryFrequencys
+              .getAllSync(frequencyIds.toList())
+              .whereType<DictionaryFrequency>())
         f.id!: f,
     };
     final int pitchFreqMs = ph.elapsedMilliseconds;
@@ -3408,9 +3471,10 @@ class AppModel with ChangeNotifier {
       dictionaryIds.add(f.dictionaryId);
     }
     final dictsById = <int, Dictionary>{
-      for (final d in _database.dictionarys
-          .getAllSync(dictionaryIds.toList())
-          .whereType<Dictionary>())
+      for (final d
+          in _database.dictionarys
+              .getAllSync(dictionaryIds.toList())
+              .whereType<Dictionary>())
         d.id: d,
     };
 
@@ -3483,14 +3547,16 @@ class AppModel with ChangeNotifier {
 
       if (entries.isEmpty) continue;
 
-      headings.add(DictionaryHeading(
-        term: g.term,
-        reading: g.reading,
-        entries: entries,
-        pitches: pitches,
-        frequencies: frequencies,
-        tags: headingTagSet.toList(),
-      ));
+      headings.add(
+        DictionaryHeading(
+          term: g.term,
+          reading: g.reading,
+          entries: entries,
+          pitches: pitches,
+          frequencies: frequencies,
+          tags: headingTagSet.toList(),
+        ),
+      );
     }
     final int assemblyMs = ph.elapsedMilliseconds;
 
@@ -3504,27 +3570,30 @@ class AppModel with ChangeNotifier {
 
     if (_kSearchPerfLogging) {
       final int totalMs = perfTotal?.elapsedMilliseconds ?? 0;
-      final int buildMs = entryLoadMs +
+      final int buildMs =
+          entryLoadMs +
           decodeMs +
           pitchFreqMs +
           dictLoadMs +
           tagsMs +
           assemblyMs;
-      _logPerf('[SEARCH-PERF] term="$originalSearchTerm" '
-          'worker=${perfWorkerMs}ms '
-          'entryLoad=${entryLoadMs}ms '
-          'decode=${decodeMs}ms '
-          'pitchFreq=${pitchFreqMs}ms '
-          'dictLoad=${dictLoadMs}ms '
-          'tags=${tagsMs}ms '
-          'assembly=${assemblyMs}ms '
-          'buildTotal=${buildMs}ms '
-          'total=${totalMs}ms '
-          'counts: headings=${headings.length} '
-          'entries=${loadedEntries.length} '
-          'pitches=${pitchesById.length} '
-          'frequencies=${frequenciesById.length} '
-          'dicts=${dictionaryIds.length}');
+      _logPerf(
+        '[SEARCH-PERF] term="$originalSearchTerm" '
+        'worker=${perfWorkerMs}ms '
+        'entryLoad=${entryLoadMs}ms '
+        'decode=${decodeMs}ms '
+        'pitchFreq=${pitchFreqMs}ms '
+        'dictLoad=${dictLoadMs}ms '
+        'tags=${tagsMs}ms '
+        'assembly=${assemblyMs}ms '
+        'buildTotal=${buildMs}ms '
+        'total=${totalMs}ms '
+        'counts: headings=${headings.length} '
+        'entries=${loadedEntries.length} '
+        'pitches=${pitchesById.length} '
+        'frequencies=${frequenciesById.length} '
+        'dicts=${dictionaryIds.length}',
+      );
     }
 
     return res;
@@ -3537,8 +3606,9 @@ class AppModel with ChangeNotifier {
   /// [DictionaryEntry.decodedDefinitions].
   Future<void> ensureDecoded(DictionaryEntry entry) async {
     if (entry.decodedDefinitionsCache != null) return;
-    entry.decodedDefinitionsCache =
-        await DefinitionCodec.decode(entry.compressedDefinitions);
+    entry.decodedDefinitionsCache = await DefinitionCodec.decode(
+      entry.compressedDefinitions,
+    );
   }
 
   /// Check if a mapping with a certain name with a different order already
@@ -3569,8 +3639,10 @@ class AppModel with ChangeNotifier {
 
   /// Get the newest available order for a new mapping.
   int get nextMappingOrder {
-    AnkiMapping? highestOrderMapping =
-        _database.ankiMappings.where().sortByOrderDesc().findFirstSync();
+    AnkiMapping? highestOrderMapping = _database.ankiMappings
+        .where()
+        .sortByOrderDesc()
+        .findFirstSync();
     late int order;
     if (highestOrderMapping != null) {
       order = highestOrderMapping.order + 1;
@@ -3583,8 +3655,10 @@ class AppModel with ChangeNotifier {
 
   /// Get the newest available order for a new catalog.
   int get nextCatalogOrder {
-    MokuroCatalog? highestOrderCatalog =
-        _database.mokuroCatalogs.where().sortByOrderDesc().findFirstSync();
+    MokuroCatalog? highestOrderCatalog = _database.mokuroCatalogs
+        .where()
+        .sortByOrderDesc()
+        .findFirstSync();
     late int order;
     if (highestOrderCatalog != null) {
       order = highestOrderCatalog.order + 1;
@@ -3603,8 +3677,9 @@ class AppModel with ChangeNotifier {
   /// Override the flag for automatically disabling the status bar. Necessary
   /// for some very specific edge cases and byproduct of letting global state
   /// run its course. This is a band-aid solution.
-  Future<void> temporarilyDisableStatusBarHiding(
-      {required Future Function() action}) async {
+  Future<void> temporarilyDisableStatusBarHiding({
+    required Future Function() action,
+  }) async {
     _shouldHideStatusBarWhenInMedia = false;
     await action.call();
     _shouldHideStatusBarWhenInMedia = true;
@@ -3655,12 +3730,12 @@ class AppModel with ChangeNotifier {
           await Permission.manageExternalStorage.isGranted;
       if (!manageStorageGranted) {
         await _requestWithDeadline(Permission.manageExternalStorage);
-        manageStorageGranted =
-            await Permission.manageExternalStorage.isGranted;
+        manageStorageGranted = await Permission.manageExternalStorage.isGranted;
       }
       if (!manageStorageGranted) {
         Fluttertoast.showToast(
-          msg: 'All files access is off. Backup and restore will fail '
+          msg:
+              'All files access is off. Backup and restore will fail '
               'without it — grant it in Settings → Apps → 白い熊 辞書 → '
               'Permissions → Files and media.',
           toastLength: Toast.LENGTH_LONG,
@@ -3692,8 +3767,9 @@ class AppModel with ChangeNotifier {
   }
 
   /// Used to communicate back and forth with Dart and native code.
-  static const MethodChannel methodChannel =
-      MethodChannel('shiroikuma.jisho/anki');
+  static const MethodChannel methodChannel = MethodChannel(
+    'shiroikuma.jisho/anki',
+  );
 
   /// Shows the AnkiDroid API message. Called when an Anki-related API get call
   /// fails.
@@ -3704,9 +3780,7 @@ class AppModel with ChangeNotifier {
       context: _navigatorKey.currentContext!,
       builder: (context) => PillDialog(
         title: Text(t.error_ankidroid_api),
-        content: Text(
-          t.error_ankidroid_api_content,
-        ),
+        content: Text(t.error_ankidroid_api_content),
         actions: [
           TextButton(
             child: Text(t.dialog_launch_ankidroid),
@@ -3744,9 +3818,7 @@ class AppModel with ChangeNotifier {
         context: _navigatorKey.currentContext!,
         builder: (context) => PillDialog(
           title: Text(t.info_standard_model),
-          content: Text(
-            t.info_standard_model_content,
-          ),
+          content: Text(t.info_standard_model_content),
           actions: [
             TextButton(
               child: Text(t.dialog_close),
@@ -3761,24 +3833,27 @@ class AppModel with ChangeNotifier {
   /// Get the file to be written to for image export.
   File getImageExportFile({bool fallback = false}) {
     String imagePath = path.join(
-        (fallback ? alternateExportDirectory : exportDirectory).path,
-        'exportImage.jpg');
+      (fallback ? alternateExportDirectory : exportDirectory).path,
+      'exportImage.jpg',
+    );
     return File(imagePath);
   }
 
   /// Get the placeholder file to compress for image export.
   File getImageCompressedFile({bool fallback = false}) {
     String imagePath = path.join(
-        (fallback ? alternateExportDirectory : exportDirectory).path,
-        'compressedImage.jpg');
+      (fallback ? alternateExportDirectory : exportDirectory).path,
+      'compressedImage.jpg',
+    );
     return File(imagePath);
   }
 
   /// Get the file to be written to for audio export.
   File getAudioExportFile({bool fallback = false}) {
     String audioPath = path.join(
-        (fallback ? alternateExportDirectory : exportDirectory).path,
-        'exportAudio.mp3');
+      (fallback ? alternateExportDirectory : exportDirectory).path,
+      'exportAudio.mp3',
+    );
     return File(audioPath);
   }
 
@@ -3804,8 +3879,9 @@ class AppModel with ChangeNotifier {
   /// for export.
   Future<List<String>> getDecks() async {
     try {
-      Map<dynamic, dynamic> result =
-          await methodChannel.invokeMethod('getDecks');
+      Map<dynamic, dynamic> result = await methodChannel.invokeMethod(
+        'getDecks',
+      );
       List<String> decks = result.values.toList().cast<String>();
 
       decks.sort((a, b) => a.compareTo(b));
@@ -3820,8 +3896,9 @@ class AppModel with ChangeNotifier {
   /// for export.
   Future<List<String>> getModelList() async {
     try {
-      Map<dynamic, dynamic> result =
-          await methodChannel.invokeMethod('getModelList');
+      Map<dynamic, dynamic> result = await methodChannel.invokeMethod(
+        'getModelList',
+      );
       List<String> models = result.values.toList().cast<String>();
 
       models.sort((a, b) => a.compareTo(b));
@@ -3842,12 +3919,9 @@ class AppModel with ChangeNotifier {
   Future<List<String>> getFieldList(String model) async {
     try {
       List<String> fields = List<String>.from(
-        await methodChannel.invokeMethod(
-          'getFieldList',
-          <String, dynamic>{
-            'model': model,
-          },
-        ),
+        await methodChannel.invokeMethod('getFieldList', <String, dynamic>{
+          'model': model,
+        }),
       );
 
       return fields;
@@ -3863,10 +3937,7 @@ class AppModel with ChangeNotifier {
     try {
       final result = await methodChannel.invokeMethod(
         'checkForDuplicates',
-        <String, dynamic>{
-          'models': duplicateCheckModels,
-          'key': key,
-        },
+        <String, dynamic>{'models': duplicateCheckModels, 'key': key},
       );
       return result;
     } catch (e) {
@@ -3899,8 +3970,9 @@ class AppModel with ChangeNotifier {
       Field field = entry.key;
       File exportFile = entry.value;
 
-      String timestamp =
-          intl.DateFormat('yyyyMMddTkkmmss').format(DateTime.now());
+      String timestamp = intl.DateFormat(
+        'yyyyMMddTkkmmss',
+      ).format(DateTime.now());
       String preferredName = 'jidoujisho-$timestamp';
 
       String? imageFileName;
@@ -3920,8 +3992,9 @@ class AppModel with ChangeNotifier {
       Field field = entry.key;
       File exportFile = entry.value;
 
-      String timestamp =
-          intl.DateFormat('yyyyMMddTkkmmss').format(DateTime.now());
+      String timestamp = intl.DateFormat(
+        'yyyyMMddTkkmmss',
+      ).format(DateTime.now());
       String preferredName = 'jidoujisho-$timestamp';
 
       String? audioFileName;
@@ -3948,15 +4021,12 @@ class AppModel with ChangeNotifier {
         creatorFieldValues.textValues[TagsField.instance]?.split(' ') ?? [];
 
     try {
-      await methodChannel.invokeMethod(
-        'addNote',
-        <String, dynamic>{
-          'deck': deck,
-          'model': model,
-          'fields': fields,
-          'tags': tags,
-        },
-      );
+      await methodChannel.invokeMethod('addNote', <String, dynamic>{
+        'deck': deck,
+        'model': model,
+        'fields': fields,
+        'tags': tags,
+      });
 
       Fluttertoast.showToast(
         msg: t.card_exported(deck: deck),
@@ -4025,14 +4095,12 @@ class AppModel with ChangeNotifier {
     }
 
     try {
-      String response = await methodChannel.invokeMethod(
-        'addFileToMedia',
-        <String, String>{
-          'filename': destinationPath,
-          'preferredName': preferredName,
-          'mimeType': mimeType,
-        },
-      );
+      String response = await methodChannel
+          .invokeMethod('addFileToMedia', <String, String>{
+            'filename': destinationPath,
+            'preferredName': preferredName,
+            'mimeType': mimeType,
+          });
       debugPrint('Added $mimeType for [$preferredName] to Anki media');
       if (destinationFile.existsSync()) {
         destinationFile.deleteSync();
@@ -4126,7 +4194,9 @@ class AppModel with ChangeNotifier {
   /// Persist the standard profile as the last selected mapping.
   Future<void> selectStandardProfile() async {
     await _preferences.put(
-        'last_selected_mapping', AnkiMapping.standardProfileName);
+      'last_selected_mapping',
+      AnkiMapping.standardProfileName,
+    );
     notifyListeners();
   }
 
@@ -4139,11 +4209,14 @@ class AppModel with ChangeNotifier {
   /// fields, all empty.
   Future<void> resetProfileFields(AnkiMapping mapping) async {
     List<String> fields = await getFieldList(mapping.model);
-    List<String?> exportFieldKeys =
-        List.generate(fields.length, (index) => null);
+    List<String?> exportFieldKeys = List.generate(
+      fields.length,
+      (index) => null,
+    );
 
-    AnkiMapping resetMapping =
-        mapping.copyWith(exportFieldKeys: exportFieldKeys);
+    AnkiMapping resetMapping = mapping.copyWith(
+      exportFieldKeys: exportFieldKeys,
+    );
     _database.writeTxnSync(() {
       if (mapping.id != null &&
           _database.ankiMappings.getSync(resetMapping.id!) != null) {
@@ -4171,14 +4244,9 @@ class AppModel with ChangeNotifier {
           context: context,
           builder: (_) => PillDialog(
             title: Text(t.error_model_missing),
-            content: Text(
-              t.error_model_missing_content,
-            ),
+            content: Text(t.error_model_missing_content),
             actions: [
-              TextButton(
-                onPressed: navigator.pop,
-                child: Text(t.dialog_close),
-              ),
+              TextButton(onPressed: navigator.pop, child: Text(t.dialog_close)),
             ],
           ),
         );
@@ -4189,8 +4257,9 @@ class AppModel with ChangeNotifier {
       return;
     }
 
-    bool newMappingModelLengthMatches =
-        await profileFieldMatchesCardTypeCount(mapping);
+    bool newMappingModelLengthMatches = await profileFieldMatchesCardTypeCount(
+      mapping,
+    );
 
     if (!newMappingModelLengthMatches) {
       if (context.mounted) {
@@ -4198,14 +4267,9 @@ class AppModel with ChangeNotifier {
           context: context,
           builder: (_) => PillDialog(
             title: Text(t.error_model_changed),
-            content: Text(
-              t.error_model_changed_content,
-            ),
+            content: Text(t.error_model_changed_content),
             actions: [
-              TextButton(
-                onPressed: navigator.pop,
-                child: Text(t.dialog_close),
-              ),
+              TextButton(onPressed: navigator.pop, child: Text(t.dialog_close)),
             ],
           ),
         );
@@ -4231,10 +4295,7 @@ class AppModel with ChangeNotifier {
     List<String> decks = await getDecks();
 
     CreatorModel creatorModel = ref.watch(creatorProvider);
-    creatorModel.clearAll(
-      overrideLocks: true,
-      savedTags: savedTags,
-    );
+    creatorModel.clearAll(overrideLocks: true, savedTags: savedTags);
     if (creatorFieldValues != null) {
       creatorModel.copyContext(creatorFieldValues);
     }
@@ -4336,10 +4397,7 @@ class AppModel with ChangeNotifier {
     isProcessingEmbeddedSubtitles = false;
     await WakelockPlus.disable();
     await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-    await mediaSource.onSourceExit(
-      appModel: this,
-      ref: ref,
-    );
+    await mediaSource.onSourceExit(appModel: this, ref: ref);
 
     await _audioHandler?.stop();
 
@@ -4401,10 +4459,8 @@ class AppModel with ChangeNotifier {
   }) async {
     await showDialog(
       context: _navigatorKey.currentContext!,
-      builder: (context) => OpenStashDialogPage(
-        onSelect: onSelect,
-        onSearch: onSearch,
-      ),
+      builder: (context) =>
+          OpenStashDialogPage(onSelect: onSelect, onSearch: onSearch),
     );
   }
 
@@ -4457,6 +4513,53 @@ class AppModel with ChangeNotifier {
     }
   }
 
+  /// Open the home dictionary screen — the search box with its mode
+  /// chips and the results — for a lookup from another app, filled with
+  /// [searchTerm] and searched, on top of whatever the app has open. The
+  /// keyboard stays down until the box is tapped (with an empty term it
+  /// comes up, as that start is for typing). Back, here or on a page
+  /// opened from it, behaves as on [RecursiveDictionaryPage] with
+  /// killOnPop: this screen returns to the calling app, through
+  /// [leaveExternalDictionary].
+  Future<void> openExternalDictionarySearch({
+    required String searchTerm,
+  }) async {
+    _currentMediaPauseController.add(null);
+
+    final Route<void> route = TrailInstantRoute<void>(
+      settings: const RouteSettings(name: 'external_dictionary'),
+      builder: (context) => PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) {
+            leaveExternalDictionary();
+          }
+        },
+        child: Theme(
+          data: withDictionaryLanguage(this, Theme.of(context)),
+          child: Scaffold(
+            resizeToAvoidBottomInset: false,
+            body: SafeArea(
+              child: HomeDictionaryPage(
+                external: true,
+                initialQuery: searchTerm,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    route.popped.then((_) => refreshDictionaryHistory());
+
+    final Route<dynamic>? previousExternalRoute = _externalDictionaryRoute;
+    _externalDictionaryRoute = route;
+    try {
+      await ScreenTrail.push<void>(_navigatorKey.currentState!, () => route);
+    } finally {
+      _externalDictionaryRoute = previousExternalRoute;
+    }
+  }
+
   /// The dictionary route opened from outside the app (text selection,
   /// share, the 日本語辞書 icon), while it is open. Its lookup chain closes
   /// with [leaveExternalDictionary] rather than by popping back into
@@ -4466,8 +4569,9 @@ class AppModel with ChangeNotifier {
   /// Whether a dictionary opened from outside the app is open.
   bool get isExternalDictionaryOpen => _externalDictionaryRoute != null;
 
-  static const MethodChannel _taskChannel =
-      MethodChannel('shiroikuma.jisho/task');
+  static const MethodChannel _taskChannel = MethodChannel(
+    'shiroikuma.jisho/task',
+  );
 
   /// Close a dictionary opened from outside the app and hand the screen
   /// back to the app the lookup came from: the task goes to the back
@@ -4502,9 +4606,7 @@ class AppModel with ChangeNotifier {
     await Navigator.push(
       _navigatorKey.currentContext!,
       MaterialPageRoute(
-        builder: (context) => RecursiveDictionaryHistoryPage(
-          result: result,
-        ),
+        builder: (context) => RecursiveDictionaryHistoryPage(result: result),
       ),
     );
   }
@@ -4607,12 +4709,13 @@ class AppModel with ChangeNotifier {
   }) async {
     if (isCollapsed) {
       mapping.creatorCollapsedFieldKeys = [
-        ...mapping.creatorCollapsedFieldKeys
-            .whereNot((key) => key == field.uniqueKey)
+        ...mapping.creatorCollapsedFieldKeys.whereNot(
+          (key) => key == field.uniqueKey,
+        ),
       ];
     } else {
       mapping.creatorFieldKeys = [
-        ...mapping.creatorFieldKeys.whereNot((key) => key == field.uniqueKey)
+        ...mapping.creatorFieldKeys.whereNot((key) => key == field.uniqueKey),
       ];
     }
 
@@ -4633,10 +4736,7 @@ class AppModel with ChangeNotifier {
         field.uniqueKey,
       ];
     } else {
-      mapping.creatorFieldKeys = [
-        ...mapping.creatorFieldKeys,
-        field.uniqueKey,
-      ];
+      mapping.creatorFieldKeys = [...mapping.creatorFieldKeys, field.uniqueKey];
     }
 
     _database.writeTxnSync(() {
@@ -4659,10 +4759,11 @@ class AppModel with ChangeNotifier {
   }
 
   /// Updates a given [mapping]'s persisted action for a given [slotNumber].
-  void setQuickAction(
-      {required AnkiMapping mapping,
-      required int slotNumber,
-      required QuickAction quickAction}) async {
+  void setQuickAction({
+    required AnkiMapping mapping,
+    required int slotNumber,
+    required QuickAction quickAction,
+  }) async {
     mapping.actions![slotNumber] = quickAction.uniqueKey;
 
     _database.writeTxnSync(() {
@@ -4707,8 +4808,9 @@ class AppModel with ChangeNotifier {
     required Field field,
   }) async {
     /// -1 is reserved for the auto enhancement.
-    mapping.enhancements![field.uniqueKey]!
-        .remove(AnkiMapping.autoModeSlotNumber);
+    mapping.enhancements![field.uniqueKey]!.remove(
+      AnkiMapping.autoModeSlotNumber,
+    );
 
     _database.writeTxnSync(() {
       _database.ankiMappings.putSync(mapping);
@@ -4736,8 +4838,9 @@ class AppModel with ChangeNotifier {
         historyKey: historyKey,
       );
 
-      _database.searchHistoryItems
-          .deleteByUniqueKeySync(searchHistoryItem.uniqueKey);
+      _database.searchHistoryItems.deleteByUniqueKeySync(
+        searchHistoryItem.uniqueKey,
+      );
 
       _database.searchHistoryItems.putSync(searchHistoryItem);
 
@@ -4770,15 +4873,14 @@ class AppModel with ChangeNotifier {
         historyKey: historyKey,
       );
 
-      _database.searchHistoryItems
-          .deleteByUniqueKeySync(searchHistoryItem.uniqueKey);
+      _database.searchHistoryItems.deleteByUniqueKeySync(
+        searchHistoryItem.uniqueKey,
+      );
     });
   }
 
   /// Clear the search history with the given [historyKey].
-  void clearSearchHistory({
-    required String historyKey,
-  }) {
+  void clearSearchHistory({required String historyKey}) {
     _database.writeTxnSync(() {
       _database.searchHistoryItems
           .where()
@@ -4818,9 +4920,7 @@ class AppModel with ChangeNotifier {
   }
 
   /// Adds the [terms] to the Stash and shows a message indicating the addition.
-  void addToStash({
-    required List<String> terms,
-  }) async {
+  void addToStash({required List<String> terms}) async {
     if (terms.isEmpty) {
       return;
     }
@@ -4836,10 +4936,7 @@ class AppModel with ChangeNotifier {
     }
 
     for (String term in terms) {
-      addToSearchHistory(
-        historyKey: stashKey,
-        searchTerm: term,
-      );
+      addToSearchHistory(historyKey: stashKey, searchTerm: term);
     }
 
     if (terms.length == 1) {
@@ -4858,13 +4955,8 @@ class AppModel with ChangeNotifier {
   }
 
   /// Remove a certain [term] from the Stash.
-  Future<void> removeFromStash({
-    required String term,
-  }) async {
-    removeFromSearchHistory(
-      historyKey: stashKey,
-      searchTerm: term,
-    );
+  Future<void> removeFromStash({required String term}) async {
+    removeFromSearchHistory(historyKey: stashKey, searchTerm: term);
 
     Fluttertoast.showToast(
       msg: t.stash_clear_single(term: term),
@@ -5003,12 +5095,12 @@ class AppModel with ChangeNotifier {
 
   /// For a given [MediaType], return the selected media source. If there is
   /// no persisted media source, use the first source in the list.
-  MediaSource getCurrentSourceForMediaType({
-    required MediaType mediaType,
-  }) {
+  MediaSource getCurrentSourceForMediaType({required MediaType mediaType}) {
     MediaSource fallbackSource = mediaSources[mediaType]!.values.first;
-    String uniqueKey = _preferences.get('current_source/${mediaType.uniqueKey}',
-        defaultValue: fallbackSource.uniqueKey);
+    String uniqueKey = _preferences.get(
+      'current_source/${mediaType.uniqueKey}',
+      defaultValue: fallbackSource.uniqueKey,
+    );
 
     return mediaSources[mediaType]![uniqueKey] ?? fallbackSource;
   }
@@ -5019,7 +5111,9 @@ class AppModel with ChangeNotifier {
     required MediaSource mediaSource,
   }) {
     _preferences.put(
-        'current_source/${mediaType.uniqueKey}', mediaSource.uniqueKey);
+      'current_source/${mediaType.uniqueKey}',
+      mediaSource.uniqueKey,
+    );
   }
 
   /// Get the history of [MediaItem] for a particular [MediaType].
@@ -5041,8 +5135,10 @@ class AppModel with ChangeNotifier {
   /// Returns the last navigated directory the user used for picking a file for a
   /// certain media type.
   Directory? getLastPickedDirectory(MediaType type) {
-    String path = _preferences.get('${type.uniqueKey}/last_picked_file',
-        defaultValue: '');
+    String path = _preferences.get(
+      '${type.uniqueKey}/last_picked_file',
+      defaultValue: '',
+    );
     if (path.isEmpty) {
       return null;
     }
@@ -5067,7 +5163,8 @@ class AppModel with ChangeNotifier {
   /// a media type, this will be included as first on the list. Otherwise, external
   /// root directories will be included.
   Future<List<Directory>> getFilePickerDirectoriesForMediaType(
-      MediaType type) async {
+    MediaType type,
+  ) async {
     List<Directory> directories = [];
     Directory? lastPickedDirectory = getLastPickedDirectory(type);
     if (lastPickedDirectory != null) {
@@ -5096,8 +5193,10 @@ class AppModel with ChangeNotifier {
     int red = _preferences.get('blur_red', defaultValue: 0);
     int green = _preferences.get('blur_green', defaultValue: 0);
     int blue = _preferences.get('blur_blue', defaultValue: 0);
-    double opacity = _preferences.get('blur_opacity',
-        defaultValue: Colors.black.withValues(alpha: 0).a);
+    double opacity = _preferences.get(
+      'blur_opacity',
+      defaultValue: Colors.black.withValues(alpha: 0).a,
+    );
 
     Color color = Color.fromRGBO(red, green, blue, opacity);
 
@@ -5136,23 +5235,37 @@ class AppModel with ChangeNotifier {
     int audioAllowance = _preferences.get('audio_allowance', defaultValue: 0);
     int subtitleDelay = _preferences.get('subtitle_delay', defaultValue: 0);
     double fontSize = _preferences.get('font_size', defaultValue: 25.0);
-    String fontName = _preferences
-        .get('font_name/${targetLanguage.languageCode}', defaultValue: '');
+    String fontName = _preferences.get(
+      'font_name/${targetLanguage.languageCode}',
+      defaultValue: '',
+    );
     int fontColor = _preferences.get('font_color', defaultValue: 0xffffffff);
     String fontWeight = _preferences.get('font_weight', defaultValue: 'Normal');
     String regexFilter = _preferences.get('regex_filter', defaultValue: '');
-    double subtitleBackgroundOpacity =
-        _preferences.get('subtitle_background_opacity', defaultValue: 0.0);
-    double subtitleOutlineWidth =
-        _preferences.get('subtitle_outline_width', defaultValue: 1.0);
-    int subtitleOutlineColor =
-        _preferences.get('subtitle_outline_color', defaultValue: 0xffffffff);
-    double subtitleBackgroundBlurRadius =
-        _preferences.get('subtitle_background_blur_radius', defaultValue: 0.0);
-    bool alwaysAboveBottomBar =
-        _preferences.get('subtitle_above_bar', defaultValue: false);
-    double verticalOffset =
-        _preferences.get('subtitle_vertical_offset', defaultValue: 0.0);
+    double subtitleBackgroundOpacity = _preferences.get(
+      'subtitle_background_opacity',
+      defaultValue: 0.0,
+    );
+    double subtitleOutlineWidth = _preferences.get(
+      'subtitle_outline_width',
+      defaultValue: 1.0,
+    );
+    int subtitleOutlineColor = _preferences.get(
+      'subtitle_outline_color',
+      defaultValue: 0xffffffff,
+    );
+    double subtitleBackgroundBlurRadius = _preferences.get(
+      'subtitle_background_blur_radius',
+      defaultValue: 0.0,
+    );
+    bool alwaysAboveBottomBar = _preferences.get(
+      'subtitle_above_bar',
+      defaultValue: false,
+    );
+    double verticalOffset = _preferences.get(
+      'subtitle_vertical_offset',
+      defaultValue: 0.0,
+    );
 
     return SubtitleOptions(
       audioAllowance: audioAllowance,
@@ -5179,35 +5292,62 @@ class AppModel with ChangeNotifier {
     _preferences.put('font_color', options.fontColor);
     _preferences.put('font_weight', options.fontWeight);
     _preferences.put(
-        'font_name/${targetLanguage.languageCode}', options.fontName);
+      'font_name/${targetLanguage.languageCode}',
+      options.fontName,
+    );
     _preferences.put('regex_filter', options.regexFilter);
     _preferences.put(
-        'subtitle_background_opacity', options.subtitleBackgroundOpacity);
+      'subtitle_background_opacity',
+      options.subtitleBackgroundOpacity,
+    );
     _preferences.put('subtitle_outline_width', options.subtitleOutlineWidth);
     _preferences.put('subtitle_outline_color', options.subtitleOutlineColor);
-    _preferences.put('subtitle_background_blur_radius',
-        options.subtitleBackgroundBlurRadius);
+    _preferences.put(
+      'subtitle_background_blur_radius',
+      options.subtitleBackgroundBlurRadius,
+    );
     _preferences.put('subtitle_above_bar', options.alwaysAboveBottomBar);
     _preferences.put('subtitle_vertical_offset', options.verticalOffset);
   }
 
   /// Get the secondary subtitle options used in the player.
   SecondarySubtitleOptions get secondarySubtitleOptions {
-    double fontSize = _preferences.get('secondary_font_size', defaultValue: 20.0);
-    String fontName = _preferences
-        .get('secondary_font_name/${targetLanguage.languageCode}', defaultValue: '');
-    int fontColor = _preferences.get('secondary_font_color', defaultValue: 0xffffff00);
-    String fontWeight = _preferences.get('secondary_font_weight', defaultValue: 'Normal');
-    double subtitleOutlineWidth =
-        _preferences.get('secondary_subtitle_outline_width', defaultValue: 1.0);
-    int subtitleOutlineColor =
-        _preferences.get('secondary_subtitle_outline_color', defaultValue: 0xffffffff);
-    double subtitleBackgroundBlurRadius =
-        _preferences.get('secondary_subtitle_background_blur_radius', defaultValue: 0.0);
-    double subtitleBackgroundOpacity =
-        _preferences.get('secondary_subtitle_background_opacity', defaultValue: 0.0);
-    double secondaryVerticalOffset =
-        _preferences.get('secondary_subtitle_vertical_offset', defaultValue: 0.0);
+    double fontSize = _preferences.get(
+      'secondary_font_size',
+      defaultValue: 20.0,
+    );
+    String fontName = _preferences.get(
+      'secondary_font_name/${targetLanguage.languageCode}',
+      defaultValue: '',
+    );
+    int fontColor = _preferences.get(
+      'secondary_font_color',
+      defaultValue: 0xffffff00,
+    );
+    String fontWeight = _preferences.get(
+      'secondary_font_weight',
+      defaultValue: 'Normal',
+    );
+    double subtitleOutlineWidth = _preferences.get(
+      'secondary_subtitle_outline_width',
+      defaultValue: 1.0,
+    );
+    int subtitleOutlineColor = _preferences.get(
+      'secondary_subtitle_outline_color',
+      defaultValue: 0xffffffff,
+    );
+    double subtitleBackgroundBlurRadius = _preferences.get(
+      'secondary_subtitle_background_blur_radius',
+      defaultValue: 0.0,
+    );
+    double subtitleBackgroundOpacity = _preferences.get(
+      'secondary_subtitle_background_opacity',
+      defaultValue: 0.0,
+    );
+    double secondaryVerticalOffset = _preferences.get(
+      'secondary_subtitle_vertical_offset',
+      defaultValue: 0.0,
+    );
 
     return SecondarySubtitleOptions(
       fontSize: fontSize,
@@ -5228,14 +5368,29 @@ class AppModel with ChangeNotifier {
     _preferences.put('secondary_font_color', options.fontColor);
     _preferences.put('secondary_font_weight', options.fontWeight);
     _preferences.put(
-        'secondary_font_name/${targetLanguage.languageCode}', options.fontName);
+      'secondary_font_name/${targetLanguage.languageCode}',
+      options.fontName,
+    );
     _preferences.put(
-        'secondary_subtitle_background_opacity', options.subtitleBackgroundOpacity);
-    _preferences.put('secondary_subtitle_outline_width', options.subtitleOutlineWidth);
-    _preferences.put('secondary_subtitle_outline_color', options.subtitleOutlineColor);
-    _preferences.put('secondary_subtitle_background_blur_radius',
-        options.subtitleBackgroundBlurRadius);
-    _preferences.put('secondary_subtitle_vertical_offset', options.verticalOffset);
+      'secondary_subtitle_background_opacity',
+      options.subtitleBackgroundOpacity,
+    );
+    _preferences.put(
+      'secondary_subtitle_outline_width',
+      options.subtitleOutlineWidth,
+    );
+    _preferences.put(
+      'secondary_subtitle_outline_color',
+      options.subtitleOutlineColor,
+    );
+    _preferences.put(
+      'secondary_subtitle_background_blur_radius',
+      options.subtitleBackgroundBlurRadius,
+    );
+    _preferences.put(
+      'secondary_subtitle_vertical_offset',
+      options.verticalOffset,
+    );
   }
 
   /// Get the UI text color for dark theme.
@@ -5259,9 +5414,9 @@ class AppModel with ChangeNotifier {
   /// black, so it separates the cards on the black background without
   /// competing with the yellow content inside them.
   Color get dictionaryFrameColor => Color.alphaBlend(
-        Color(dictionaryFontColor).withValues(alpha: 0.47),
-        Colors.black,
-      );
+    Color(dictionaryFontColor).withValues(alpha: 0.47),
+    Colors.black,
+  );
 
   /// Set the dictionary font color used in the player.
   void setDictionaryFontColor(int color) {
@@ -5270,7 +5425,10 @@ class AppModel with ChangeNotifier {
 
   /// Get the saved secondary subtitle index for a media item.
   int getSecondarySubtitleIndex(MediaItem item) {
-    return _preferences.get('secondary_subtitle_index/${item.uniqueKey}', defaultValue: -1);
+    return _preferences.get(
+      'secondary_subtitle_index/${item.uniqueKey}',
+      defaultValue: -1,
+    );
   }
 
   /// Get the saved primary subtitle selection key for a media item, or
@@ -5279,8 +5437,7 @@ class AppModel with ChangeNotifier {
   /// NOT list indexes, whose order shifts between sessions as sidecars
   /// appear.
   String getSubtitleKey(MediaItem item) {
-    return _preferences.get('subtitle_key/${item.uniqueKey}',
-        defaultValue: '');
+    return _preferences.get('subtitle_key/${item.uniqueKey}', defaultValue: '');
   }
 
   /// Persist the primary subtitle selection key for a media item so
@@ -5297,16 +5454,19 @@ class AppModel with ChangeNotifier {
   /// Get the bottom bar options used in the player.
   PlayerBasicOptions get playerBasicOptions {
     bool keepShown = _preferences.get('keep_shown', defaultValue: false);
-    bool keepSysNavbarShown =
-        _preferences.get('keep_system_navbar_shown', defaultValue: false);
+    bool keepSysNavbarShown = _preferences.get(
+      'keep_system_navbar_shown',
+      defaultValue: false,
+    );
     int volume = _preferences.get('volume', defaultValue: 60);
     double brightness = _preferences.get('brightness', defaultValue: 1.0);
 
     return PlayerBasicOptions(
-        keepShown: keepShown,
-        volume: volume,
-        brightness: brightness,
-        keepSysNavbarShown: keepSysNavbarShown);
+      keepShown: keepShown,
+      volume: volume,
+      brightness: brightness,
+      keepSysNavbarShown: keepSysNavbarShown,
+    );
   }
 
   /// Set the subtitle options used in the player.
@@ -5343,14 +5503,18 @@ class AppModel with ChangeNotifier {
 
   /// Get definition focus mode for player.
   bool get isPlayerListeningComprehensionMode {
-    return _preferences.get('player_listening_comprehension_mode',
-        defaultValue: false);
+    return _preferences.get(
+      'player_listening_comprehension_mode',
+      defaultValue: false,
+    );
   }
 
   /// Toggle definition focus mode for player.
   void togglePlayerListeningComprehensionMode() async {
-    await _preferences.put('player_listening_comprehension_mode',
-        !isPlayerListeningComprehensionMode);
+    await _preferences.put(
+      'player_listening_comprehension_mode',
+      !isPlayerListeningComprehensionMode,
+    );
   }
 
   /// Get orientation mode for player: 'auto', 'landscape', 'portrait'.
@@ -5510,14 +5674,15 @@ class AppModel with ChangeNotifier {
   /// showing the half-screen pop-up result. The half-screen "Show more"
   /// expansion path is unaffected — it only governs the initial tap.
   bool get autoFullScreenDictionary {
-    return _preferences.get('auto_full_screen_dictionary',
-        defaultValue: false);
+    return _preferences.get('auto_full_screen_dictionary', defaultValue: false);
   }
 
   /// Toggle the "open full-screen dictionary on tap" preference.
   void toggleAutoFullScreenDictionary() async {
     await _preferences.put(
-        'auto_full_screen_dictionary', !autoFullScreenDictionary);
+      'auto_full_screen_dictionary',
+      !autoFullScreenDictionary,
+    );
   }
 
   /// When the in-memory term index should be pre-built for the
@@ -5528,8 +5693,10 @@ class AppModel with ChangeNotifier {
   /// superset. Falls back to the default if the stored value doesn't
   /// match any known enum case.
   IndexPrewarmMode get indexPrewarmMode {
-    final String stored = _preferences.get('index_prewarm_mode',
-        defaultValue: IndexPrewarmMode.onBookOpen.name);
+    final String stored = _preferences.get(
+      'index_prewarm_mode',
+      defaultValue: IndexPrewarmMode.onBookOpen.name,
+    );
     return IndexPrewarmMode.values.firstWhere(
       (m) => m.name == stored,
       orElse: () => IndexPrewarmMode.onBookOpen,
@@ -5592,8 +5759,10 @@ class AppModel with ChangeNotifier {
 
   /// The search debounce delay in milliseconds for searching in the app..
   int get searchDebounceDelay {
-    return _preferences.get('auto_search_debounce_delay',
-        defaultValue: defaultSearchDebounceDelay);
+    return _preferences.get(
+      'auto_search_debounce_delay',
+      defaultValue: defaultSearchDebounceDelay,
+    );
   }
 
   /// Sets the debounce delay in milliseconds for searching in the app..
@@ -5636,7 +5805,9 @@ class AppModel with ChangeNotifier {
     final dynamic heading = _preferences.get('dictionary_heading_font_size');
     if (heading == null || heading == _legacyDictionaryHeadingFontSize) {
       _preferences.put(
-          'dictionary_heading_font_size', defaultDictionaryHeadingFontSize);
+        'dictionary_heading_font_size',
+        defaultDictionaryHeadingFontSize,
+      );
     }
 
     _preferences.put(flagKey, true);
@@ -5667,8 +5838,7 @@ class AppModel with ChangeNotifier {
   /// Font family for dictionary headings — the term itself, with its
   /// furigana. Empty means the app's own font.
   String get dictionaryHeadingFontFamily {
-    return _preferences.get('dictionary_heading_font_family',
-        defaultValue: '');
+    return _preferences.get('dictionary_heading_font_family', defaultValue: '');
   }
 
   set dictionaryHeadingFontFamily(String value) {
@@ -5691,8 +5861,10 @@ class AppModel with ChangeNotifier {
   /// dictionary (JMdict and friends) gives back. Empty means the
   /// app's own font.
   String get dictionaryTranslationFontFamily {
-    return _preferences.get('dictionary_translation_font_family',
-        defaultValue: '');
+    return _preferences.get(
+      'dictionary_translation_font_family',
+      defaultValue: '',
+    );
   }
 
   set dictionaryTranslationFontFamily(String value) {
@@ -5732,8 +5904,9 @@ class AppModel with ChangeNotifier {
   /// Latin letters.
   bool _definitionIsInTargetScript(String text) {
     const Set<String> cjkLanguages = {'ja', 'zh', 'ko'};
-    final bool targetIsCjk =
-        cjkLanguages.contains(dictionaryLanguage.languageCode);
+    final bool targetIsCjk = cjkLanguages.contains(
+      dictionaryLanguage.languageCode,
+    );
 
     int cjk = 0;
     int latin = 0;
@@ -5764,8 +5937,10 @@ class AppModel with ChangeNotifier {
 
   /// The search debounce delay in milliseconds for searching in the app..
   double get dictionaryFontSize {
-    return _preferences.get('dictionary_entry_font_size',
-        defaultValue: defaultDictionaryFontSize);
+    return _preferences.get(
+      'dictionary_entry_font_size',
+      defaultValue: defaultDictionaryFontSize,
+    );
   }
 
   /// Sets the debounce delay in milliseconds for searching in the app..
@@ -5793,8 +5968,10 @@ class AppModel with ChangeNotifier {
 
   /// The heading font size used in the dictionary.
   double get dictionaryHeadingFontSize {
-    return _preferences.get('dictionary_heading_font_size',
-        defaultValue: defaultDictionaryHeadingFontSize);
+    return _preferences.get(
+      'dictionary_heading_font_size',
+      defaultValue: defaultDictionaryHeadingFontSize,
+    );
   }
 
   /// Sets the heading font size used in the dictionary.
@@ -5814,8 +5991,10 @@ class AppModel with ChangeNotifier {
   /// the heading was set, which is why a 28sp heading carried
   /// near-illegible furigana.
   double get dictionaryHeadingRubyFontSize {
-    return _preferences.get('dictionary_heading_ruby_font_size',
-        defaultValue: defaultDictionaryHeadingRubyFontSize);
+    return _preferences.get(
+      'dictionary_heading_ruby_font_size',
+      defaultValue: defaultDictionaryHeadingRubyFontSize,
+    );
   }
 
   /// Sets the font size of the furigana above a dictionary heading.
@@ -5826,9 +6005,9 @@ class AppModel with ChangeNotifier {
   /// Where the local audio collection (`android.db`, see
   /// [LocalAudioEnhancement]) is read from.
   String get localAudioDatabasePath => _preferences.get(
-        'local_audio_database_path',
-        defaultValue: defaultLocalAudioDatabasePath,
-      );
+    'local_audio_database_path',
+    defaultValue: defaultLocalAudioDatabasePath,
+  );
 
   /// Default [localAudioDatabasePath]: shared storage, where both this app
   /// and a file manager can reach it (AnkiConnect Android's own folder
@@ -5870,8 +6049,10 @@ class AppModel with ChangeNotifier {
   /// The default duration that the video player will seek forward or backward
   /// when double tapped by the user.
   int get doubleTapSeekDuration {
-    return _preferences.get('double_tap_seek_duration',
-        defaultValue: defaultDoubleTapSeekDuration);
+    return _preferences.get(
+      'double_tap_seek_duration',
+      defaultValue: defaultDoubleTapSeekDuration,
+    );
   }
 
   /// Sets the default duration that the video player will seek forward or
@@ -5894,8 +6075,10 @@ class AppModel with ChangeNotifier {
 
   /// The maximum dictionary terms in a result.
   int get maximumTerms {
-    return _preferences.get('maximum_terms',
-        defaultValue: defaultMaximumDictionaryTermsInResult);
+    return _preferences.get(
+      'maximum_terms',
+      defaultValue: defaultMaximumDictionaryTermsInResult,
+    );
   }
 
   /// Sets the maximum dictionary terms in a result.
@@ -5948,10 +6131,10 @@ class AppModel with ChangeNotifier {
     if (result.headings.isEmpty || result.searchTerm.isEmpty) return;
     final String key =
         'dictionary_history_terms_${dictionaryLanguage.languageCode}';
-    final List<String> terms = List<String>.from(
-        _preferences.get(key, defaultValue: <String>[]))
-      ..remove(result.searchTerm)
-      ..add(result.searchTerm);
+    final List<String> terms =
+        List<String>.from(_preferences.get(key, defaultValue: <String>[]))
+          ..remove(result.searchTerm)
+          ..add(result.searchTerm);
     while (terms.length > maximumDictionaryHistoryItems) {
       terms.removeAt(0);
     }
@@ -5970,7 +6153,8 @@ class AppModel with ChangeNotifier {
     _dictionaryHistoryRestored = true;
 
     final List<String> terms = List<String>.from(
-        _preferences.get(_dictionaryHistoryKey, defaultValue: <String>[]));
+      _preferences.get(_dictionaryHistoryKey, defaultValue: <String>[]),
+    );
     for (final String term in terms) {
       try {
         final result = await searchDictionary(
@@ -6010,8 +6194,9 @@ class AppModel with ChangeNotifier {
   /// specific reading. Used to surface generic frequency data when a
   /// dictionary ships a reading-less frequency entry for a term that
   /// has multiple readings.
-  List<DictionaryFrequency> getNoReadingFrequencies(
-      {required DictionaryHeading heading}) {
+  List<DictionaryFrequency> getNoReadingFrequencies({
+    required DictionaryHeading heading,
+  }) {
     if (heading.reading.isEmpty) return [];
 
     final rows = _database.dictionaryFrequencys
@@ -6067,10 +6252,7 @@ class AppModel with ChangeNotifier {
 
   /// Toggle transcript background.
   void toggleTranscriptOpaque() async {
-    await _preferences.put(
-      'is_transcript_opaque',
-      !isTranscriptOpaque,
-    );
+    await _preferences.put('is_transcript_opaque', !isTranscriptOpaque);
   }
 
   /// Get whether or not subtitle timings are shown.
@@ -6080,10 +6262,7 @@ class AppModel with ChangeNotifier {
 
   /// Toggle subtitle timings shown.
   void toggleSubtitleTimingsShown() async {
-    await _preferences.put(
-      'subtitle_timings_shown',
-      !subtitleTimingsShown,
-    );
+    await _preferences.put('subtitle_timings_shown', !subtitleTimingsShown);
   }
 
   /// Get the saved value that the user has set for the [TagsField].
@@ -6098,9 +6277,10 @@ class AppModel with ChangeNotifier {
 
   /// Get the list of model names that will be checked for duplicates.
   List<String> get duplicateCheckModels {
-    return _preferences.get('duplicate_check_models', defaultValue: [
-      AnkiMapping.standardModelName,
-    ]);
+    return _preferences.get(
+      'duplicate_check_models',
+      defaultValue: [AnkiMapping.standardModelName],
+    );
   }
 
   /// Set the list of model names that will be checked for duplicates.

@@ -1,6 +1,7 @@
 # Sister-app contract: the 辞書 lookup door
 
-Contract version **1**. First shipped in 白い熊 辞書 **1.6.0+033**.
+Contract version **1**. First shipped in 白い熊 辞書 **1.6.0+033**. The `segment` method (§2c,
+`segment_version` 1) was added in **1.9.1** without changing the contract version.
 
 A sister app hands 白い熊 辞書 (`shiroikuma.jisho`) up to 100 Japanese words and gets back everything
 the dictionary knows about each: pitch accent, other written forms, part of speech, senses from
@@ -32,7 +33,7 @@ installed → show “辞書: 未対応” and do not call. This costs nothing a
 | Authority | `shiroikuma.jisho.lookup` |
 | URI | `content://shiroikuma.jisho.lookup` |
 | Kind | `ContentResolver.call()` only. `query`/`insert`/`update`/`delete` throw. |
-| Methods | `describe`, `lookup` |
+| Methods | `describe`, `lookup`, `segment` (from 1.9.1, §2c) |
 | Caller | Pinned by package name **and** signing-certificate SHA-256 (`AutomationCallers.java`, the same pins as the 保存復元 data door): `shiroikuma.jiyusagyoban`, `shiroikuma.oyokanri`. Anyone else gets an `ERROR:caller …` line. |
 | Not gated by | The 自動化 export switch and token in 辞書’s UI settings. A lookup exports none of 白い熊’s data. |
 
@@ -59,6 +60,8 @@ val b = resolver.call(Uri.parse("content://shiroikuma.jisho.lookup"), "describe"
   "version_name": "1.6.0",
   "version_code": 106002033,
   "max_items": 100,
+  "methods": ["describe", "lookup", "segment"],
+  "segment_version": 1,
   "japanese_installed": true,
   "examples_installed": true,
   "dictionaries": [
@@ -70,6 +73,9 @@ val b = resolver.call(Uri.parse("content://shiroikuma.jisho.lookup"), "describe"
 ```
 
 `version_code` is Android’s packed `versionCode` (`X*1e8 + Y*1e6 + Z*1e4 + N`, plus 2000 for the arm64 split: 1.6.0+033 → `106002033`). Compare versions by it, or read `version_name` for display.
+`methods` and `segment_version` are absent before 1.9.1. Test for `"segment"` in `methods` before
+calling it; an older 辞書 answers `ERROR:unknown method: segment`, which also means “not available”.
+
 `enabled` means the dictionary is used for Japanese (not hidden for `ja`, and its primary language is
 Japanese or unset). Only enabled dictionaries contribute to answers. The list is in 白い熊’s
 dictionary order.
@@ -191,6 +197,91 @@ A hit:
 | `conjugation` | object[] | Present only with `conjugation_class`: 辞書’s generated table, one row per form in display order, each `{form, plain, plain_negative, polite, polite_negative}`. A cell may be an empty string where a form has no such variant. |
 
 New fields may be added without bumping `lookup_version`. Ignore unknown keys.
+
+### 2c. `segment`
+
+Cuts Japanese texts into the words 辞書’s dictionaries hold, so that every piece of a compound gets
+its own furigana and its own lookup (破綻懸念先 → 破綻 | 懸念 | 先). Same transport as `lookup`: the request
+in the extra `"request"`, the answer written into the descriptor in `"fd"`, `OK:<byte count>` or
+`ERROR:…`. Same limits (100 items, 90 s) and the same errors.
+
+#### Request
+
+```json
+{
+  "language": "ja",
+  "keep": ["融資", {"term": "気をつける", "reading": "きをつける"}],
+  "items": [
+    {"text": "破綻懸念先", "reading": "ハタンケネンサキ"},
+    {"text": "融資管理部", "reading": "ユウシカンリブ"}
+  ]
+}
+```
+
+- `keep`: the caller’s own phrases, optional. Each is a string, or `{term, reading}` when the
+  caller knows how it is read (the reading then helps the split of the item reading).
+- `items`: 1–100. `text` is required. `reading` is the whole text’s reading, katakana or hiragana,
+  and may be empty.
+
+#### Rules
+
+1. **Keep terms first, absolutely.** Every occurrence of a keep term is placed before the dictionary
+   is consulted: the longest keep term first, then left to right, never overlapping. A keep term
+   also matches inflected (`気をつける` in `気をつけて`), and kana is compared with katakana folded to
+   hiragana.
+2. **The dictionary cuts only the gaps.** From the left, the longest prefix that is a headword in a
+   dictionary used for Japanese (`describe` → `enabled`) — as written, or after deinflection, the
+   scan a tap in the reader makes; kana also matches a reading. A dictionary word never crosses into
+   a keep occurrence. A text that is a headword as a whole therefore stays one segment.
+3. **Misses.** Consecutive characters nothing matches form one segment with `source: "none"`.
+4. **Readings.** With the item’s `reading` given, each segment’s reading is a slice of it, chosen so
+   that the segments concatenate to it exactly: 先 is サキ here, not セン. A segment with no known
+   reading (a miss) takes what the others leave. When no such split exists, or no reading was sent,
+   each segment gets its first reading in 白い熊’s dictionary order (the surface itself for kana, empty
+   for a miss). Readings are in the script of the item’s reading: katakana if it was katakana,
+   otherwise hiragana.
+
+#### Answer
+
+```json
+{
+  "lookup_version": 1,
+  "segment_version": 1,
+  "version_name": "1.9.1",
+  "items": [
+    {"text": "破綻懸念先", "reading": "ハタンケネンサキ", "segments": [
+      {"surface": "破綻", "base": "破綻", "reading": "ハタン", "base_reading": "ハタン",
+       "source": "dictionary", "found": true},
+      {"surface": "懸念", "base": "懸念", "reading": "ケネン", "base_reading": "ケネン",
+       "source": "dictionary", "found": true},
+      {"surface": "先", "base": "先", "reading": "サキ", "base_reading": "セン",
+       "source": "dictionary", "found": true}
+    ]},
+    {"text": "融資管理部", "reading": "ユウシカンリブ", "segments": [
+      {"surface": "融資", "base": "融資", "reading": "ユウシ", "base_reading": "ユウシ",
+       "source": "keep", "found": true, "longer": ["融資管理"]},
+      {"surface": "管理部", "base": "管理部", "reading": "カンリブ", "base_reading": "カンリブ",
+       "source": "dictionary", "found": true}
+    ]}
+  ]
+}
+```
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `text`, `reading` | string | Echo of the request item (trimmed). |
+| `segments` | object[] | The pieces, in order; their `surface`s concatenate to `text`. Empty for an empty text. |
+| `surface` | string | The piece as it stands in the text. |
+| `base` | string | The dictionary form: the headword found (食べた → 食べる), the keep term, or the surface for a miss. Look this up with `lookup`, or open 辞書 on it. |
+| `reading` | string | The surface’s reading (rule 4). |
+| `base_reading` | string | The base’s first reading in 白い熊’s dictionary order, in the same script; for a keep term its given reading, else its dictionary reading, else empty. Not aligned to the item reading. |
+| `source` | string | `"keep"`, `"dictionary"` or `"none"`. |
+| `found` | bool | `source != "none"`. |
+| `longer` | string[] | Only on `"keep"` segments: the dictionary words (base forms) that start where the keep term starts and are longer than it — what the keep rule overrode — longest first. Empty when none. |
+
+`base_reading` of 先 above is セン because that is its first reading in the dictionary order; the
+aligned `reading` is サキ. The second item shows the keep rule: 融資管理 is a headword, but 融資 is kept,
+so the dictionary cuts only 管理部, and 融資管理 is reported under `longer`.
 
 ## 3. Errors
 

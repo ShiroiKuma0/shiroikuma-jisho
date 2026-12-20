@@ -1,7 +1,7 @@
 name: shiroikumanojisho
 description: A full-featured immersion language learning suite for mobile.
 publish_to: 'none'
-version: 1.9.0+003
+version: 1.10.0+002
 environment:
   sdk: ">=3.12.0 <4.0.0"
   flutter: "^3.44.0"
@@ -245,4 +245,9 @@ flutter:
       fonts:
         - asset: assets/fonts/NotoSansJP-Regular.otf
         - asset: assets/fonts/NotoSansJP-Bold.otf
+          weight: 700
+    # Minchō, for the big kanji of the entry page and the kanji page.
+    - family: NotoSerifJP
+      fonts:
+        - asset: assets/fonts/NotoSerifJP-Bold.otf
           weight: 700

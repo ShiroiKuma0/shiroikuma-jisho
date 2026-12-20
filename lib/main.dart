@@ -402,7 +402,8 @@ Future<void> automationDataMain() async {
 /// [LookupEngine] and kept running between batches — no UI, no
 /// [runApp]. The AppModel is brought up once; Java then calls
 /// `describe` and `lookup` on the channel for as long as the engine
-/// lives, and destroys it after a quiet minute.
+/// lives (and `segment`, the compound cutter of [JishoSegment]), and
+/// destroys it after a quiet minute.
 @pragma('vm:entry-point')
 Future<void> jishoLookupMain() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -423,6 +424,10 @@ Future<void> jishoLookupMain() async {
         case 'lookup':
           final answer =
               await JishoLookup.lookup(appModel, call.arguments as String);
+          return 'OK:${jsonEncode(answer)}';
+        case 'segment':
+          final answer =
+              JishoSegment.segment(appModel, call.arguments as String);
           return 'OK:${jsonEncode(answer)}';
       }
       return 'ERROR:unknown method: ${call.method}';
@@ -876,8 +881,9 @@ class _JidoujishoAppState extends ConsumerState<JidoujishoApp>
   /// [languageCode] ("ja") searches in that language for this visit only,
   /// via [AppModel.dictionaryLanguage]; the app's own target language, and
   /// with it the book underneath, is never switched. Null or unknown
-  /// searches in the target language. An empty [query] opens the search
-  /// dialog instead.
+  /// searches in the target language. It opens on the home dictionary
+  /// screen ([AppModel.openExternalDictionarySearch]); an empty [query]
+  /// opens it ready to type.
   void openExternalDictionary({
     required String query,
     required bool isColdStart,
@@ -895,11 +901,7 @@ class _JidoujishoAppState extends ConsumerState<JidoujishoApp>
     await appModel.setDictionaryLanguageOverride(language);
     if (kLookupTrace) lookupTrace('override set, pushing route');
     try {
-      await appModel.openRecursiveDictionarySearch(
-        searchTerm: query,
-        killOnPop: true,
-        openSearchDialog: true,
-      );
+      await appModel.openExternalDictionarySearch(searchTerm: query);
     } finally {
       await appModel.setDictionaryLanguageOverride(previousOverride);
     }

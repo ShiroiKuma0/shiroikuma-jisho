@@ -54,6 +54,8 @@ class JishoLookup {
       'version_name': appModel.packageInfo.version,
       'version_code': int.tryParse(appModel.packageInfo.buildNumber),
       'max_items': maximumItems,
+      'methods': const ['describe', 'lookup', 'segment'],
+      'segment_version': JishoSegment.segmentVersion,
       'japanese_installed': _japanese(appModel) != null,
       'examples_installed': appModel.database.exampleSentences.countSync() > 0,
       'dictionaries': [

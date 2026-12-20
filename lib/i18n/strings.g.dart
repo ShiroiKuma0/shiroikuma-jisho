@@ -4,9 +4,9 @@
 /// To regenerate, run: `dart run slang`
 ///
 /// Locales: 2
-/// Strings: 2414 (1207 per locale)
+/// Strings: 2440 (1220 per locale)
 ///
-/// Built on 2026-12-14 at 23:33 UTC
+/// Built on 2026-12-20 at 02:59 UTC
 
 // coverage:ignore-file
 // ignore_for_file: type=lint
@@ -1353,6 +1353,19 @@ class Translations implements BaseTranslations<AppLocale, Translations> {
 	String get about_licence => 'Licence';
 	String get about_source => 'Source code on GitHub';
 	String get about_no_browser => 'No browser is installed.';
+	String get entry_meanings => 'Meanings';
+	String get entry_conjugation => 'Conjugation';
+	String get entry_examples => 'Examples';
+	String get entry_kanji => 'Kanji';
+	String get entry_related => 'Related words';
+	String entry_begins({required Object term}) => 'Begins with ${term}';
+	String entry_contains({required Object term}) => 'Contains ${term}';
+	String entry_same_reading({required Object reading}) => 'Same reading (${reading})';
+	String get entry_none => 'None';
+	String entry_strokes({required Object n}) => '${n} strokes';
+	String get entry_open => 'Open the full entry';
+	String get entry_frequency => 'Frequency';
+	String get entry_no_lists => 'No word lists yet.';
 }
 
 // Path: retrying_in
@@ -2612,6 +2625,19 @@ class _StringsJa extends Translations {
 	@override String get about_licence => 'ライセンス';
 	@override String get about_source => 'GitHub のソースコード';
 	@override String get about_no_browser => 'ブラウザーがインストールされていません。';
+	@override String get entry_meanings => '意味';
+	@override String get entry_conjugation => '活用';
+	@override String get entry_examples => '例文';
+	@override String get entry_kanji => '漢字';
+	@override String get entry_related => '関連語';
+	@override String entry_begins({required Object term}) => '「${term}」で始まる';
+	@override String entry_contains({required Object term}) => '「${term}」を含む';
+	@override String entry_same_reading({required Object reading}) => '同じ読み（${reading}）';
+	@override String get entry_none => 'なし';
+	@override String entry_strokes({required Object n}) => '${n}画';
+	@override String get entry_open => '項目の詳細を開く';
+	@override String get entry_frequency => '頻度';
+	@override String get entry_no_lists => '単語帳はまだありません。';
 }
 
 // Path: retrying_in
@@ -3857,6 +3883,19 @@ extension on Translations {
 			case 'about_licence': return 'Licence';
 			case 'about_source': return 'Source code on GitHub';
 			case 'about_no_browser': return 'No browser is installed.';
+			case 'entry_meanings': return 'Meanings';
+			case 'entry_conjugation': return 'Conjugation';
+			case 'entry_examples': return 'Examples';
+			case 'entry_kanji': return 'Kanji';
+			case 'entry_related': return 'Related words';
+			case 'entry_begins': return ({required Object term}) => 'Begins with ${term}';
+			case 'entry_contains': return ({required Object term}) => 'Contains ${term}';
+			case 'entry_same_reading': return ({required Object reading}) => 'Same reading (${reading})';
+			case 'entry_none': return 'None';
+			case 'entry_strokes': return ({required Object n}) => '${n} strokes';
+			case 'entry_open': return 'Open the full entry';
+			case 'entry_frequency': return 'Frequency';
+			case 'entry_no_lists': return 'No word lists yet.';
 			default: return null;
 		}
 	}
@@ -5076,6 +5115,19 @@ extension on _StringsJa {
 			case 'about_licence': return 'ライセンス';
 			case 'about_source': return 'GitHub のソースコード';
 			case 'about_no_browser': return 'ブラウザーがインストールされていません。';
+			case 'entry_meanings': return '意味';
+			case 'entry_conjugation': return '活用';
+			case 'entry_examples': return '例文';
+			case 'entry_kanji': return '漢字';
+			case 'entry_related': return '関連語';
+			case 'entry_begins': return ({required Object term}) => '「${term}」で始まる';
+			case 'entry_contains': return ({required Object term}) => '「${term}」を含む';
+			case 'entry_same_reading': return ({required Object reading}) => '同じ読み（${reading}）';
+			case 'entry_none': return 'なし';
+			case 'entry_strokes': return ({required Object n}) => '${n}画';
+			case 'entry_open': return '項目の詳細を開く';
+			case 'entry_frequency': return '頻度';
+			case 'entry_no_lists': return '単語帳はまだありません。';
 			default: return null;
 		}
 	}

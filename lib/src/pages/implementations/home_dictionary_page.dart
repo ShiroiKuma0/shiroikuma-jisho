@@ -9,10 +9,25 @@ import 'package:shiroikumanojisho/media.dart';
 import 'package:shiroikumanojisho/pages.dart';
 import 'package:shiroikumanojisho/utils.dart';
 
-/// The body content for the Dictionary tab in the main menu.
+/// The body content for the Dictionary tab in the main menu — and, with
+/// [external], the page a lookup from another app opens on
+/// ([AppModel.openExternalDictionarySearch]): the same search box, mode
+/// chips and results, filled with the word and searched.
 class HomeDictionaryPage extends BaseTabPage {
   /// Create an instance of this page.
-  const HomeDictionaryPage({super.key});
+  const HomeDictionaryPage({
+    super.key,
+    this.external = false,
+    this.initialQuery = '',
+  });
+
+  /// Opened for a lookup from another app: a search box of its own (the
+  /// home tab's stays as it was), open but not focused — the keyboard
+  /// comes up only on a tap in it — and Back leaves for that app.
+  final bool external;
+
+  /// The word to search at once, with [external].
+  final String initialQuery;
 
   @override
   BaseTabPageState<BaseTabPage> createState() => _HomeDictionaryPageState();
@@ -32,10 +47,40 @@ class _HomeDictionaryPageState<T extends BaseTabPage> extends BaseTabPageState {
 
   bool _lastOpenedState = false;
 
+  HomeDictionaryPage get _page => widget as HomeDictionaryPage;
+
+  /// Whether this is the page of a lookup from another app.
+  bool get _external => _page.external;
+
+  /// The search box's controller: the tab's own, or a separate one for
+  /// the page of a lookup from another app, so the tab underneath keeps
+  /// its query.
+  late final FloatingSearchBarController _bar = _external
+      ? FloatingSearchBarController()
+      : mediaType.floatingSearchBarController;
+
   @override
   void initState() {
     super.initState();
     appModelNoUpdate.dictionarySearchAgainNotifier.addListener(searchAgain);
+    if (_external) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) {
+          return;
+        }
+        final String query = _page.initialQuery.trim();
+        _bar.query = query;
+        if (query.isEmpty) {
+          // Opened to type a word (the 日本語辞書 icon): the keyboard is
+          // what was asked for.
+          _bar.open();
+        } else {
+          _bar.openWithoutFocus();
+          search(query);
+        }
+      });
+      return;
+    }
     appModelNoUpdate.dictionaryEntriesNotifier.addListener(() {
       if (mediaType.floatingSearchBarController.isClosed) {
         if (!appModel.isMediaOpen &&
@@ -52,6 +97,7 @@ class _HomeDictionaryPageState<T extends BaseTabPage> extends BaseTabPageState {
 
   @override
   void dispose() {
+    appModelNoUpdate.dictionarySearchAgainNotifier.removeListener(searchAgain);
     _searching.dispose();
     super.dispose();
   }
@@ -62,7 +108,12 @@ class _HomeDictionaryPageState<T extends BaseTabPage> extends BaseTabPageState {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        if (shouldPlaceholderBeShown)
+        // The page of a lookup from another app shows only its search:
+        // the history list's scroll controller is the tab's, and one
+        // controller cannot drive two lists.
+        if (_external)
+          const SizedBox.shrink()
+        else if (shouldPlaceholderBeShown)
           buildPlaceholder()
         else
           buildDictionaryHistory(),
@@ -108,7 +159,8 @@ class _HomeDictionaryPageState<T extends BaseTabPage> extends BaseTabPageState {
     return FloatingSearchBar(
       isScrollControlled: true,
       hint: t.search_ellipsis,
-      controller: mediaType.floatingSearchBarController,
+      controller: _bar,
+      closeOnBack: !_external,
       builder: buildFloatingSearchBody,
       borderRadius: appModel.isDarkMode
           ? BorderRadius.circular(8)
@@ -133,7 +185,10 @@ class _HomeDictionaryPageState<T extends BaseTabPage> extends BaseTabPageState {
       onQueryChanged: onQueryChanged,
       onSubmitted: search,
       debounceDelay: Duration(milliseconds: appModel.searchDebounceDelay),
-      leadingActions: [buildDictionaryButton(), buildBackButton()],
+      leadingActions: [
+        buildDictionaryButton(),
+        if (_external) buildLeaveButton() else buildBackButton(),
+      ],
       actions: [
         buildWordListsButton(),
         buildDictionarySettingsButton(),
@@ -146,8 +201,14 @@ class _HomeDictionaryPageState<T extends BaseTabPage> extends BaseTabPageState {
 
   @override
   void onFocusChanged({required bool focused}) async {
-    if (mediaType.floatingSearchBarController.isOpen != _lastOpenedState) {
-      _lastOpenedState = mediaType.floatingSearchBarController.isOpen;
+    // The page of a lookup from another app is its search alone: closed,
+    // it would be an empty bar over nothing. Reopen it, keyboard down.
+    if (_external && !focused && !_bar.isOpen) {
+      _bar.openWithoutFocus();
+      return;
+    }
+    if (_bar.isOpen != _lastOpenedState) {
+      _lastOpenedState = _bar.isOpen;
       if (!_lastOpenedState) {
         setState(() {});
       }
@@ -156,7 +217,7 @@ class _HomeDictionaryPageState<T extends BaseTabPage> extends BaseTabPageState {
 
   void searchAgain() {
     _result = null;
-    search(mediaType.floatingSearchBarController.query);
+    search(_bar.query);
   }
 
   Duration get historyDelay => const Duration(milliseconds: 500);
@@ -183,7 +244,7 @@ class _HomeDictionaryPageState<T extends BaseTabPage> extends BaseTabPageState {
   /// the final query is searched — the intermediate ones never are.
   ({String query, int? overrideMaximumTerms})? _pendingSearch;
 
-  String get _currentQuery => mediaType.floatingSearchBarController.query;
+  String get _currentQuery => _bar.query;
 
   void search(String query, {int? overrideMaximumTerms}) async {
     if (lastQuery == query && overrideMaximumTerms == null) {
@@ -285,6 +346,20 @@ class _HomeDictionaryPageState<T extends BaseTabPage> extends BaseTabPageState {
     );
   }
 
+  /// On the page of a lookup from another app: back to that app, as
+  /// system Back does.
+  Widget buildLeaveButton() {
+    return FloatingSearchBarAction(
+      showIfOpened: true,
+      child: JidoujishoIconButton(
+        size: textTheme.titleLarge?.fontSize,
+        tooltip: t.back,
+        icon: Icons.arrow_back,
+        onTap: appModel.leaveExternalDictionary,
+      ),
+    );
+  }
+
   Widget buildClearButton() {
     return FloatingSearchBarAction(
       child: JidoujishoIconButton(
@@ -361,7 +436,7 @@ class _HomeDictionaryPageState<T extends BaseTabPage> extends BaseTabPageState {
   /// query. A word looked up from there opens on top of it and leaves
   /// this page's search as it was.
   Future<void> openKanjiFinder({required bool radicalsOpen}) {
-    final controller = mediaType.floatingSearchBarController;
+    final controller = _bar;
     return KanjiFinderPage.open(
       context,
       radicalsOpen: radicalsOpen,
@@ -618,7 +693,7 @@ class _HomeDictionaryPageState<T extends BaseTabPage> extends BaseTabPageState {
 
   /// Put [word] in the search bar and search it.
   void searchWord(String word) {
-    mediaType.floatingSearchBarController.query = word;
+    _bar.query = word;
     search(word);
   }
 
@@ -724,7 +799,7 @@ class _HomeDictionaryPageState<T extends BaseTabPage> extends BaseTabPageState {
             appModel.clearSearchHistory(
               historyKey: DictionaryMediaType.instance.uniqueKey,
             );
-            mediaType.floatingSearchBarController.clear();
+            _bar.clear();
 
             setState(() {});
             Navigator.pop(context);
@@ -774,7 +849,7 @@ class _HomeDictionaryPageState<T extends BaseTabPage> extends BaseTabPageState {
     if (appModel.dictionaries.isEmpty) {
       return buildImportDictionariesPlaceholderMessage();
     }
-    if (mediaType.floatingSearchBarController.query.isEmpty) {
+    if (_bar.query.isEmpty) {
       if (appModel.getSearchHistory(historyKey: mediaType.uniqueKey).isEmpty) {
         return buildUnderSearchTools(buildEnterSearchTermPlaceholderMessage());
       } else {
@@ -783,7 +858,7 @@ class _HomeDictionaryPageState<T extends BaseTabPage> extends BaseTabPageState {
             uniqueKey: mediaType.uniqueKey,
             onSearchTermSelect: (searchTerm) {
               setState(() {
-                mediaType.floatingSearchBarController.query = searchTerm;
+                _bar.query = searchTerm;
                 search(searchTerm);
                 FocusManager.instance.primaryFocus?.unfocus();
               });
@@ -836,7 +911,7 @@ class _HomeDictionaryPageState<T extends BaseTabPage> extends BaseTabPageState {
                 ? null
                 : () async {
                     search(
-                      mediaType.floatingSearchBarController.query,
+                      _bar.query,
                       overrideMaximumTerms:
                           _result!.headingIds.length + appModel.maximumTerms,
                     );

@@ -42,6 +42,7 @@ public class LookupProvider extends ContentProvider {
 
     static final String METHOD_DESCRIBE = "describe";
     static final String METHOD_LOOKUP = "lookup";
+    static final String METHOD_SEGMENT = "segment";
 
     static final String KEY_RESULT = "result";
     static final String KEY_FD = "fd";
@@ -77,8 +78,8 @@ public class LookupProvider extends ContentProvider {
                 return result(LookupEngine.call(context, "describe", null,
                     DESCRIBE_TIMEOUT_MS));
             }
-            if (METHOD_LOOKUP.equals(method)) {
-                return lookup(context, extras);
+            if (METHOD_LOOKUP.equals(method) || METHOD_SEGMENT.equals(method)) {
+                return answerIntoFile(context, method, extras);
             }
             return result("ERROR:unknown method: " + method);
         } catch (Throwable t) {
@@ -87,7 +88,11 @@ public class LookupProvider extends ContentProvider {
         }
     }
 
-    private Bundle lookup(Context context, Bundle extras) {
+    /**
+     * {@code lookup} and {@code segment}: the request in the extras, the
+     * answer written into the caller's descriptor.
+     */
+    private Bundle answerIntoFile(Context context, String method, Bundle extras) {
         if (extras == null) {
             return result("ERROR:no request");
         }
@@ -108,7 +113,7 @@ public class LookupProvider extends ContentProvider {
             PowerManager.PARTIAL_WAKE_LOCK, "shiroikuma.jisho:lookup");
         wake.acquire(LOOKUP_TIMEOUT_MS + LookupEngine.STARTUP_TIMEOUT_MS);
         try {
-            String answer = LookupEngine.call(context, "lookup", request,
+            String answer = LookupEngine.call(context, method, request,
                 LOOKUP_TIMEOUT_MS);
             if (!answer.startsWith("OK:")) {
                 return result(answer);

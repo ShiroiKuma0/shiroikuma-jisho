@@ -37,6 +37,7 @@ class FloatingSearchAppBar extends ImplicitlyAnimatedWidget {
     this.automaticallyImplyDrawerHamburger = true,
     this.hideKeyboardOnDownScroll = false,
     this.automaticallyImplyBackButton = true,
+    this.closeOnBack = true,
     this.progress = 0.0,
     this.transitionDuration = const Duration(milliseconds: 500),
     this.transitionCurve = Curves.easeOut,
@@ -136,6 +137,9 @@ class FloatingSearchAppBar extends ImplicitlyAnimatedWidget {
 
   /// {@macro floating_search_bar.automaticallyImplyBackButton}
   final bool automaticallyImplyBackButton;
+
+  /// LOCAL PATCH (shiroikuma-jisho): see [FloatingSearchBar.closeOnBack].
+  final bool closeOnBack;
 
   /// Hides the keyboard a [Scrollable] inside the [body] was scrolled and
   /// shows it again when the user scrolls to the top.
@@ -302,11 +306,20 @@ class FloatingSearchAppBarState extends ImplicitlyAnimatedWidgetState<
 
   bool _isOpen = false;
   bool get isOpen => _isOpen;
+
+  /// LOCAL PATCH (shiroikuma-jisho): set by [openWithoutFocus] for the
+  /// one opening that must not raise the keyboard.
+  bool _openQuietly = false;
+
   set isOpen(bool value) {
     if (value) {
+      final bool quietly = _openQuietly;
+      _openQuietly = false;
       () async {
         await controller.forward();
-        focus();
+        if (!quietly) {
+          focus();
+        }
       }();
     } else {
       unfocus();
@@ -369,6 +382,14 @@ class FloatingSearchAppBarState extends ImplicitlyAnimatedWidgetState<
 
   void open() => isOpen = true;
   void close() => isOpen = false;
+
+  /// LOCAL PATCH (shiroikuma-jisho): open without focusing the input, so
+  /// the keyboard stays down until the field is tapped — for a lookup
+  /// that arrives from another app.
+  void openWithoutFocus() {
+    _openQuietly = true;
+    isOpen = true;
+  }
 
   void focus() {
     _wasUnfocusedOnScroll = false;
@@ -510,7 +531,7 @@ class FloatingSearchAppBarState extends ImplicitlyAnimatedWidgetState<
         ),
       ),
     );
-    return isAvailableSwipeBack
+    return isAvailableSwipeBack || !widget.closeOnBack
         ? _getBarWidget(bar)
         : WillPopScope(
             onWillPop: () async {

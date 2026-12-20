@@ -7,6 +7,49 @@ and, where a release contains a new upstream base, `### Upstream jidoujisho <ver
 releases the top section is `## Unreleased`. Sections up to 1.6.0+042 keep the older
 Keep-a-Changelog form in which they were written.
 
+## Unreleased
+
+### 白い熊 辞書
+
+- **The search term at the top of the dictionary is edited in place.**
+  A tap on the term turns it into a text field holding it, the cursor at
+  the end and the keyboard up — so a word that came from another app or a
+  text selection can be cut or extended without retyping it. Enter or the
+  keyboard’s search key searches; Back or a tap elsewhere leaves it as it
+  was. The magnifying glass does the same, in place of the search dialog.
+  The keyboard still never comes up by itself on a lookup.
+- **The full entry page.** A tap anywhere on a result card that does
+  nothing else — the translation, the white space, the headword line
+  outside a kanji — opens everything about that entry on one page: the
+  meanings of every dictionary at once, the conjugation, all example
+  sentences, each kanji with its meanings, readings and stroke count,
+  related words (beginning with the word, containing it, read the same)
+  and the word lists, where a tap puts the word on a list or takes it
+  off. Each kanji stands in a box of its own, drawn as tall as its
+  lines, in Minchō (Noto Serif JP, now part of the app; the big kanji
+  of the kanji page too), unless a heading font is set. The page appears
+  at once: the meanings follow one dictionary a frame, and related words
+  are found in the background, a spinner standing where their count will
+  be. A tapped card flashes, and a tapped related word shows a spinner
+  until its page opens. A row of chips at the top, one per section with its icon, stays
+  in view and jumps to a section; a held chip is dragged to reorder the sections,
+  with a short vibration when it is ready to move. Each section folds on
+  a tap on its heading; order and fold state are remembered. A “›” on
+  the card says that it opens. Kanji, buttons, chips and Japanese words
+  inside a meaning keep their own tap.
+- **A word sent from another app opens on the full dictionary screen.**
+  A tap on a word in 自由作業盤, a text selection or the 日本語辞書 icon now
+  opens the same screen as the dictionary tab — the search box filled
+  with the word, the search-mode chips and tools, the results — instead
+  of the bare result page. The keyboard stays down until the box is
+  tapped; Back returns straight to the app the word came from, and the
+  dictionary tab keeps its own search as it was.
+- **自由作業盤 can ask 辞書 to cut a compound into its words.** The
+  lookup door has a new method, `segment`: 白い熊’s own phrases are kept
+  whole first, and the rest is cut into the words the dictionaries hold
+  (破綻懸念先 → 破綻 | 懸念 | 先), each with its own reading, chosen so that
+  the pieces read as the whole (先 is さき there, not せん).
+
 ## 1.9.0+003 — 2026-12-15
 
 ### 白い熊 辞書

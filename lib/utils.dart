@@ -36,6 +36,7 @@ export 'src/utils/player/playback_mode.dart';
 
 export 'src/utils/misc/example_sentences.dart';
 export 'src/utils/misc/jisho_lookup.dart';
+export 'src/utils/misc/jisho_segment.dart';
 export 'src/utils/misc/word_lists.dart';
 export 'src/utils/misc/screen_trail.dart';
 export 'src/utils/misc/hold_tick.dart';
