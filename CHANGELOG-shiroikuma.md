@@ -7,6 +7,26 @@ and, where a release contains a new upstream base, `### Upstream jidoujisho <ver
 releases the top section is `## Unreleased`. Sections up to 1.6.0+042 keep the older
 Keep-a-Changelog form in which they were written.
 
+## 1.10.1+000 — 2026-12-29
+
+### 白い熊 辞書
+
+- **A screenshot of an entry knows which entry it shows.** 白い熊 自由作業盤
+  asks 辞書 at the moment of a screenshot (the automation method
+  “`screen_state`”) and is told the headword, its reading, whether it is
+  a word or a Kanji, and — for a word looked up from a sentence of a
+  book, video or page open in 辞書 — that sentence and the title of its
+  source. Only the full entry page and the Kanji page answer; a search
+  list or a dialog over an entry does not.
+- **A link opens one entry again**:
+  “`shiroikuma-jisho://entry?term=…&reading=…&kind=word|kanji&language=ja`”,
+  also from a cold start. An entry that no dictionary has any more opens
+  the search for the word. Back and the close button return to the app
+  the link came from.
+- The close button of the entry page and of the Kanji page, in a look-up
+  that came from another app, returns to that app instead of uncovering
+  what 辞書 had open underneath.
+
 ## 1.10.0+002 — 2026-12-20
 
 ### 白い熊 辞書
