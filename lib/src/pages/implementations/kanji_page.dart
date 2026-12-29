@@ -29,6 +29,32 @@ class KanjiPage extends ConsumerWidget {
     return ScreenTrail.push<void>(Navigator.of(context), create);
   }
 
+  /// The reading a kanji is named by: its first on'yomi, else its first
+  /// kun'yomi without the marks of okurigana and affixes (た.べる, -ど).
+  static String mainReading(DictionaryKanji kanji) {
+    final String first =
+        kanji.onyomi.firstOrNull ?? kanji.kunyomi.firstOrNull ?? '';
+    return first.replaceAll(RegExp(r'[.\-‐－・]'), '').trim();
+  }
+
+  /// Whether a visible kanji dictionary has [character].
+  static bool has(AppModel appModel, String character) {
+    final Map<int, Dictionary> dictionaries = {
+      for (final d in appModel.dictionaries) d.id: d,
+    };
+    return appModel.database.dictionaryKanjis
+        .where()
+        .characterEqualTo(character)
+        .findAllSync()
+        .any(
+          (k) =>
+              dictionaries[k.dictionaryId] != null &&
+              !dictionaries[k.dictionaryId]!.isHidden(
+                appModel.dictionaryLanguage,
+              ),
+        );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppModel appModel = ref.watch(appProvider);
@@ -108,7 +134,12 @@ class KanjiPage extends ConsumerWidget {
       if (main?.stat('skip') != null) 'SKIP ${main!.stat('skip')}',
     ];
 
-    return Scaffold(
+    return ScreenEntryMark(
+      term: character,
+      reading: main == null ? '' : mainReading(main),
+      kind: 'kanji',
+      language: appModel.dictionaryLanguage.languageCode,
+      child: Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         leadingWidth: 96,
@@ -129,7 +160,7 @@ class KanjiPage extends ConsumerWidget {
           IconButton(
             tooltip: t.trail_close,
             icon: const Icon(Icons.close),
-            onPressed: () => ScreenTrail.closeAll(context),
+            onPressed: () => appModel.closeLookupChain(context),
           ),
         ],
       ),
@@ -254,6 +285,7 @@ class KanjiPage extends ConsumerWidget {
           ],
         ),
       ),
+    ),
     );
   }
 

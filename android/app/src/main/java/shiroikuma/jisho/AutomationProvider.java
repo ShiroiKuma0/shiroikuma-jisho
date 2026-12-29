@@ -115,6 +115,14 @@ public class AutomationProvider extends ContentProvider {
             if (refusal != null) {
                 return fail(refusal);
             }
+            // What is on the screen, for a screenshot (ScreenState). The
+            // caller is pinned as for every method; the export switch
+            // and token below guard 白い熊's data, and this moves none
+            // (the look-up door stands outside them for the same
+            // reason).
+            if (ScreenState.METHOD.equals(method)) {
+                return ScreenState.call();
+            }
             // Then this app's own switches — a token is ignored unless
             // this app asks for one (see AutomationPrefs#refuse).
             String gated = AutomationPrefs.refuse(context,
@@ -181,6 +189,8 @@ public class AutomationProvider extends ContentProvider {
             + "\"format\":" + FORMAT + ","
             + "\"min_format_readable\":" + MIN_FORMAT_READABLE + ","
             + "\"requires_launch_first\":false,"
+            + "\"methods\":[\"describe\",\"export\",\"import\","
+            + "\"cancel\",\"screen_state\"],"
             + "\"contains\":[" + contains + "]}";
     }
 

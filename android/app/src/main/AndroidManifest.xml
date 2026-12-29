@@ -138,6 +138,20 @@
                 <data android:mimeType="text/plain"/>
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
+            <!-- A link that opens one entry again:
+                 shiroikuma-jisho://entry?term=…&reading=…&kind=word|kanji&language=ja
+                 — the "url" of the screen_state automation method, kept
+                 by 自由作業盤 with a screenshot and opened by 書類管理 as
+                 Intent(ACTION_VIEW, uri).setPackage(this app). A filter
+                 of its own: merged into the media filter above, its
+                 scheme would be tied to that filter's MIME types.
+                 Contract: docs/sister-app-contract-jisho-screen-state.md. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="shiroikuma-jisho" android:host="entry"/>
+            </intent-filter>
         </activity>
         <!-- 日本語辞書: a second launcher icon and text-selection entry
              that open the dictionary in Japanese. A no-display trampoline

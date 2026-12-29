@@ -104,6 +104,7 @@ public class MainActivity extends AudioServiceActivity {
     protected void onStart() {
         lookupTrace("onStart");
         super.onStart();
+        ScreenState.setVisible(true);
     }
 
     @Override
@@ -122,6 +123,7 @@ public class MainActivity extends AudioServiceActivity {
     @Override
     protected void onStop() {
         lookupTrace("onStop");
+        ScreenState.setVisible(false);
         super.onStop();
     }
 
@@ -272,6 +274,10 @@ public class MainActivity extends AudioServiceActivity {
     @Override
     public void configureFlutterEngine(@NonNull FlutterEngine flutterEngine) {
         super.configureFlutterEngine(flutterEngine);
+
+        // Which entry is on the screen, for the screen_state automation
+        // method: the provider asks the Dart side through this engine.
+        ScreenState.attach(flutterEngine);
 
         // Rasterises scanned PDFs to page JPEGs for the OCR importer.
         new PdfRendererBridge().register(flutterEngine);
@@ -611,6 +617,7 @@ public class MainActivity extends AudioServiceActivity {
 
     @Override
     protected void onDestroy() {
+        ScreenState.detach();
         if (playbackReceiver != null) {
             try { unregisterReceiver(playbackReceiver); }
             catch (Exception ignored) {}

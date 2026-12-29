@@ -4560,6 +4560,63 @@ class AppModel with ChangeNotifier {
     }
   }
 
+  /// Open one entry page — a word's or a kanji's, built by [builder] —
+  /// for a link from another app (`shiroikuma-jisho://entry?…`, see
+  /// docs/sister-app-contract-jisho-screen-state.md), on top of whatever
+  /// the app has open. Back and the close button return to the calling
+  /// app, as on [openExternalDictionarySearch].
+  Future<void> openExternalEntry({required WidgetBuilder builder}) async {
+    _currentMediaPauseController.add(null);
+
+    final Route<void> route = TrailInstantRoute<void>(
+      settings: const RouteSettings(name: 'external_entry'),
+      builder: (context) => PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) {
+            leaveExternalDictionary();
+          }
+        },
+        child: Theme(
+          data: withDictionaryLanguage(this, Theme.of(context)),
+          child: Builder(builder: builder),
+        ),
+      ),
+    );
+    route.popped.then((_) => refreshDictionaryHistory());
+
+    final Route<dynamic>? previousExternalRoute = _externalDictionaryRoute;
+    _externalDictionaryRoute = route;
+    try {
+      await ScreenTrail.push<void>(_navigatorKey.currentState!, () => route);
+    } finally {
+      _externalDictionaryRoute = previousExternalRoute;
+    }
+  }
+
+  /// The close button of an entry page: every screen of the look-up
+  /// chain at once. A chain that began outside the app returns to that
+  /// app ([leaveExternalDictionary]) instead of uncovering what this app
+  /// has open underneath.
+  void closeLookupChain(BuildContext context) {
+    if (isExternalDictionaryOpen) {
+      leaveExternalDictionary();
+    } else {
+      ScreenTrail.closeAll(context);
+    }
+  }
+
+  /// The sentence a word is being looked up from and the title of the
+  /// book, video or page it stands in — both empty when the look-up did
+  /// not start from a sentence of an open source, or came from another
+  /// app (whose text is not a sentence this app knows).
+  (String, String) lookupSentence() {
+    if (!isMediaOpen || isExternalDictionaryOpen) return ('', '');
+    final String text = _currentMediaSource!.currentSentence.text.trim();
+    if (text.isEmpty) return ('', '');
+    return (text, getCurrentMediaItem()?.title.trim() ?? '');
+  }
+
   /// The dictionary route opened from outside the app (text selection,
   /// share, the 日本語辞書 icon), while it is open. Its lookup chain closes
   /// with [leaveExternalDictionary] rather than by popping back into

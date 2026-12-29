@@ -39,6 +39,7 @@ export 'src/utils/misc/jisho_lookup.dart';
 export 'src/utils/misc/jisho_segment.dart';
 export 'src/utils/misc/word_lists.dart';
 export 'src/utils/misc/screen_trail.dart';
+export 'src/utils/misc/screen_entry.dart';
 export 'src/utils/misc/hold_tick.dart';
 export 'src/utils/misc/kanji_strokes.dart';
 export 'src/utils/misc/jidoujisho_color.dart';

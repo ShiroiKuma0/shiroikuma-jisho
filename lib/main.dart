@@ -18,6 +18,7 @@ import 'package:uri_to_file/uri_to_file.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:youtube_explode_dart/youtube_explode_dart.dart';
 import 'package:shiroikumanojisho/creator.dart';
+import 'package:shiroikumanojisho/dictionary.dart';
 import 'package:shiroikumanojisho/language.dart';
 import 'package:shiroikumanojisho/media.dart';
 import 'package:shiroikumanojisho/models.dart';
@@ -727,6 +728,10 @@ class _JidoujishoAppState extends ConsumerState<JidoujishoApp>
         );
         return;
       case 'android.intent.action.VIEW':
+        if (ScreenEntry.isLink(intent.data)) {
+          openEntryLink(intent.data!, isColdStart: isInitial);
+          return;
+        }
         String? subtitleUrl = intent.extra?['subtitles_location'];
 
         if (subtitleUrl == null) {
@@ -908,6 +913,58 @@ class _JidoujishoAppState extends ConsumerState<JidoujishoApp>
 
     // A cold start has only a blank root under the dictionary; put the
     // home page there, so returning to the app later does not land on it.
+    if (isColdStart && !_isMainIntent && mounted) {
+      setState(() {
+        _isMainIntent = true;
+      });
+    }
+  }
+
+  /// Open the entry a link names — `shiroikuma-jisho://entry?term=…
+  /// &reading=…&kind=word|kanji&language=ja`, the `url` that the
+  /// `screen_state` method gave for it
+  /// (docs/sister-app-contract-jisho-screen-state.md). A word no
+  /// dictionary has any more, or a kanji without a kanji entry, opens the
+  /// search for the term instead. Language and Back behave as in
+  /// [openExternalDictionary].
+  void openEntryLink(String link, {required bool isColdStart}) async {
+    final Uri? uri = Uri.tryParse(link);
+    final String term = uri?.queryParameters['term']?.trim() ?? '';
+    if (uri == null || uri.host != 'entry' || term.isEmpty) {
+      return;
+    }
+    final String reading = uri.queryParameters['reading']?.trim() ?? '';
+    final bool kanji = uri.queryParameters['kind'] == 'kanji';
+    final String code = uri.queryParameters['language'] ?? '';
+    final Language? language = code.isEmpty
+        ? null
+        : appModel.languageForCode(code);
+
+    final Language? previousOverride = appModel.dictionaryLanguageOverride;
+    await appModel.setDictionaryLanguageOverride(language);
+    try {
+      WidgetBuilder? page;
+      if (kanji) {
+        if (KanjiPage.has(appModel, term)) {
+          page = (_) => KanjiPage(character: term);
+        }
+      } else {
+        final DictionaryHeading? heading =
+            await DictionaryEntryDetailPage.find(appModel, term, reading);
+        if (heading != null) {
+          page = (_) => DictionaryEntryDetailPage(heading: heading);
+        }
+      }
+      if (page != null) {
+        await appModel.openExternalEntry(builder: page);
+      } else {
+        await appModel.openExternalDictionarySearch(searchTerm: term);
+      }
+    } finally {
+      await appModel.setDictionaryLanguageOverride(previousOverride);
+    }
+
+    // As in [openExternalDictionary]: no blank root to come back to.
     if (isColdStart && !_isMainIntent && mounted) {
       setState(() {
         _isMainIntent = true;

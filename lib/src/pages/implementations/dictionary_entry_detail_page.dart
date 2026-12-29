@@ -198,7 +198,7 @@ class DictionaryEntryDetailPage extends ConsumerStatefulWidget {
     String term,
     String reading,
   ) async {
-    final DictionaryHeading? heading = await _find(appModel, term, reading);
+    final DictionaryHeading? heading = await find(appModel, term, reading);
     if (!context.mounted) return;
     if (heading == null) {
       await appModel.openRecursiveDictionarySearch(
@@ -212,7 +212,7 @@ class DictionaryEntryDetailPage extends ConsumerStatefulWidget {
 
   /// The heading of the word [term] read [reading] (any reading when
   /// empty); null when no dictionary has exactly that word.
-  static Future<DictionaryHeading?> _find(
+  static Future<DictionaryHeading?> find(
     AppModel appModel,
     String term,
     String reading,
@@ -271,6 +271,13 @@ class _DictionaryEntryDetailPageState
   late final List<String> _characters;
   late final List<DictionaryFrequency> _frequencies;
 
+  /// The language the entry was looked up in, and the sentence it was
+  /// opened from with the title of its source — read once, as the page
+  /// opens, for the screenshot answer ([ScreenEntryMark]).
+  late final String _language;
+  late final String _fromText;
+  late final String _fromTitle;
+
   DictionaryHeading get heading => widget.heading;
 
   void _prepare(AppModel appModel) {
@@ -324,7 +331,7 @@ class _DictionaryEntryDetailPageState
     if (_opening != null) return;
     setState(() => _opening = word.$1);
     final AppModel appModel = ref.read(appProvider);
-    final DictionaryHeading? found = await DictionaryEntryDetailPage._find(
+    final DictionaryHeading? found = await DictionaryEntryDetailPage.find(
       appModel,
       word.$1,
       word.$2,
@@ -352,6 +359,10 @@ class _DictionaryEntryDetailPageState
     ];
     _open = appModel.entryPageOpenSections;
     _prepare(appModel);
+    _language = appModel.dictionaryLanguage.languageCode;
+    final (String, String) from = appModel.lookupSentence();
+    _fromText = from.$1;
+    _fromTitle = from.$2;
     // After the first frame: the list of words containing the headword
     // is read from a file the first time.
     WidgetsBinding.instance.addPostFrameCallback((_) => _findRelated());
@@ -776,7 +787,15 @@ class _DictionaryEntryDetailPageState
       );
     }
 
-    return Scaffold(
+    return ScreenEntryMark(
+      term: heading.term,
+      reading: heading.reading,
+      kind: 'word',
+      language: _language,
+      fromText: _fromText,
+      fromTitle: _fromTitle,
+      fromApp: _fromText.isEmpty ? '' : 'shiroikuma.jisho',
+      child: Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         leadingWidth: 96,
@@ -797,7 +816,7 @@ class _DictionaryEntryDetailPageState
           IconButton(
             tooltip: t.trail_close,
             icon: const Icon(Icons.close),
-            onPressed: () => ScreenTrail.closeAll(context),
+            onPressed: () => appModel.closeLookupChain(context),
           ),
         ],
       ),
@@ -846,6 +865,7 @@ class _DictionaryEntryDetailPageState
           ),
         ],
       ),
+    ),
     );
   }
 
