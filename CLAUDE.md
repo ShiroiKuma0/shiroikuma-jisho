@@ -56,7 +56,7 @@ This is a single-developer fork; the build environment is fixed and the specific
 | Flutter SDK | dedicated checkout `~/git/flutter-3.44` (3.44.x, Dart 3.12) |
 | Why a second checkout | the machine-wide `~/git/flutter` stays at 3.13.5 for other projects (e.g. shiroikuma-jiyudoga) and cannot build this repo |
 
-Before every build session: `export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 && export PATH="$JAVA_HOME/bin:$HOME/git/flutter-3.44/bin:$PATH"`. The Gradle daemon caches the JDK it started under, so if a previous session ran with a different JDK, kill it first: `pkill -f '[G]radleDaemon' || true`. (Bracket the `[G]` so the pattern can't match — and kill — the non-interactive shell running the command itself; a literal `pkill -f GradleDaemon` self-terminates the build.)
+Before every build session: `export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 && export PATH="$JAVA_HOME/bin:$HOME/git/flutter-3.44/bin:$PATH"`. Gradle starts a fresh daemon by itself when the JDK differs; never stop daemons by name (`pkill`), because they are other chats’ builds. For a surely fresh JVM: `GRADLE_OPTS=-Dorg.gradle.daemon=false`.
 
 ### Build toolchain (project-pinned)
 
