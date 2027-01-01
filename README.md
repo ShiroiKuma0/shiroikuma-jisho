@@ -10,7 +10,7 @@ A fork of [arianneorpilla/jidoujisho](https://github.com/arianneorpilla/jidoujis
 
 Installs **side-by-side** with jidoujisho (app id `shiroikuma.jisho`).
 
-**📥 Latest release: [`1.10.1+000`](https://github.com/ShiroiKuma0/shiroikuma-jisho/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-jisho/releases)
+**📥 Latest release: [`1.11.0+000`](https://github.com/ShiroiKuma0/shiroikuma-jisho/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-jisho/releases)
 
 </div>
 
@@ -85,6 +85,11 @@ Tap a result and everything about the word opens together: the meanings of every
 
 ## 🔎 Search that finds what you half remember
 Under the search bar sits a row of **tool pills**, dragged into the order you like. The **kanji finder** finds a kanji by what is known of it — its parts, stroke count, school grade, JLPT level, a reading in kana or rōmaji, a word of its meaning, a SKIP code, all combined — and shows whole tables: Jōyō by grade, JLPT levels, the most frequent. **Search modes** match a query at the beginning, at the end, anywhere or exactly, with pattern signs (`人?的`, `#々`, `*的`) and full **regular expressions**, answered at once from an index built a single time. Type a kanji and part of a reading (然 ぜん), or a handful of kanji in any order, and get the words made of them. **Filters** narrow the results to common words, a word class, a pitch accent or one dictionary — in the kanji finder and the results alike they stand as one row of tokens, with a share bar and groups that fold out in place, chips you hold and carry to rearrange and pin. A kanji opened from the finder keeps its trail: back and forward walk between the finder, the kanji and the words looked up from it, and one ✕ returns to the search. The English search knows quoted phrases, exclusions and word beginnings; the **example search** reads the full text of the example sentences; and the **sentence splitter** turns a pasted sentence into words to tap.
+
+---
+
+## 🗃️ Its own file and share dialogs
+No system picker and no system share sheet: files, directories and shares go through **dialogs of the app's own**, in its own look. The **file dialog** shows rows, columns or picture tiles, remembers the directories used last, and searches everything below the open directory by name, by tags in the file names, or by regular expression. The **share dialog** lists every app as a pill in the order you drag them into; each pill can be renamed, given another icon or colour, or hidden — and a single chat or device inside another 白い熊 app can stand there as a pill of its own.
 
 ---
 

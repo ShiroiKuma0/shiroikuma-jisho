@@ -7,6 +7,19 @@ and, where a release contains a new upstream base, `### Upstream jidoujisho <ver
 releases the top section is `## Unreleased`. Sections up to 1.6.0+042 keep the older
 Keep-a-Changelog form in which they were written.
 
+## 1.11.0+000 — 2027-01-01
+
+### 白い熊 辞書
+
+- **File dialog.** Files and directories are chosen in the app’s own dialog instead of Android’s picker: dictionaries, books, videos, audio, subtitles, fonts, pictures, bundles, backups, settings files and the export directory. It shows the files as rows, in two columns or as tiles, sorts them, marks several at once, remembers the directories used last, and opens a typed path.
+- The file dialog **searches** the directory and everything below it by name, by tags, codes and years in the file names, and by regular expression, with filters that count what they would show.
+- A file saved from the book reader asks where it goes and what it is called, and warns before it replaces another.
+- The subtitles that match the playing video stand first when a subtitle file is chosen.
+- **Share dialog.** Everything the app shares goes through its own dialog: every app as a pill with its icon, in an order of your own (hold a pill and pull it), with a menu to move, hide and edit it.
+- Pills of the share dialog can have another name, icon, picture and colour, and a place inside another 白い熊 app, such as one chat, can be added as a pill of its own.
+- The UI settings have the sections “File dialog” (access to all files, tag list, colours) and “Share dialog” (arrangement, colours).
+- The access to all files is asked for with an explanation, in both languages, and only when the app was opened by hand.
+
 ## 1.10.1+000 — 2026-12-29
 
 ### 白い熊 辞書
