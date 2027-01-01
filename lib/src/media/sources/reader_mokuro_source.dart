@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:filesystem_picker/filesystem_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
@@ -222,8 +221,6 @@ class ReaderMokuroSource extends ReaderMediaSource {
       {required BuildContext context,
       required WidgetRef ref,
       required AppModel appModel}) async {
-    List<Directory> rootDirectories =
-        await appModel.getFilePickerDirectoriesForMediaType(mediaType);
 
     List<String> usedFiles = appModel
         .getMediaSourceHistory(mediaSource: this)
@@ -231,28 +228,16 @@ class ReaderMokuroSource extends ReaderMediaSource {
         .map((e) => e.replaceAll('file://', ''))
         .toList();
 
-    Iterable<String>? filePaths;
-    if (context.mounted) {
-      filePaths = await FilesystemPicker.open(
-        allowedExtensions: ['.html'],
-        context: context,
-        rootDirectories: rootDirectories,
-        fsType: FilesystemType.file,
-        title: '',
-        pickText: t.dialog_select,
-        cancelText: t.dialog_cancel,
-        themeData: Theme.of(context),
-        folderIconColor: Theme.of(context).colorScheme.primary,
-        usedFiles: usedFiles,
-        currentActiveFile: appModel.currentMediaItem?.mediaIdentifier,
-      );
-    }
-
-    if (filePaths == null || filePaths.isEmpty) {
+    final filePath = await FileChoice.open(
+      context,
+      what: t.fd_kind_mokuro,
+      endings: const {'html'},
+      start: appModel.getLastPickedDirectory(mediaType)?.path,
+      opened: usedFiles,
+    );
+    if (filePath == null) {
       return;
     }
-
-    String filePath = filePaths.first;
     String fileBasename = path.basename(filePath);
 
     String directory = path.dirname(filePath);

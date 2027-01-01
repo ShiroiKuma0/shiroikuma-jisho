@@ -1,8 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:shiroikumanojisho/utils.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:network_to_file_image/network_to_file_image.dart';
 import 'package:path_provider/path_provider.dart';
@@ -35,8 +35,12 @@ class PickImageEnhancement extends ImageEnhancement {
     required EnhancementTriggerCause cause,
   }) async {
     ImageExportField imageField = field as ImageExportField;
-    XFile? pickedFile =
-        await ImagePicker().pickImage(source: ImageSource.gallery);
+    final pickedFile = await FileChoice.open(
+      context,
+      what: t.fd_kind_picture,
+      endings: FileChoice.pictures,
+      pictures: true,
+    );
 
     if (pickedFile == null) {
       return;
@@ -55,7 +59,7 @@ class PickImageEnhancement extends ImageEnhancement {
     String imagePath = '${imageDir.path}/image';
     imageDir.createSync(recursive: true);
 
-    await pickedFile.saveTo(imagePath);
+    await File(pickedFile).copy(imagePath);
     File pickedImage = File(imagePath);
 
     await imageField.setImages(

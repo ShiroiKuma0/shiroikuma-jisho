@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:path/path.dart' as path;
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 // import 'package:google_fonts/google_fonts.dart';
@@ -7,7 +8,6 @@ import 'package:spaces/spaces.dart';
 // import 'package:shiroikumanojisho/language.dart';
 import 'package:shiroikumanojisho/pages.dart';
 import 'package:shiroikumanojisho/utils.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'dart:io';
 
@@ -604,18 +604,20 @@ class _SubtitleOptionsDialogPage
 
   /// Pick a font file with a built-in file picker.
   Future<bool> pickFontFile() async {
-    FilePickerResult? result = await FilePicker.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: ['ttf', 'otf'],
+    final picked = await FileChoice.open(
+      context,
+      what: t.fd_kind_font,
+      endings: FileChoice.fonts,
     );
-    if (result != null) {
-      File file = File(result.files.single.path ?? '');
+    if (picked != null) {
+      File file = File(picked);
+      final name = path.basename(picked).split('.').first;
       Directory appDirectory = await getApplicationDocumentsDirectory();
       String savedFilePath =
-          '${appDirectory.path}/${result.files.single.name.split('.').first}';
+          '${appDirectory.path}/$name';
       File newFile = File(savedFilePath);
       await newFile.writeAsBytes(await file.readAsBytes());
-      _fontNameController.text = result.files.single.name.split('.').first;
+      _fontNameController.text = name;
       var custom = FontLoader(_fontNameController.text);
 
       Uint8List bytes = await newFile.readAsBytes();

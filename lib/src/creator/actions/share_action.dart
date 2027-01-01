@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:shiroikumanojisho/utils.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:shiroikumanojisho/creator.dart';
 import 'package:shiroikumanojisho/models.dart';
 import 'package:shiroikumanojisho/dictionary.dart';
@@ -67,6 +67,6 @@ class ShareAction extends QuickAction {
 
     String shareText = buffer.toString();
 
-    SharePlus.instance.share(ShareParams(text: shareText));
+    await share(context, text: shareText);
   }
 }

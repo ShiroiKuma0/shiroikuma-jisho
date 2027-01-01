@@ -3,10 +3,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:shiroikumanojisho/utils.dart';
 import 'package:shiroikumanojisho/src/utils/components/pills.dart';
 import 'package:isar_community/isar.dart';
 import 'package:path/path.dart' as path;
-import 'package:share_plus/share_plus.dart';
 import 'package:shiroikumanojisho/dictionary.dart';
 import 'package:shiroikumanojisho/models.dart';
 import 'package:shiroikumanojisho/i18n/strings.g.dart';
@@ -219,10 +219,11 @@ class _StorageBenchmarkDialogState extends State<StorageBenchmarkDialog> {
         ),
         TextButton(
           onPressed: () {
-            SharePlus.instance.share(ShareParams(
+            share(
+              context,
               text: fullText.toString(),
-              subject: 'jidoujisho2 storage report',
-            ));
+              subject: '白い熊 辞書: storage report',
+            );
           },
           child: Text(t.share),
         ),

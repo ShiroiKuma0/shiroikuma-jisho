@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:shiroikumanojisho/utils.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
@@ -33,15 +33,17 @@ class PickAudioEnhancement extends AudioEnhancement {
     required EnhancementTriggerCause cause,
   }) async {
     AudioExportField audioField = field as AudioExportField;
-    FilePickerResult? pickedFile = await FilePicker.pickFiles(
-      type: FileType.audio,
+    final pickedFile = await FileChoice.open(
+      context,
+      what: t.fd_kind_audio,
+      endings: FileChoice.audio,
     );
 
     if (pickedFile == null) {
       return;
     }
 
-    File file = File(pickedFile.files.single.path!);
+    File file = File(pickedFile);
 
     Directory appDirDoc = await getApplicationSupportDirectory();
     String pickAudioPath = '${appDirDoc.path}/audioRecorder';

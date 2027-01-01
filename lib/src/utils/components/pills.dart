@@ -220,6 +220,7 @@ class PillDialog extends AlertDialog {
           'NOT NOW',
           'DISMISS',
         }.contains(upper) ||
+        upper == t.fd_access_later.toUpperCase() ||
         upper == t.dialog_cancel.toUpperCase() ||
         upper == t.dialog_close.toUpperCase() ||
         upper == t.dialog_skip.toUpperCase();
@@ -767,8 +768,16 @@ class IconPill extends StatelessWidget {
     this.main = false,
     this.opens = false,
     this.fontSize,
+    this.iconColor,
+    this.picture,
     super.key,
   });
+
+  /// The icon's colour where it is not that of [role].
+  final Color? iconColor;
+
+  /// A picture in the place of [icon]; never tinted.
+  final ImageProvider? picture;
 
   /// The label.
   final String label;
@@ -812,7 +821,9 @@ class IconPill extends StatelessWidget {
         .withValues(alpha: alpha);
     final ink = (role == MenuRole.delete ? pills.role(role) : pills.label)
         .withValues(alpha: alpha);
-    final iconColor = pills.role(role).withValues(alpha: alpha);
+    final iconColor = (this.iconColor ?? pills.role(role)).withValues(
+      alpha: alpha,
+    );
     final size = fontSize ?? defaultSize(context);
     final style = (Theme.of(context).textTheme.bodyMedium ?? const TextStyle())
         .copyWith(
@@ -845,7 +856,9 @@ class IconPill extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (icon != null)
+              if (picture != null)
+                Image(image: picture!, width: iconSize, height: iconSize)
+              else if (icon != null)
                 Icon(icon, size: iconSize, color: iconColor)
               else if (glyph != null)
                 Container(
@@ -866,7 +879,8 @@ class IconPill extends StatelessWidget {
                     ),
                   ),
                 ),
-              if (icon != null || glyph != null) SizedBox(width: size * 0.4),
+              if (picture != null || icon != null || glyph != null)
+                SizedBox(width: size * 0.4),
               Flexible(
                 child: Text(
                   label,

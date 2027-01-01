@@ -11,7 +11,6 @@ import 'package:shiroikumanojisho/media.dart';
 import 'package:shiroikumanojisho/models.dart';
 import 'package:shiroikumanojisho/pages.dart';
 import 'package:shiroikumanojisho/utils.dart';
-import 'package:filesystem_picker/filesystem_picker.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 
@@ -181,42 +180,22 @@ class PlayerLocalMediaSource extends PlayerMediaSource {
     Directory? directory,
     FutureOr Function(String)? onFileSelected,
   }) async {
-    List<Directory> rootDirectories =
-        await appModel.getFilePickerDirectoriesForMediaType(mediaType);
-
-    if (directory != null) {
-      if (rootDirectories.isNotEmpty &&
-          rootDirectories.first.path != directory.path) {
-        rootDirectories.insert(0, directory);
-      }
-    }
 
     List<String> usedFiles = appModel
         .getMediaSourceHistory(mediaSource: this)
         .map((item) => item.mediaIdentifier)
         .toList();
-    Iterable<String>? filePaths;
-    if (context.mounted) {
-      filePaths = await FilesystemPicker.open(
-        allowedExtensions: allowedExtensions,
-        context: context,
-        rootDirectories: rootDirectories,
-        fsType: FilesystemType.file,
-        title: '',
-        pickText: t.dialog_select,
-        cancelText: t.dialog_cancel,
-        themeData: Theme.of(context),
-        folderIconColor: Theme.of(context).colorScheme.primary,
-        usedFiles: usedFiles,
-        currentActiveFile: appModel.currentMediaItem?.mediaIdentifier,
-      );
-    }
-
-    if (filePaths == null || filePaths.isEmpty) {
+    final filePath = await FileChoice.open(
+      context,
+      what: t.fd_kind_video,
+      endings: {for (final e in allowedExtensions) e.substring(1)},
+      pictures: true,
+      start: (directory ?? appModel.getLastPickedDirectory(mediaType))?.path,
+      opened: usedFiles,
+    );
+    if (filePath == null) {
       return;
     }
-
-    String filePath = filePaths.first;
     await onFileSelected?.call(filePath);
     appModel.setLastPickedDirectory(
       type: PlayerMediaType.instance,

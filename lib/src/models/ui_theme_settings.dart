@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:hive/hive.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
+import 'package:shiroikumanojisho/src/utils/components/dialog_roles.dart';
 import 'package:shiroikumanojisho/src/utils/components/filter_look.dart';
 
 /// Preference-backed knobs for the app-wide black/yellow UI, surfaced on
@@ -284,6 +285,53 @@ class UiThemeSettings {
           key,
     ];
     _box.deleteAll(keys);
+    _notify();
+  }
+
+  // ─── File dialog and share dialog ───
+
+  /// The colours of the two dialogs that were set; the others follow the
+  /// theme.
+  Map<DialogRole, Color> get dialogColors => {
+    for (final role in DialogRole.values)
+      if (_box.get('ui_dialog_color_${role.name}') case final int color)
+        role: Color(color),
+  };
+
+  /// Set the colour of [role].
+  void setDialogColor(DialogRole role, int color) {
+    _box.put('ui_dialog_color_${role.name}', color);
+    _notify();
+  }
+
+  /// Let the colours of the share dialog ([ofShare]) or of the file dialog
+  /// follow the theme again.
+  void resetDialogColors({required bool ofShare}) {
+    _box.deleteAll([
+      for (final role in DialogRole.values)
+        if (role.ofShare == ofShare) 'ui_dialog_color_${role.name}',
+    ]);
+    _notify();
+  }
+
+  /// What the file dialog remembers: order, looks, directories used last.
+  late final DialogStore fileStore = _store('ui_files_');
+
+  /// What the share dialog remembers: order, hidden apps, direct targets,
+  /// edits.
+  late final DialogStore shareStore = _store('ui_share_');
+
+  DialogStore _store(String prefix) => DialogStore(
+    read: (key) => _box.get('$prefix$key'),
+    write: (values) => _box.putAll({
+      for (final entry in values.entries) '$prefix${entry.key}': entry.value,
+    }),
+  );
+
+  /// The path of the tag list all 白い熊 apps read; '' = none.
+  String get tagList => _box.get('ui_files_tag_list', defaultValue: '');
+  set tagList(String value) {
+    _box.put('ui_files_tag_list', value);
     _notify();
   }
 

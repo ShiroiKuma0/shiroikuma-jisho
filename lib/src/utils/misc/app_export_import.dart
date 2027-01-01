@@ -7,6 +7,7 @@ import 'dart:io';
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/material.dart';
+import 'package:shiroikumanojisho/utils.dart';
 import 'package:shiroikumanojisho/src/utils/components/pills.dart';
 import 'package:flutter_archive/flutter_archive.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
@@ -16,14 +17,12 @@ import 'package:intl/intl.dart';
 import 'package:isar_community/isar.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:shiroikumanojisho/creator.dart';
 import 'package:shiroikumanojisho/dictionary.dart';
 import 'package:shiroikumanojisho/language.dart';
 import 'package:shiroikumanojisho/media.dart';
 import 'package:shiroikumanojisho/models.dart';
 import 'package:shiroikumanojisho/i18n/strings.g.dart';
-import 'package:shiroikumanojisho/src/utils/components/folder_file_picker.dart';
 import 'package:shiroikumanojisho/src/utils/misc/app_backup_restore.dart' show AppBackupRestore;
 import 'package:shiroikumanojisho/src/utils/misc/browser_bookmark.dart';
 import 'package:shiroikumanojisho/src/utils/ui_settings/state_export.dart'
@@ -575,9 +574,7 @@ class AppExportImport {
             actions: [
               TextButton(
                 onPressed: () {
-                  SharePlus.instance.share(ShareParams(
-                    files: [XFile(zipFile.path, mimeType: 'application/zip')],
-                  ));
+                  share(ctx, path: zipFile.path, mime: 'application/zip');
                 },
                 child: Text(t.share),
               ),
@@ -663,16 +660,10 @@ class AppExportImport {
         throw ArgumentError('headless import needs an explicit bundle');
       }
       if (bundlePath == null) {
-        bundlePath = await Navigator.of(context!).push<String>(
-          MaterialPageRoute(
-            builder: (_) => FolderFilePicker(
-              appModel: appModel,
-              allowedExtensions: const ['.zip'],
-              fileIcon: Icons.unarchive,
-              title: t.hm_pick_export_bundle,
-              initialDir: '/storage/emulated/0/tmp',
-            ),
-          ),
+        bundlePath = await FileChoice.open(
+          context!,
+          what: t.fd_kind_bundle,
+          endings: const {'zip'},
         );
       }
       if (bundlePath == null) {

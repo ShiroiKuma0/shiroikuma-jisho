@@ -8,7 +8,6 @@ import 'dart:ui';
 import 'package:audio_service/audio_service.dart' as ag;
 import 'package:audio_session/audio_session.dart';
 import 'package:collection/collection.dart';
-import 'package:filesystem_picker/filesystem_picker.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -19,7 +18,6 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:multi_value_listenable_builder/multi_value_listenable_builder.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:receive_intent/receive_intent.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:spaces/spaces.dart';
 import 'package:subtitle/subtitle.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -3422,7 +3420,7 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
         opens: true,
         icon: Icons.share,
         action: () async {
-          await SharePlus.instance.share(ShareParams(text: getNearestSubtitle()?.data ?? ''));
+          await share(context, text: getNearestSubtitle()?.data ?? '');
         },
       ),
       JidoujishoBottomSheetOption(
@@ -4758,60 +4756,43 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
 
   /// Shows the dialog for importing an external subtitle.
   Future<void> importExternalSubtitle() async {
-    final themeData = Theme.of(context);
     final String? matchName = _subtitleMatchName;
-
-    List<Directory> rootDirectories = await appModel
-        .getFilePickerDirectoriesForMediaType(PlayerMediaType.instance);
 
     // Open in the directory of a local video when its subtitle is
     // sitting right there, or when nothing was ever picked; otherwise
     // the last-picked directory keeps the lead, since that is where
     // someone who files subtitles apart from videos will want to be.
+    Directory? start = appModel.getLastPickedDirectory(
+      PlayerMediaType.instance,
+    );
     if (source is PlayerLocalMediaSource && matchName != null) {
-      Directory videoDirectory = Directory(path.dirname(matchName));
+      final videoDirectory = Directory(path.dirname(matchName));
       if (videoDirectory.existsSync() &&
-          (appModel.getLastPickedDirectory(PlayerMediaType.instance) == null ||
-              _hasMatchingSubtitle(videoDirectory, matchName))) {
-        rootDirectories
-          ..removeWhere((e) => e.path == videoDirectory.path)
-          ..insert(0, videoDirectory);
+          (start == null || _hasMatchingSubtitle(videoDirectory, matchName))) {
+        start = videoDirectory;
       }
     }
 
-    if (!mounted) {
-      return;
-    }
-
-    Iterable<String>? filePaths = await FilesystemPicker.open(
-      title: '',
-      allowedExtensions: _externalSubtitleExtensions,
-      pickText: t.dialog_select,
-      cancelText: t.dialog_cancel,
-      context: context,
-      rootDirectories: rootDirectories,
-      fsType: FilesystemType.file,
-      folderIconColor: Theme.of(context).colorScheme.primary,
-      themeData: themeData,
-      // The subtitles of this video — same name, or same episode — are
-      // listed first and highlighted.
-      isSuggested: matchName == null
+    final filePath = await FileChoice.open(
+      context,
+      what: t.fd_kind_subtitles(endings: 'ASS, SRT'),
+      endings: {
+        for (final extension in _externalSubtitleExtensions)
+          extension.substring(1),
+      },
+      start: start?.path,
+      // The subtitles of this video (same name, or same episode) are listed
+      // first and say so.
+      suggested: matchName == null
           ? null
-          : (subtitlePath) => SubtitleMatcher.matches(
-              videoPath: matchName, subtitlePath: subtitlePath),
-      // An opaque route takes the player offstage, and Flutter then
-      // detaches the hybrid-composition platform view VLC draws into.
-      // On some devices the video output never re-attaches: the picture
-      // stays frozen while audio and subtitles run on (issue #26).
-      // Non-opaque keeps the player painted under the picker.
-      opaque: false,
+          : (name) => SubtitleMatcher.matches(
+              videoPath: matchName,
+              subtitlePath: name,
+            ),
     );
-
-    if (filePaths == null || filePaths.isEmpty) {
+    if (filePath == null) {
       return;
     }
-
-    String filePath = filePaths.first;
 
     appModel.setLastPickedDirectory(
       type: PlayerMediaType.instance,

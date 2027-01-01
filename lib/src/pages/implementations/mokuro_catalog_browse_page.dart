@@ -5,7 +5,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:spaces/spaces.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:shiroikumanojisho/creator.dart';
@@ -317,7 +316,8 @@ class _MokuroCatalogBrowsePageState
 
   void shareMenuAction() async {
     String searchTerm = await getSelectedText();
-    SharePlus.instance.share(ShareParams(text: searchTerm));
+    if (!mounted) return;
+    unawaited(share(context, text: searchTerm));
     await unselectWebViewTextSelection(_controller);
   }
 

@@ -130,8 +130,12 @@ class FilterGroupSpec {
     required this.icon,
     required this.role,
     required this.chips,
+    this.color,
     this.fixedFirstChip = false,
   });
+
+  /// The group's colour where it is not that of [role].
+  final Color? color;
 
   /// Stable identifier.
   final String id;
@@ -897,7 +901,7 @@ class FilterRow extends StatelessWidget {
     final bool open = set.layout.open;
 
     Color colorOf(FilterGroupSpec g, FilterChipSpec c) =>
-        c.color ?? pills.role(g.role);
+        c.color ?? g.color ?? pills.role(g.role);
 
     final List<Widget> middle;
     if (tokens.isNotEmpty) {
@@ -1201,7 +1205,7 @@ class _GroupLineState extends State<_GroupLine> {
     final pills = PillTheme.of(context);
     final set = widget.set;
     final group = widget.group;
-    final Color color = pills.role(group.role);
+    final Color color = group.color ?? pills.role(group.role);
     final double size = filterChipSize(context);
     final chips = set.chipsOf(group);
     final bool movable =

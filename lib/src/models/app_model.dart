@@ -30,8 +30,6 @@ import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:remove_emoji/remove_emoji.dart';
 import 'package:restart_app/restart_app.dart';
-import 'package:shiroikumanojisho/src/utils/components/folder_audio_picker.dart'
-    show FolderAudioPicker;
 import 'package:subtitle/subtitle.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:shiroikumanojisho/creator.dart';
@@ -638,7 +636,7 @@ class AppModel with ChangeNotifier {
     ),
     cardColor: Colors.white,
     // The same shapes as the dark theme, in this theme's colours.
-    extensions: const [_lightPills],
+    extensions: [_lightPills, DialogColors(uiTheme.dialogColors)],
     textButtonTheme: TextButtonThemeData(
       style: pillButtonStyle(pills: _lightPills, base: textTheme.labelLarge),
     ),
@@ -811,7 +809,7 @@ class AppModel with ChangeNotifier {
       // Every button is an outlined pill, never a filled one and
       // never bare text (the black-yellow pill rule). PillDialog
       // thickens the main action of a dialog.
-      extensions: [pills],
+      extensions: [pills, DialogColors(uiTheme.dialogColors)],
       textButtonTheme: TextButtonThemeData(
         style: pillButtonStyle(pills: pills, base: darkTextTheme.labelLarge),
       ),
@@ -976,7 +974,7 @@ class AppModel with ChangeNotifier {
   /// Optional user-specified storage root path, typically used to
   /// reach the SD card (mounted at `/storage/<UUID>`) when Android's
   /// scoped storage forbids `/storage/` from being listed by third-
-  /// party apps. Surfaces in [FolderAudioPicker]'s volume chooser as
+  /// party apps. Surfaces in the file dialog's list of storages as
   /// a second entry alongside internal storage when set.
   ///
   /// Returns null when not set or empty so call sites can use `??`
@@ -3709,40 +3707,10 @@ class AppModel with ChangeNotifier {
       await _requestWithDeadline(Permission.storage);
     }
 
-    // "All files access" is checked on EVERY launch, not once at setup,
-    // and asked for immediately when it is missing.
-    //
-    // It is not optional for this app: without it a 保存復元 restore
-    // cannot create its staging directory and dies with EPERM, and the
-    // automation door runs headless — there is no Activity there to put
-    // a permission screen on, so if it is not already granted by the
-    // time a restore runs, that restore simply cannot succeed. A fresh
-    // install therefore has exactly one chance to get this right, and
-    // it is here.
-    //
-    // The request opens a settings screen rather than a dialog, so
-    // [_requestWithDeadline] can return while the user is still in it —
-    // hence the re-check afterwards, and a plain warning if it is still
-    // refused. Silently carrying on is what let a phone reach a restore
-    // without it.
-    if (_androidDeviceInfo.version.sdkInt >= 30) {
-      var manageStorageGranted =
-          await Permission.manageExternalStorage.isGranted;
-      if (!manageStorageGranted) {
-        await _requestWithDeadline(Permission.manageExternalStorage);
-        manageStorageGranted = await Permission.manageExternalStorage.isGranted;
-      }
-      if (!manageStorageGranted) {
-        Fluttertoast.showToast(
-          msg:
-              'All files access is off. Backup and restore will fail '
-              'without it — grant it in Settings → Apps → 白い熊 辞書 → '
-              'Permissions → Files and media.',
-          toastLength: Toast.LENGTH_LONG,
-          gravity: ToastGravity.BOTTOM,
-        );
-      }
-    }
+    // The access to all files, without which a restore cannot create its
+    // staging directory, is asked for by [FileChoice.askAtStart] at every
+    // start by hand, over the home page: it is a page of the settings, not a
+    // dialog, and here no screen is up yet to say why.
   }
 
   /// How long startup will wait on a single permission dialog.

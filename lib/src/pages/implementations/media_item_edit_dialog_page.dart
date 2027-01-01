@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:spaces/spaces.dart';
 import 'package:shiroikumanojisho/media.dart';
 import 'package:shiroikumanojisho/pages.dart';
@@ -118,11 +117,14 @@ class _MediaItemEditDialogPageState
                     isWideTapArea: true,
                     icon: Icons.file_upload,
                     onTap: () async {
-                      ImagePicker imagePicker = ImagePicker();
-                      final pickedFile = await imagePicker.pickImage(
-                          source: ImageSource.gallery);
+                      final pickedFile = await FileChoice.open(
+                        context,
+                        what: t.fd_kind_picture,
+                        endings: FileChoice.pictures,
+                        pictures: true,
+                      );
                       if (pickedFile != null) {
-                        _newFile = File(pickedFile.path);
+                        _newFile = File(pickedFile);
                         _coverImageProvider = FileImage(_newFile!);
                         if (_newFile != null) {
                           _clearOverrideImage = false;

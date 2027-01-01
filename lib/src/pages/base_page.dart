@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:spaces/spaces.dart';
 import 'package:shiroikumanojisho/models.dart';
 import 'package:shiroikumanojisho/utils.dart';
@@ -61,7 +60,7 @@ class BasePageState<T extends BasePage> extends ConsumerState<T> {
 
   /// Action to perform upon using the Share context option.
   void onShare(String searchTerm, {String? sentence = ''}) async {
-    SharePlus.instance.share(ShareParams(text: searchTerm));
+    await share(context, text: searchTerm);
   }
 
   /// Action to perform upon using the Stash context option.

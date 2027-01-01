@@ -67,6 +67,9 @@ public class MainActivity extends AudioServiceActivity {
      *  in configureFlutterEngine alongside the receiver and used
      *  by the receiver to push events to Dart. */
     private MethodChannel playbackChannel;
+
+    /** The system's half of the share dialog. */
+    private ShareBridge shareBridge;
     private BroadcastReceiver playbackReceiver;
 
     private Activity context;
@@ -285,6 +288,11 @@ public class MainActivity extends AudioServiceActivity {
         // On-device OCR (PP-OCRv6 under ONNX Runtime). Replaced ML Kit,
         // whose manifest components were the app's only tracker.
         new OcrBridge().register(flutterEngine, this);
+
+        // The app's own file dialog and share dialog.
+        new FilesBridge(this).register(flutterEngine);
+        shareBridge = new ShareBridge(this);
+        shareBridge.register(flutterEngine);
 
         // Automation token infra for the 保存復元 contract: backed by a
         // device-local SharedPreferences file that never travels in
@@ -624,5 +632,13 @@ public class MainActivity extends AudioServiceActivity {
             playbackReceiver = null;
         }
         super.onDestroy();
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (shareBridge != null && shareBridge.onActivityResult(requestCode, resultCode, data)) {
+            return;
+        }
+        super.onActivityResult(requestCode, resultCode, data);
     }
 }

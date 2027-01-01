@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
@@ -405,11 +404,12 @@ class _ReaderSettingsDialogState extends State<ReaderSettingsDialog> {
   }
 
   Future<void> _pickFont(TextEditingController controller) async {
-    FilePickerResult? result = await FilePicker.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: ['ttf', 'otf'],
+    final picked = await FileChoice.open(
+      context,
+      what: t.fd_kind_font,
+      endings: FileChoice.fonts,
     );
-    if (result == null || result.files.single.path == null) return;
+    if (picked == null) return;
     try {
       // Import into the shared user-fonts store. This copies the file
       // into our fonts directory, extracts the canonical family name
@@ -420,7 +420,7 @@ class _ReaderSettingsDialogState extends State<ReaderSettingsDialog> {
       // UI that reads the same setting (though in practice the reader
       // content lives in the WebView).
       final entry = await UserFontsStore.instance.addFont(
-        sourcePath: result.files.single.path!,
+        sourcePath: picked,
       );
       final bytes = await UserFontsStore.instance.readBytes(entry);
       if (bytes != null) {

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:change_notifier_builder/change_notifier_builder.dart';
@@ -181,6 +182,19 @@ class _DictionaryDialogPageState extends BasePageState with ChangeNotifier {
     return TextButton(
       child: Text(t.dialog_import),
       onPressed: () async {
+        final format = appModel.lastSelectedDictionaryFormat;
+        final picked = await FileChoice.openSeveral(
+          context,
+          what: t.fd_kind_dictionary(
+            format: format.name,
+            endings: format.allowedExtensions.join(', ').toUpperCase(),
+          ),
+          endings: format.allowedExtensions.toSet(),
+        );
+        if (picked.isEmpty || !mounted) {
+          return;
+        }
+
         /// A [ValueNotifier] that will update a message based on the progress
         /// of the ongoing dictionary file import. See
         /// [DictionaryImportProgressPage].
@@ -192,46 +206,25 @@ class _DictionaryDialogPageState extends BasePageState with ChangeNotifier {
           debugPrint('[Dictionary Import] ${progressNotifier.value}');
         });
 
-        await FilePicker.clearTemporaryFiles();
-
-        FileType type = appModel.lastSelectedDictionaryFormat.fileType;
-        FilePickerResult? result = await FilePicker.pickFiles(
-          /// Change when adding multiple dictionary formats.
-          type: type,
-          allowedExtensions: type == FileType.any
-              ? null
-              : appModel.lastSelectedDictionaryFormat.allowedExtensions,
-          onFileLoading: (status) {
-            if (status == FilePickerStatus.done) {
-              showDialog(
-                context: context,
-                barrierDismissible: false,
-                builder: (context) => DictionaryDialogImportPage(
-                  progressNotifier: progressNotifier,
-                  countNotifier: countNotifier,
-                  totalNotifier: totalNotifier,
-                ),
-              );
-            }
-          },
+        unawaited(
+          showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (context) => DictionaryDialogImportPage(
+              progressNotifier: progressNotifier,
+              countNotifier: countNotifier,
+              totalNotifier: totalNotifier,
+            ),
+          ),
         );
-        if (result == null) {
-          if (mounted) {
-            Navigator.pop(context);
-          }
-          return;
-        }
 
-        totalNotifier.value = result.files.length;
-        for (int i = 0; i < result.files.length; i++) {
+        totalNotifier.value = picked.length;
+        for (final (i, filePath) in picked.indexed) {
           countNotifier.value = i + 1;
-
-          PlatformFile platformFile = result.files[i];
-          File file = File(platformFile.path!);
 
           await appModel.importDictionary(
             progressNotifier: progressNotifier,
-            file: file,
+            file: File(filePath),
             onImportSuccess: () {
               _selectedOrder = appModel.dictionaries.last.order;
               setState(() {});

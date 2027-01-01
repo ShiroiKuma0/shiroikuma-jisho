@@ -1,6 +1,5 @@
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:spaces/spaces.dart';
 import 'package:shiroikumanojisho/pages.dart';
 import 'package:shiroikumanojisho/utils.dart';
@@ -161,7 +160,7 @@ class _OpenStashDialogPage extends BasePageState<OpenStashDialogPage> {
 
   void executeExport() async {
     String exportText = appModel.getStash().reversed.toList().join('\n');
-    await SharePlus.instance.share(ShareParams(text: exportText));
+    await share(context, text: exportText);
   }
 
   void executeSelect() {

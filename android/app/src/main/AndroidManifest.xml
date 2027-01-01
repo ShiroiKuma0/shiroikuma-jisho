@@ -306,5 +306,16 @@
              not something to depend on here.) -->
         <package android:name="shiroikuma.oyokanri" />
         <package android:name="shiroikuma.jiyusagyoban" />
+        <!-- The share dialog: every app for its pictures, and the apps
+             that offer a place inside of them as a direct target. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+        </intent>
+        <intent>
+            <action android:name="shiroikuma.action.PICK_SHARE_DESTINATION" />
+        </intent>
+        <intent>
+            <action android:name="shiroikuma.action.SEND_TO_DESTINATION" />
+        </intent>
     </queries>
 </manifest>

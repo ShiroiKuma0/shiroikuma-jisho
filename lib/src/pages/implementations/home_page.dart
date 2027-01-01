@@ -9,7 +9,6 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:shiroikumanojisho/language.dart';
 import 'package:shiroikumanojisho/media.dart';
 import 'package:shiroikumanojisho/pages.dart';
-import 'package:shiroikumanojisho/src/utils/components/folder_file_picker.dart';
 import 'package:shiroikumanojisho/src/utils/ocr/ocr_engine.dart';
 import 'package:shiroikumanojisho/utils.dart';
 
@@ -117,6 +116,9 @@ class _HomePageState extends BasePageState<HomePage>
           await appModel.showDictionaryDownloadMenu(isFirstTimeSetup: true);
         }
       }
+      // After the first-run pages, and only here: this page is never under a
+      // share or a lookup from another app at a cold start.
+      if (mounted) await FileChoice.askAtStart(context);
     });
   }
 
@@ -746,16 +748,11 @@ class _HomePageState extends BasePageState<HomePage>
   /// raw result. Doubles as the manual verification that the engine seam
   /// used by the subtitle and scanned-PDF pipelines is alive.
   Future<void> showOcrTestDialog() async {
-    final imagePath = await Navigator.of(context).push<String>(
-      MaterialPageRoute(
-        builder: (_) => FolderFilePicker(
-          appModel: appModel,
-          allowedExtensions: const ['.png', '.jpg', '.jpeg', '.webp', '.bmp'],
-          fileIcon: Icons.image,
-          title: t.hm_pick_image_to_ocr,
-          initialDir: '/storage/emulated/0/tmp',
-        ),
-      ),
+    final imagePath = await FileChoice.open(
+      context,
+      what: t.fd_kind_picture,
+      endings: const {'png', 'jpg', 'jpeg', 'webp', 'bmp'},
+      pictures: true,
     );
     if (imagePath == null) {
       return;

@@ -3,9 +3,10 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:async_zip/async_zip.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:shiroikumanojisho/src/utils/misc/share_targets.dart';
+import 'package:shiroikumanojisho/utils.dart';
 import 'package:shiroikumanojisho/src/utils/components/pills.dart';
 import 'package:shiroikumanojisho/src/utils/misc/hold_tick.dart';
 import 'package:flutter/services.dart';
@@ -117,6 +118,49 @@ class _JishoUiSettingsPageState extends BasePageState<JishoUiSettingsPage> {
       MethodChannel('shiroikuma.jisho/about');
   Map<Object?, Object?> _about = const {};
   PackageInfo? _package;
+
+  /// Whether the app may see all files, as the file dialog needs it.
+  bool _fileAccess = true;
+
+  Future<void> _loadFileAccess() async {
+    final allowed = await FileAccess.allowed();
+    if (mounted) setState(() => _fileAccess = allowed);
+  }
+
+  Future<void> _pickTagList() async {
+    final file = await FileChoice.open(
+      context,
+      what: t.fd_for_tag_list,
+      endings: const {'org', 'txt', 'md'},
+      start: ui.tagList.isEmpty ? null : path.dirname(ui.tagList),
+    );
+    if (file != null && mounted) setState(() => ui.tagList = file);
+  }
+
+  /// The colours of the file dialog or of the share dialog, and their reset.
+  List<Widget> _dialogColourRows({required bool ofShare}) => [
+        _subHeader(t.ui_dialog_colours),
+        for (final role in DialogRole.values)
+          if (role.ofShare == ofShare)
+            _colorRow(
+              role.label,
+              () => dialogColor(context, role).toARGB32(),
+              (color) => ui.setDialogColor(role, color),
+              icon: Icons.circle,
+              own: true,
+              inset: _insetRowL2,
+            ),
+        _actionRow(
+          title: t.ui_dialog_colours_reset,
+          icon: Icons.restart_alt,
+          inset: _insetRowL2,
+          onTap: () {
+            ui.resetDialogColors(ofShare: ofShare);
+            setState(() {});
+            Fluttertoast.showToast(msg: t.ui_dialog_colours_reset_done);
+          },
+        ),
+      ];
 
   Future<void> _loadAbout() async {
     try {
@@ -568,6 +612,7 @@ class _JishoUiSettingsPageState extends BasePageState<JishoUiSettingsPage> {
     super.initState();
     _refreshLatestExport();
     _loadAutomationState();
+    _loadFileAccess();
     _loadAbout();
     WidgetsBinding.instance
         .addPostFrameCallback((_) => _scrollToInitialSection());
@@ -597,6 +642,8 @@ class _JishoUiSettingsPageState extends BasePageState<JishoUiSettingsPage> {
     'Dictionary': 'dictionary',
     'Shapes & borders': 'shapes',
     'Filters': 'filters',
+    'File dialog': 'files',
+    'Share dialog': 'share',
     'Maintenance': 'maintenance',
   };
 
@@ -1026,6 +1073,51 @@ class _JishoUiSettingsPageState extends BasePageState<JishoUiSettingsPage> {
             _colorRow(t.ui_filters_badge, () => ui.filterBadgeColor,
                 (color) => ui.filterBadgeColor = color,
                 icon: Icons.circle_notifications),
+          ]),
+      'files': _UiSection(t.ui_section_files, Icons.folder_open, MenuRole.view, () => [
+            _actionRow(
+              title: t.fd_access,
+              icon: Icons.admin_panel_settings,
+              role: MenuRole.call,
+              opens: true,
+              summary: _fileAccess ? t.fd_access_on : t.fd_access_off,
+              options: [t.fd_access_on, t.fd_access_off],
+              onTap: () async {
+                await FileAccess.ask();
+                await _loadFileAccess();
+              },
+            ),
+            _actionRow(
+              title: t.ui_files_tag_list,
+              icon: Icons.sell,
+              role: MenuRole.contact,
+              opens: true,
+              summary: ui.tagList.isEmpty
+                  ? t.ui_files_tag_list_unset
+                  : ui.tagList,
+              options: [t.ui_files_tag_list_unset],
+              onTap: _pickTagList,
+            ),
+            if (ui.tagList.isNotEmpty)
+              _actionRow(
+                title: t.ui_files_tag_list_clear,
+                icon: Icons.label_off,
+                role: MenuRole.delete,
+                onTap: () => setState(() => ui.tagList = ''),
+              ),
+            ..._dialogColourRows(ofShare: false),
+          ]),
+      'share': _UiSection(t.ui_section_share, Icons.share, MenuRole.share, () => [
+            _actionRow(
+              title: t.ui_share_reset,
+              icon: Icons.restart_alt,
+              summary: t.ui_share_reset_note,
+              onTap: () {
+                ShareTargets(ui.shareStore).resetArrangement();
+                Fluttertoast.showToast(msg: t.ui_share_reset_done);
+              },
+            ),
+            ..._dialogColourRows(ofShare: true),
           ]),
       'maintenance': _UiSection(t.ui_section_maintenance, Icons.build, MenuRole.delete, () => [
             _actionRow(
@@ -1766,11 +1858,11 @@ class _JishoUiSettingsPageState extends BasePageState<JishoUiSettingsPage> {
     String Function()? read,
     void Function(String family)? write,
   }) async {
-    final picked = await FilePicker.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: ['ttf', 'otf'],
+    final pickedPath = await FileChoice.open(
+      context,
+      what: t.fd_kind_font,
+      endings: FileChoice.fonts,
     );
-    final pickedPath = picked?.files.single.path;
     if (pickedPath == null) {
       return;
     }
@@ -1889,9 +1981,10 @@ class _JishoUiSettingsPageState extends BasePageState<JishoUiSettingsPage> {
   }
 
   void _pickExportDirectory() async {
-    final directory = await FilePicker.getDirectoryPath(
-      initialDirectory:
-          ui.exportDirectory.isEmpty ? null : ui.exportDirectory,
+    final directory = await FileChoice.directory(
+      context,
+      what: t.fd_for_export,
+      start: ui.exportDirectory.isEmpty ? null : ui.exportDirectory,
     );
     if (directory == null) {
       return;
@@ -2001,8 +2094,10 @@ class _ExportImportPanelState extends State<_ExportImportPanel> {
               const SizedBox(height: 10),
               InkWell(
                 onTap: () async {
-                  final directory = await FilePicker.getDirectoryPath(
-                    initialDirectory: ui.exportDirectory.isEmpty
+                  final directory = await FileChoice.directory(
+                    context,
+                    what: t.fd_for_export,
+                    start: ui.exportDirectory.isEmpty
                         ? null
                         : ui.exportDirectory,
                   );
@@ -2360,11 +2455,11 @@ class _ExportImportPanelState extends State<_ExportImportPanel> {
         ),
       );
     } else {
-      final picked = await FilePicker.pickFiles(
-        type: FileType.custom,
-        allowedExtensions: ['json'],
+      final pickedPath = await FileChoice.open(
+        context,
+        what: t.fd_kind_settings,
+        endings: const {'json'},
       );
-      final pickedPath = picked?.files.single.path;
       if (pickedPath != null) {
         file = File(pickedPath);
       }

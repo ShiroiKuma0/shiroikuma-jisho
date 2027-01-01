@@ -1,15 +1,14 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:shiroikumanojisho/utils.dart';
 import 'package:shiroikumanojisho/src/utils/components/pills.dart';
 import 'package:flutter_archive/flutter_archive.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:intl/intl.dart';
 import 'package:path/path.dart' as path;
-import 'package:share_plus/share_plus.dart';
 import 'package:shiroikumanojisho/models.dart';
 import 'package:shiroikumanojisho/i18n/strings.g.dart';
-import 'package:shiroikumanojisho/src/utils/components/folder_file_picker.dart';
 import 'package:shiroikumanojisho/src/utils/misc/app_export_import.dart'
     show LongOpProgressDialog, LongOpProgressTracker, AppExportImport;
 
@@ -25,7 +24,7 @@ import 'package:shiroikumanojisho/src/utils/misc/app_export_import.dart'
 ///
 /// Restore design (post-1.1.0 rewrite):
 ///
-/// 1. ZIP picking goes through [FolderFilePicker], NOT
+/// 1. ZIP picking goes through [FileChoice], NOT
 ///    `file_picker`. The latter materialises the picked file by
 ///    copying it into `cache/file_picker/` on Android OEM builds
 ///    that route external storage through SAF (confirmed Huawei
@@ -33,7 +32,7 @@ import 'package:shiroikumanojisho/src/utils/misc/app_export_import.dart'
 ///    Android). Each restore attempt thus accumulated another full
 ///    copy of the backup in app cache; the symptom was "app gets
 ///    killed mid-restore and used storage grows by the backup size
-///    each retry" until ENOSPC. With the folder picker we get a
+///    each retry" until ENOSPC. With our own dialog we get a
 ///    real `/storage/emulated/0/...` path and never copy.
 ///
 /// 2. Extract goes to `<dataRoot>/.restore_staging/`, NOT to
@@ -193,9 +192,7 @@ class AppBackupRestore {
             actions: [
               TextButton(
                 onPressed: () {
-                  SharePlus.instance.share(ShareParams(
-                    files: [XFile(zipFile.path, mimeType: 'application/zip')],
-                  ));
+                  share(ctx, path: zipFile.path, mime: 'application/zip');
                 },
                 child: Text(t.share),
               ),
@@ -237,18 +234,11 @@ class AppBackupRestore {
   }) async {
     final log = _RestoreLog.create('restore');
     try {
-      // 1. Pick the ZIP via the folder picker (real path, no
-      // file_picker materialisation).
-      final zipPath = await Navigator.of(context).push<String>(
-        MaterialPageRoute(
-          builder: (_) => FolderFilePicker(
-            appModel: appModel,
-            allowedExtensions: const ['.zip'],
-            fileIcon: Icons.archive,
-            title: t.hm_pick_backup_zip,
-            initialDir: '/storage/emulated/0/tmp',
-          ),
-        ),
+      // 1. Pick the ZIP: the real path, never a copy of it.
+      final zipPath = await FileChoice.open(
+        context,
+        what: t.fd_kind_backup,
+        endings: const {'zip'},
       );
       if (zipPath == null) {
         log.write('user cancelled at picker');

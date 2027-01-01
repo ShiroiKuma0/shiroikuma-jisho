@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:filesystem_picker/filesystem_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as path;
@@ -115,29 +114,16 @@ class ReaderScannedPdfSource extends ReaderMokuroSource {
       {required BuildContext context,
       required WidgetRef ref,
       required AppModel appModel}) async {
-    List<Directory> rootDirectories =
-        await appModel.getFilePickerDirectoriesForMediaType(mediaType);
 
-    Iterable<String>? filePaths;
-    if (context.mounted) {
-      filePaths = await FilesystemPicker.open(
-        allowedExtensions: ['.pdf'],
-        context: context,
-        rootDirectories: rootDirectories,
-        fsType: FilesystemType.file,
-        title: '',
-        pickText: t.dialog_select,
-        cancelText: t.dialog_cancel,
-        themeData: Theme.of(context),
-        folderIconColor: Theme.of(context).colorScheme.primary,
-      );
-    }
-
-    if (filePaths == null || filePaths.isEmpty) {
+    final filePath = await FileChoice.open(
+      context,
+      what: t.fd_kind_pdf,
+      endings: const {'pdf'},
+      start: appModel.getLastPickedDirectory(mediaType)?.path,
+    );
+    if (filePath == null) {
       return;
     }
-
-    String filePath = filePaths.first;
     appModel.setLastPickedDirectory(
       type: ReaderMediaType.instance,
       directory: Directory(path.dirname(filePath)),

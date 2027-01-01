@@ -4,19 +4,17 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:async_zip/async_zip.dart';
-import 'package:document_file_save_plus/document_file_save_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:path/path.dart' as path;
 import 'package:flutter/services.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:flutter_logs/flutter_logs.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:hive/hive.dart';
 import 'package:local_assets_server/local_assets_server.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:spaces/spaces.dart';
 import 'package:shiroikumanojisho/creator.dart';
 import 'package:shiroikumanojisho/media.dart';
@@ -1866,27 +1864,16 @@ return await new Promise((resolve) => {
       return;
     }
 
-    FilePickerResult? picked;
-    try {
-      picked = await FilePicker.pickFiles(
-        type: FileType.custom,
-        allowedExtensions: ['epub'],
-      );
-    } catch (e) {
-      // Picker itself failed — surface to user and bail.
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(t.rd_picker_failed(error: e))),
-        );
-      }
-      return;
-    }
-    if (picked == null || picked.files.isEmpty) return;
-    final f = picked.files.single;
+    final picked = await FileChoice.open(
+      context,
+      what: t.fd_kind_epub,
+      endings: const {'epub'},
+    );
+    if (picked == null) return;
     Uint8List? bytes;
     try {
-      bytes = await f.readAsBytes();
-    } catch (_) {
+      bytes = await File(picked).readAsBytes();
+    } on FileSystemException {
       bytes = null;
     }
     if (bytes == null) {
@@ -1901,11 +1888,11 @@ return await new Promise((resolve) => {
     // near TTU. Without it, an EPUB whose `dc:title` matches a book
     // already in the library replaces that book instead of joining
     // it — see [_armTitleCollisionGuard].
-    final String? languageTag = await _epubLanguageTag(f.path, bytes);
+    final String? languageTag = await _epubLanguageTag(picked, bytes);
     await _armTitleCollisionGuard(target, languageTag);
 
     // Sanitize filename for JS string literal.
-    final String safeName = (f.name.isNotEmpty ? f.name : 'imported.epub')
+    final String safeName = path.basename(picked)
         .replaceAll(r'\', r'\\')
         .replaceAll('"', r'\"');
 
@@ -3362,12 +3349,16 @@ return await new Promise((resolve) => {
 
   Future<void> createFileFromBase64(String base64Content) async {
     var bytes = base64Decode(base64Content.replaceAll('\n', ''));
-    DocumentFileSavePlus().saveFile(
-      bytes.buffer.asUint8List(),
-      _suggestedFilename,
-      _mimeType,
+    if (!mounted) return;
+    final saved = await FileChoice.save(
+      context,
+      what: t.fd_for_reader_file,
+      name: _suggestedFilename,
+      bytes: bytes,
     );
-    Fluttertoast.showToast(msg: t.file_downloaded(name: _suggestedFilename));
+    if (saved != null) {
+      Fluttertoast.showToast(msg: t.file_downloaded(name: _suggestedFilename));
+    }
   }
 
   Widget buildReaderArea(LocalAssetsServer server) {
@@ -3934,7 +3925,8 @@ if (!window.getSelection().isCollapsed) {
 
   void shareMenuAction() async {
     String searchTerm = await getSelectedText();
-    SharePlus.instance.share(ShareParams(text: searchTerm));
+    if (!mounted) return;
+    unawaited(share(context, text: searchTerm));
     await unselectWebViewTextSelection(_controller);
   }
 

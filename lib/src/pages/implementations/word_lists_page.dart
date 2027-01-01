@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:shiroikumanojisho/creator.dart';
 import 'package:shiroikumanojisho/dictionary.dart';
 import 'package:shiroikumanojisho/models.dart';
@@ -415,13 +414,13 @@ class _WordListPageState extends ConsumerState<WordListPage> {
         '$safeName.${tab ? 'tsv' : 'csv'}'));
     // A BOM so spreadsheet apps read the Japanese as UTF-8.
     await file.writeAsString('﻿${WordLists.delimited(rows, tab: tab)}');
-    await SharePlus.instance.share(ShareParams(
-      files: [
-        XFile(file.path,
-            mimeType: tab ? 'text/tab-separated-values' : 'text/csv'),
-      ],
+    if (!mounted) return;
+    await share(
+      context,
+      path: file.path,
+      mime: tab ? 'text/tab-separated-values' : 'text/csv',
       subject: widget.list.name,
-    ));
+    );
   }
 
   /// Make one card per word with the current export profile and deck,

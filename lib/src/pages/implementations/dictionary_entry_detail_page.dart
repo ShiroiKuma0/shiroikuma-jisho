@@ -483,7 +483,7 @@ class _DictionaryEntryDetailPageState
         : appModel.addToStash(terms: [term]);
     void onShare(String term) => widget.onShare != null
         ? widget.onShare!(term)
-        : SharePlus.instance.share(ShareParams(text: term));
+        : share(context, text: term);
 
     final hidden = _hidden;
     final byDictionary = _byDictionary;

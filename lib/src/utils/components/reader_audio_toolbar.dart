@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -12,7 +11,6 @@ import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import 'package:subtitle/subtitle.dart';
 import 'package:shiroikumanojisho/media.dart';
 import 'package:shiroikumanojisho/models.dart';
-import 'package:shiroikumanojisho/src/utils/components/folder_audio_picker.dart';
 import 'package:shiroikumanojisho/utils.dart';
 
 /// A navigation request originating from the audio toolbar's
@@ -919,23 +917,14 @@ class ReaderAudioToolbarState extends State<ReaderAudioToolbar> {
   }
 
   Future<void> _pickMp3() async {
-    // Custom folder browser rather than `file_picker.pickFiles` —
-    // on Huawei (and some other Android flavours) file_picker's
-    // SAF-backed implementation caches the selected file into
-    // app-private storage and returns the cache path, which makes
-    // chapter-nav and companion-srt lookup useless because the
-    // cache dir doesn't contain the user's other chapter files.
-    // Walking the real filesystem gives us a real path that the
-    // rest of the toolbar's logic can meaningfully use.
-    final initDir =
-        _mp3Path != null ? File(_mp3Path!).parent.path : null;
-    final path = await Navigator.of(context).push<String>(
-      MaterialPageRoute(
-        builder: (_) => FolderAudioPicker(
-          appModel: widget.appModel,
-          initialDir: initDir,
-        ),
-      ),
+    // The real path matters: chapter navigation and the companion .srt look
+    // beside the file, and a picker that hands over a copy in the cache has
+    // no neighbours there.
+    final path = await FileChoice.open(
+      context,
+      what: t.fd_kind_book_audio,
+      endings: FileChoice.audio,
+      start: _mp3Path == null ? null : File(_mp3Path!).parent.path,
     );
     if (path != null) {
       // MP3-format seek imprecision warning. ExoPlayer (just_audio's
@@ -1076,12 +1065,14 @@ class ReaderAudioToolbarState extends State<ReaderAudioToolbar> {
   }
 
   Future<void> _pickSrt() async {
-    FilePickerResult? result = await FilePicker.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: ['srt'],
+    final picked = await FileChoice.open(
+      context,
+      what: t.fd_kind_subtitles(endings: 'SRT'),
+      endings: const {'srt'},
+      start: _mp3Path == null ? null : File(_mp3Path!).parent.path,
     );
-    if (result != null && result.files.single.path != null) {
-      _srtPath = result.files.single.path;
+    if (picked != null) {
+      _srtPath = picked;
       await _loadSubtitles();
       await _persist();
       if (mounted) setState(() {});

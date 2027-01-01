@@ -7,7 +7,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:multi_value_listenable_builder/multi_value_listenable_builder.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:spaces/spaces.dart';
 import 'package:shiroikumanojisho/creator.dart';
 import 'package:shiroikumanojisho/media.dart';
@@ -442,7 +441,8 @@ class _BrowserSourcePageState extends BaseSourcePageState<BrowserSourcePage> {
 
   void shareMenuAction() async {
     String searchTerm = await getSelectedText();
-    SharePlus.instance.share(ShareParams(text: searchTerm));
+    if (!mounted) return;
+    unawaited(share(context, text: searchTerm));
     await unselectWebViewTextSelection(_controller);
   }
 
