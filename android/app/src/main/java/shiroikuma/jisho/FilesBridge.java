@@ -22,8 +22,15 @@ import android.os.storage.StorageManager;
 import android.os.storage.StorageVolume;
 import android.provider.Settings;
 import android.util.Size;
+import android.webkit.MimeTypeMap;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.FileProvider;
+
+import com.pichillilorenzo.flutter_inappwebview_android.webview.in_app_webview.InAppWebViewChromeClient;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -41,7 +48,8 @@ import io.flutter.plugin.common.MethodChannel;
 /**
  * What the file dialog cannot learn from Dart: whether the app may see all
  * files and the way to the system's page for it, the storages with their
- * names, how full one is, and the small picture of a file for its tile.
+ * names, how full one is, and the small picture of a file for its tile. It also
+ * brings the file field of a web page to that dialog.
  *
  * Channel: {@code shiroikuma.jisho/files}.
  */
@@ -49,6 +57,8 @@ public final class FilesBridge {
     private static final int EDGE = 360;
 
     private final Activity activity;
+    private MethodChannel channel;
+    private InAppWebViewChromeClient.FileChooser pages;
     private final ExecutorService worker = Executors.newFixedThreadPool(2);
     private final Handler main = new Handler(Looper.getMainLooper());
 
@@ -57,8 +67,10 @@ public final class FilesBridge {
     }
 
     void register(@NonNull FlutterEngine engine) {
-        new MethodChannel(engine.getDartExecutor().getBinaryMessenger(), "shiroikuma.jisho/files")
-            .setMethodCallHandler((call, result) -> {
+        pages = this::chooseForPage;
+        InAppWebViewChromeClient.fileChooser = pages;
+        channel = new MethodChannel(engine.getDartExecutor().getBinaryMessenger(), "shiroikuma.jisho/files");
+        channel.setMethodCallHandler((call, result) -> {
                 switch (call.method) {
                     case "allowed":
                         result.success(allowed());
@@ -92,6 +104,64 @@ public final class FilesBridge {
                         result.notImplemented();
                 }
             });
+    }
+
+    /** The activity is gone: pages have Android's picker again, unless another one took over. */
+    void unregister() {
+        if (InAppWebViewChromeClient.fileChooser == pages) InAppWebViewChromeClient.fileChooser = null;
+    }
+
+    /** The file field of a web page: Dart shows the file dialog; see {@code FileChoice.servePages}. */
+    private boolean chooseForPage(WebView page, WebChromeClient.FileChooserParams params,
+            ValueCallback<Uri[]> chosen, Runnable system) {
+        final Map<String, Object> ask = new HashMap<>();
+        final String url = page.getUrl();
+        ask.put("site", url == null ? null : Uri.parse(url).getHost());
+        ask.put("mode", params.getMode());
+        ask.put("accept", accepted(params.getAcceptTypes()));
+        // The page waits for its one answer, whatever happens here.
+        channel.invokeMethod("choose", ask, new MethodChannel.Result() {
+            @Override
+            public void success(Object result) {
+                if (!(result instanceof List)) {
+                    system.run();
+                    return;
+                }
+                final List<Uri> files = new ArrayList<>();
+                for (Object path : (List<?>) result) {
+                    files.add(FileProvider.getUriForFile(activity,
+                        BuildConfig.APPLICATION_ID + ".provider", new File((String) path)));
+                }
+                chosen.onReceiveValue(files.isEmpty() ? null : files.toArray(new Uri[0]));
+            }
+
+            @Override
+            public void error(@NonNull String code, String message, Object details) {
+                system.run();
+            }
+
+            @Override
+            public void notImplemented() {
+                system.run();
+            }
+        });
+        return true;
+    }
+
+    /** What a page accepts, one by one: endings with their full stop, and types such as {@code image/*};
+     *  a type the system knows an ending of is given as that ending. */
+    private static List<String> accepted(String[] types) {
+        final List<String> out = new ArrayList<>();
+        if (types == null) return out;
+        for (String several : types) {
+            for (String one : several.split(",")) {
+                final String type = one.trim().toLowerCase(Locale.ROOT);
+                if (type.isEmpty()) continue;
+                final String ending = MimeTypeMap.getSingleton().getExtensionFromMimeType(type);
+                out.add(ending == null ? type : "." + ending);
+            }
+        }
+        return out;
     }
 
     private boolean allowed() {

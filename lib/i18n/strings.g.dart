@@ -4,9 +4,9 @@
 /// To regenerate, run: `dart run slang`
 ///
 /// Locales: 2
-/// Strings: 2886 (1443 per locale)
+/// Strings: 2870 (1435 per locale)
 ///
-/// Built on 2027-01-01 at 21:19 UTC
+/// Built on 2027-01-01 at 21:33 UTC
 
 // coverage:ignore-file
 // ignore_for_file: type=lint
@@ -923,13 +923,6 @@ class Translations implements BaseTranslations<AppLocale, Translations> {
 	String get rd_source_camera_name => 'Camera';
 	String get rd_source_camera_description => 'View images taken with the camera or picked from media.';
 	String get rd_import_epub => 'Import EPUB';
-	String get rd_directory_missing => 'Directory does not exist';
-	String rd_directory_list_error({required Object error}) => 'Error listing directory: ${error}';
-	String get rd_internal_storage => 'Internal storage';
-	String get rd_storage => 'Storage';
-	String get rd_parent_directory => 'Parent directory';
-	String get rd_empty_directory => '(empty)';
-	String get rd_pick_a_file => 'Pick a file';
 	String get rd_mp3_warning_title => 'MP3 seek precision warning';
 	String get rd_mp3_warning_body => 'You picked an MP3 file. The Android audio player cannot seek MP3 files accurately — Prev/Next and the slider will land several seconds away from the requested position, and auto-pause will fire at the wrong sentence boundaries. This is a limitation of the MP3 format and the player; not something the app can fix.';
 	String get rd_mp3_warning_fix => 'Recommended fix: convert to .m4a or .m4b (AAC in an MP4 container). Both share the same container and codec — the only difference is convention: .m4b is the audiobook flavor that some players auto-file separately and remember playback position for. .m4a is the generic flavor. Both have a sample-accurate index so seeks land precisely. The app picks up either when you re-attach from the same directory.';
@@ -1047,7 +1040,6 @@ class Translations implements BaseTranslations<AppLocale, Translations> {
 	String rd_subtitle_ocr_failed({required Object error}) => 'Subtitle OCR failed: ${error}';
 	String get rd_translation_book_detached => 'The translation book is no longer in the library — detached.';
 	String get rd_open_library_manager_first => 'Open the TTU library manager first.';
-	String rd_picker_failed({required Object error}) => 'Picker failed: ${error}';
 	String get rd_could_not_read_file => 'Could not read picked file';
 	String rd_import_failed({required Object error}) => 'Import failed: ${error}';
 	String rd_injection_failed({required Object error}) => 'Injection failed: ${error}';
@@ -1167,7 +1159,6 @@ class Translations implements BaseTranslations<AppLocale, Translations> {
 	String get hm_ok => 'OK';
 	String get hm_backup_failed => 'Backup failed';
 	String hm_error_with_log({required Object error, required Object log}) => '${error}\n\nLog: ${log}';
-	String get hm_pick_backup_zip => 'Pick backup ZIP';
 	String get hm_zip_not_found => 'Selected ZIP not found';
 	String get hm_restore_backup => 'Restore backup';
 	String hm_restore_confirm({required Object name}) => 'Restore from:\n${name}\n\nThis will replace all current app data. The app will close after restore.\n\nContinue?';
@@ -1236,7 +1227,6 @@ class Translations implements BaseTranslations<AppLocale, Translations> {
 	String get hm_export_complete => 'Export complete';
 	String hm_export_complete_body({required Object path}) => 'Saved to:\n${path}\n\nMove this file to the destination device and import it there to restore the data.';
 	String get hm_export_failed => 'Export failed';
-	String get hm_pick_export_bundle => 'Pick export bundle';
 	String get hm_import_bundle => 'Import bundle';
 	String hm_import_confirm({required Object name}) => 'Import from:\n${name}\n\nThis will REPLACE all current dictionaries, books, reading progress, Anki profiles, audio history, and preferences. The app will close after import.\n\nContinue?';
 	String get hm_import => 'Import';
@@ -1304,7 +1294,6 @@ class Translations implements BaseTranslations<AppLocale, Translations> {
 	String get hm_clear => 'Clear';
 	String get hm_cache_cleared => 'Cache cleared';
 	String hm_cache_freed({required Object size}) => 'Freed ${size}.';
-	String get hm_pick_image_to_ocr => 'Pick image to OCR';
 	String get hm_ocr_no_text => '(no text recognised)';
 	String hm_ocr_stats({required Object text, required Object blocks, required Object ms}) => '${text}\n\n— ${blocks} blocks in ${ms} ms';
 	String hm_ocr_failed({required Object error}) => 'OCR failed:\n${error}';
@@ -1555,6 +1544,9 @@ class Translations implements BaseTranslations<AppLocale, Translations> {
 	String get fd_for_export => 'Where exports are saved';
 	String get fd_for_tag_list => 'The tag list all apps read (ORG)';
 	String get fd_for_reader_file => 'A file from the book reader';
+	String get fd_for_reader => 'A file for the book reader';
+	String fd_for_site({required Object site}) => 'A file for ${site}';
+	String fd_with_endings({required Object what, required Object endings}) => '${what}: ${endings}';
 	String get fd_kind_bundle => 'An export bundle to import (ZIP)';
 	String get fd_kind_backup => 'A backup to restore (ZIP)';
 	String get fd_kind_settings => 'Exported settings (JSON)';
@@ -2418,13 +2410,6 @@ class _StringsJa extends Translations {
 	@override String get rd_source_camera_name => 'カメラ';
 	@override String get rd_source_camera_description => 'カメラで撮影した画像や、メディアから選んだ画像を表示します。';
 	@override String get rd_import_epub => 'EPUB を読み込む';
-	@override String get rd_directory_missing => 'ディレクトリが存在しません';
-	@override String rd_directory_list_error({required Object error}) => 'ディレクトリを一覧できません: ${error}';
-	@override String get rd_internal_storage => '内部ストレージ';
-	@override String get rd_storage => 'ストレージ';
-	@override String get rd_parent_directory => '親ディレクトリ';
-	@override String get rd_empty_directory => '（空）';
-	@override String get rd_pick_a_file => 'ファイルを選択';
 	@override String get rd_mp3_warning_title => 'MP3 のシーク精度に関する警告';
 	@override String get rd_mp3_warning_body => 'MP3 ファイルが選択されました。Android の音声プレーヤーは MP3 を正確にシークできないため、前後への移動やスライダーでの移動は指定した位置から数秒ずれ、自動一時停止も文の区切りからずれます。これは MP3 形式とプレーヤーの制約で、アプリ側では直せません。';
 	@override String get rd_mp3_warning_fix => '対処法: .m4a または .m4b（MP4 コンテナの AAC）に変換してください。どちらもコンテナとコーデックは同じで、違いは慣例だけです。.m4b はオーディオブック用で、プレーヤーによっては別に分類され、再生位置が記憶されます。.m4a は汎用です。どちらもサンプル単位の正確な索引を持つので、シークが正確になります。同じディレクトリから音声を選び直せば、どちらの形式でも使えます。';
@@ -2542,7 +2527,6 @@ class _StringsJa extends Translations {
 	@override String rd_subtitle_ocr_failed({required Object error}) => '字幕の文字認識に失敗しました: ${error}';
 	@override String get rd_translation_book_detached => '訳本がライブラリにないため、設定を解除しました。';
 	@override String get rd_open_library_manager_first => '先に ッツ のライブラリ管理を開いてください。';
-	@override String rd_picker_failed({required Object error}) => 'ファイルを選択できませんでした: ${error}';
 	@override String get rd_could_not_read_file => '選択したファイルを読み取れませんでした';
 	@override String rd_import_failed({required Object error}) => '読み込みに失敗しました: ${error}';
 	@override String rd_injection_failed({required Object error}) => 'リーダーへの受け渡しに失敗しました: ${error}';
@@ -2662,7 +2646,6 @@ class _StringsJa extends Translations {
 	@override String get hm_ok => 'OK';
 	@override String get hm_backup_failed => 'バックアップに失敗しました';
 	@override String hm_error_with_log({required Object error, required Object log}) => '${error}\n\nログ：${log}';
-	@override String get hm_pick_backup_zip => 'バックアップの ZIP を選択';
 	@override String get hm_zip_not_found => '選択した ZIP が見つかりません';
 	@override String get hm_restore_backup => 'バックアップを復元';
 	@override String hm_restore_confirm({required Object name}) => '復元元：\n${name}\n\n現在のアプリのデータはすべて置き換えられます。復元が終わるとアプリは終了します。\n\n続けますか？';
@@ -2731,7 +2714,6 @@ class _StringsJa extends Translations {
 	@override String get hm_export_complete => '書き出し完了';
 	@override String hm_export_complete_body({required Object path}) => '保存先：\n${path}\n\nこのファイルを移行先の端末に移し、そちらで読み込むとデータを復元できます。';
 	@override String get hm_export_failed => '書き出しに失敗しました';
-	@override String get hm_pick_export_bundle => '書き出しファイルを選択';
 	@override String get hm_import_bundle => '書き出しファイルを読み込む';
 	@override String hm_import_confirm({required Object name}) => '読み込み元：\n${name}\n\n現在の辞書、本、読書の進み具合、Anki のプロファイル、音声の履歴、設定はすべて置き換えられます。読み込みが終わるとアプリは終了します。\n\n続けますか？';
 	@override String get hm_import => '読み込み';
@@ -2799,7 +2781,6 @@ class _StringsJa extends Translations {
 	@override String get hm_clear => '消去';
 	@override String get hm_cache_cleared => 'キャッシュを消去しました';
 	@override String hm_cache_freed({required Object size}) => '${size} を空けました。';
-	@override String get hm_pick_image_to_ocr => 'OCR にかける画像を選択';
 	@override String get hm_ocr_no_text => '（文字を認識できませんでした）';
 	@override String hm_ocr_stats({required Object text, required Object blocks, required Object ms}) => '${text}\n\n— ${blocks} ブロック、${ms} ms';
 	@override String hm_ocr_failed({required Object error}) => 'OCR に失敗しました：\n${error}';
@@ -3050,6 +3031,9 @@ class _StringsJa extends Translations {
 	@override String get fd_for_export => 'エクスポートの保存先';
 	@override String get fd_for_tag_list => 'すべてのアプリで共有するタグ一覧（ORG）';
 	@override String get fd_for_reader_file => 'ブックリーダーのファイル';
+	@override String get fd_for_reader => 'ブックリーダーで使うファイル';
+	@override String fd_for_site({required Object site}) => '${site} で使うファイル';
+	@override String fd_with_endings({required Object what, required Object endings}) => '${what}（${endings}）';
 	@override String get fd_kind_bundle => 'インポートするエクスポートファイル（ZIP）';
 	@override String get fd_kind_backup => '復元するバックアップ（ZIP）';
 	@override String get fd_kind_settings => 'エクスポートした設定（JSON）';
@@ -3899,13 +3883,6 @@ extension on Translations {
 			case 'rd_source_camera_name': return 'Camera';
 			case 'rd_source_camera_description': return 'View images taken with the camera or picked from media.';
 			case 'rd_import_epub': return 'Import EPUB';
-			case 'rd_directory_missing': return 'Directory does not exist';
-			case 'rd_directory_list_error': return ({required Object error}) => 'Error listing directory: ${error}';
-			case 'rd_internal_storage': return 'Internal storage';
-			case 'rd_storage': return 'Storage';
-			case 'rd_parent_directory': return 'Parent directory';
-			case 'rd_empty_directory': return '(empty)';
-			case 'rd_pick_a_file': return 'Pick a file';
 			case 'rd_mp3_warning_title': return 'MP3 seek precision warning';
 			case 'rd_mp3_warning_body': return 'You picked an MP3 file. The Android audio player cannot seek MP3 files accurately — Prev/Next and the slider will land several seconds away from the requested position, and auto-pause will fire at the wrong sentence boundaries. This is a limitation of the MP3 format and the player; not something the app can fix.';
 			case 'rd_mp3_warning_fix': return 'Recommended fix: convert to .m4a or .m4b (AAC in an MP4 container). Both share the same container and codec — the only difference is convention: .m4b is the audiobook flavor that some players auto-file separately and remember playback position for. .m4a is the generic flavor. Both have a sample-accurate index so seeks land precisely. The app picks up either when you re-attach from the same directory.';
@@ -4023,7 +4000,6 @@ extension on Translations {
 			case 'rd_subtitle_ocr_failed': return ({required Object error}) => 'Subtitle OCR failed: ${error}';
 			case 'rd_translation_book_detached': return 'The translation book is no longer in the library — detached.';
 			case 'rd_open_library_manager_first': return 'Open the TTU library manager first.';
-			case 'rd_picker_failed': return ({required Object error}) => 'Picker failed: ${error}';
 			case 'rd_could_not_read_file': return 'Could not read picked file';
 			case 'rd_import_failed': return ({required Object error}) => 'Import failed: ${error}';
 			case 'rd_injection_failed': return ({required Object error}) => 'Injection failed: ${error}';
@@ -4143,7 +4119,6 @@ extension on Translations {
 			case 'hm_ok': return 'OK';
 			case 'hm_backup_failed': return 'Backup failed';
 			case 'hm_error_with_log': return ({required Object error, required Object log}) => '${error}\n\nLog: ${log}';
-			case 'hm_pick_backup_zip': return 'Pick backup ZIP';
 			case 'hm_zip_not_found': return 'Selected ZIP not found';
 			case 'hm_restore_backup': return 'Restore backup';
 			case 'hm_restore_confirm': return ({required Object name}) => 'Restore from:\n${name}\n\nThis will replace all current app data. The app will close after restore.\n\nContinue?';
@@ -4212,7 +4187,6 @@ extension on Translations {
 			case 'hm_export_complete': return 'Export complete';
 			case 'hm_export_complete_body': return ({required Object path}) => 'Saved to:\n${path}\n\nMove this file to the destination device and import it there to restore the data.';
 			case 'hm_export_failed': return 'Export failed';
-			case 'hm_pick_export_bundle': return 'Pick export bundle';
 			case 'hm_import_bundle': return 'Import bundle';
 			case 'hm_import_confirm': return ({required Object name}) => 'Import from:\n${name}\n\nThis will REPLACE all current dictionaries, books, reading progress, Anki profiles, audio history, and preferences. The app will close after import.\n\nContinue?';
 			case 'hm_import': return 'Import';
@@ -4280,7 +4254,6 @@ extension on Translations {
 			case 'hm_clear': return 'Clear';
 			case 'hm_cache_cleared': return 'Cache cleared';
 			case 'hm_cache_freed': return ({required Object size}) => 'Freed ${size}.';
-			case 'hm_pick_image_to_ocr': return 'Pick image to OCR';
 			case 'hm_ocr_no_text': return '(no text recognised)';
 			case 'hm_ocr_stats': return ({required Object text, required Object blocks, required Object ms}) => '${text}\n\n— ${blocks} blocks in ${ms} ms';
 			case 'hm_ocr_failed': return ({required Object error}) => 'OCR failed:\n${error}';
@@ -4531,6 +4504,9 @@ extension on Translations {
 			case 'fd_for_export': return 'Where exports are saved';
 			case 'fd_for_tag_list': return 'The tag list all apps read (ORG)';
 			case 'fd_for_reader_file': return 'A file from the book reader';
+			case 'fd_for_reader': return 'A file for the book reader';
+			case 'fd_for_site': return ({required Object site}) => 'A file for ${site}';
+			case 'fd_with_endings': return ({required Object what, required Object endings}) => '${what}: ${endings}';
 			case 'fd_kind_bundle': return 'An export bundle to import (ZIP)';
 			case 'fd_kind_backup': return 'A backup to restore (ZIP)';
 			case 'fd_kind_settings': return 'Exported settings (JSON)';
@@ -5354,13 +5330,6 @@ extension on _StringsJa {
 			case 'rd_source_camera_name': return 'カメラ';
 			case 'rd_source_camera_description': return 'カメラで撮影した画像や、メディアから選んだ画像を表示します。';
 			case 'rd_import_epub': return 'EPUB を読み込む';
-			case 'rd_directory_missing': return 'ディレクトリが存在しません';
-			case 'rd_directory_list_error': return ({required Object error}) => 'ディレクトリを一覧できません: ${error}';
-			case 'rd_internal_storage': return '内部ストレージ';
-			case 'rd_storage': return 'ストレージ';
-			case 'rd_parent_directory': return '親ディレクトリ';
-			case 'rd_empty_directory': return '（空）';
-			case 'rd_pick_a_file': return 'ファイルを選択';
 			case 'rd_mp3_warning_title': return 'MP3 のシーク精度に関する警告';
 			case 'rd_mp3_warning_body': return 'MP3 ファイルが選択されました。Android の音声プレーヤーは MP3 を正確にシークできないため、前後への移動やスライダーでの移動は指定した位置から数秒ずれ、自動一時停止も文の区切りからずれます。これは MP3 形式とプレーヤーの制約で、アプリ側では直せません。';
 			case 'rd_mp3_warning_fix': return '対処法: .m4a または .m4b（MP4 コンテナの AAC）に変換してください。どちらもコンテナとコーデックは同じで、違いは慣例だけです。.m4b はオーディオブック用で、プレーヤーによっては別に分類され、再生位置が記憶されます。.m4a は汎用です。どちらもサンプル単位の正確な索引を持つので、シークが正確になります。同じディレクトリから音声を選び直せば、どちらの形式でも使えます。';
@@ -5478,7 +5447,6 @@ extension on _StringsJa {
 			case 'rd_subtitle_ocr_failed': return ({required Object error}) => '字幕の文字認識に失敗しました: ${error}';
 			case 'rd_translation_book_detached': return '訳本がライブラリにないため、設定を解除しました。';
 			case 'rd_open_library_manager_first': return '先に ッツ のライブラリ管理を開いてください。';
-			case 'rd_picker_failed': return ({required Object error}) => 'ファイルを選択できませんでした: ${error}';
 			case 'rd_could_not_read_file': return '選択したファイルを読み取れませんでした';
 			case 'rd_import_failed': return ({required Object error}) => '読み込みに失敗しました: ${error}';
 			case 'rd_injection_failed': return ({required Object error}) => 'リーダーへの受け渡しに失敗しました: ${error}';
@@ -5598,7 +5566,6 @@ extension on _StringsJa {
 			case 'hm_ok': return 'OK';
 			case 'hm_backup_failed': return 'バックアップに失敗しました';
 			case 'hm_error_with_log': return ({required Object error, required Object log}) => '${error}\n\nログ：${log}';
-			case 'hm_pick_backup_zip': return 'バックアップの ZIP を選択';
 			case 'hm_zip_not_found': return '選択した ZIP が見つかりません';
 			case 'hm_restore_backup': return 'バックアップを復元';
 			case 'hm_restore_confirm': return ({required Object name}) => '復元元：\n${name}\n\n現在のアプリのデータはすべて置き換えられます。復元が終わるとアプリは終了します。\n\n続けますか？';
@@ -5667,7 +5634,6 @@ extension on _StringsJa {
 			case 'hm_export_complete': return '書き出し完了';
 			case 'hm_export_complete_body': return ({required Object path}) => '保存先：\n${path}\n\nこのファイルを移行先の端末に移し、そちらで読み込むとデータを復元できます。';
 			case 'hm_export_failed': return '書き出しに失敗しました';
-			case 'hm_pick_export_bundle': return '書き出しファイルを選択';
 			case 'hm_import_bundle': return '書き出しファイルを読み込む';
 			case 'hm_import_confirm': return ({required Object name}) => '読み込み元：\n${name}\n\n現在の辞書、本、読書の進み具合、Anki のプロファイル、音声の履歴、設定はすべて置き換えられます。読み込みが終わるとアプリは終了します。\n\n続けますか？';
 			case 'hm_import': return '読み込み';
@@ -5735,7 +5701,6 @@ extension on _StringsJa {
 			case 'hm_clear': return '消去';
 			case 'hm_cache_cleared': return 'キャッシュを消去しました';
 			case 'hm_cache_freed': return ({required Object size}) => '${size} を空けました。';
-			case 'hm_pick_image_to_ocr': return 'OCR にかける画像を選択';
 			case 'hm_ocr_no_text': return '（文字を認識できませんでした）';
 			case 'hm_ocr_stats': return ({required Object text, required Object blocks, required Object ms}) => '${text}\n\n— ${blocks} ブロック、${ms} ms';
 			case 'hm_ocr_failed': return ({required Object error}) => 'OCR に失敗しました：\n${error}';
@@ -5986,6 +5951,9 @@ extension on _StringsJa {
 			case 'fd_for_export': return 'エクスポートの保存先';
 			case 'fd_for_tag_list': return 'すべてのアプリで共有するタグ一覧（ORG）';
 			case 'fd_for_reader_file': return 'ブックリーダーのファイル';
+			case 'fd_for_reader': return 'ブックリーダーで使うファイル';
+			case 'fd_for_site': return ({required Object site}) => '${site} で使うファイル';
+			case 'fd_with_endings': return ({required Object what, required Object endings}) => '${what}（${endings}）';
 			case 'fd_kind_bundle': return 'インポートするエクスポートファイル（ZIP）';
 			case 'fd_kind_backup': return '復元するバックアップ（ZIP）';
 			case 'fd_kind_settings': return 'エクスポートした設定（JSON）';

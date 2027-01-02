@@ -70,6 +70,20 @@ import static android.app.Activity.RESULT_OK;
 
 public class InAppWebViewChromeClient extends WebChromeClient implements PluginRegistry.ActivityResultListener, ActivityResultListener {
 
+  /**
+   * 白い熊 辞書: lets the app show its own file dialog for the file field of a page.
+   */
+  public interface FileChooser {
+    /**
+     * @return whether the app takes the request. It then calls {@code chosen} exactly once, with
+     * null when nothing was chosen, or runs {@code system} in its place for Android's own picker.
+     */
+    boolean choose(WebView webView, FileChooserParams params, ValueCallback<Uri[]> chosen, Runnable system);
+  }
+
+  @Nullable
+  public static FileChooser fileChooser;
+
   protected static final String LOG_TAG = "IABWebChromeClient";
   private InAppBrowserDelegate inAppBrowserDelegate;
 
@@ -837,6 +851,11 @@ public class InAppWebViewChromeClient extends WebChromeClient implements PluginR
     String[] acceptTypes = fileChooserParams.getAcceptTypes();
     boolean allowMultiple = fileChooserParams.getMode() == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE;
     boolean captureEnabled = fileChooserParams.isCaptureEnabled();
+    // A page that asks for the camera gets the camera.
+    if (!captureEnabled && fileChooser != null && fileChooser.choose(webView, fileChooserParams, filePathCallback,
+            () -> startPickerIntent(filePathCallback, acceptTypes, allowMultiple, false))) {
+      return true;
+    }
     return startPickerIntent(filePathCallback, acceptTypes, allowMultiple, captureEnabled);
   }
 

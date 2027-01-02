@@ -23,8 +23,85 @@ abstract final class FileChoice {
     'mp3', 'm4a', 'm4b', 'aac', 'ogg', 'oga', 'opus', 'flac', 'wav', 'wma', //
   };
 
+  /// What the names of videos end in.
+  static const Set<String> videos = {
+    'mp4', 'mkv', 'webm', 'mov', 'avi', '3gp', 'm4v', 'flv', 'wmv', //
+    'mpg', 'mpeg', 'ts', 'm2ts', 'ogv', 'vob',
+  };
+
   /// What the names of font files end in.
   static const Set<String> fonts = {'ttf', 'otf'};
+
+  /// From now on the file fields of web pages open this dialog, over whatever
+  /// [navigator] shows.
+  static void servePages(GlobalKey<NavigatorState> navigator) =>
+      FileAccess.servePages((asked) async {
+        // Without the access, Android's picker takes the page's request.
+        if (asked.mode > 2 || !await FileAccess.allowed()) return null;
+        final context = navigator.currentContext;
+        if (context == null || !context.mounted) return null;
+        final site = asked.site ?? '';
+        // The book reader is a page of the app itself.
+        final whose = site.isEmpty || site == 'localhost' || site == '127.0.0.1'
+            ? t.fd_for_reader
+            : t.fd_for_site(site: site);
+        if (asked.mode == 2) {
+          final chosen = await directory(context, what: whose);
+          // A page takes the files of a directory one by one.
+          return chosen == null
+              ? const []
+              : [
+                  await for (final file
+                      in Directory(chosen)
+                          .list(recursive: true, followLinks: false)
+                          .handleError(
+                            (_) {},
+                            test: (e) => e is FileSystemException,
+                          ))
+                    if (file is File) file.path,
+                ];
+        }
+        final endings = pageEndings(asked.accept);
+        return _open(
+          context,
+          what: endings == null || endings.length > 6
+              ? whose
+              : t.fd_with_endings(
+                  what: whose,
+                  endings: endings.join(', ').toUpperCase(),
+                ),
+          endings: endings,
+          several: asked.mode == 1,
+          pictures:
+              endings != null &&
+              endings.every((e) => pictures.contains(e) || videos.contains(e)),
+        );
+      });
+
+  /// The endings of what a page accepts; null for any file, also where a type
+  /// has no ending that is known, so that no file is withheld by mistake.
+  static Set<String>? pageEndings(List<String> accept) {
+    final endings = <String>{};
+    for (final one in accept) {
+      switch (one) {
+        case 'image/*':
+          endings.addAll(pictures);
+        case 'audio/*':
+          endings.addAll(audio);
+        case 'video/*':
+          endings.addAll(videos);
+        case '.jpg' || '.jpeg':
+          endings.addAll(const ['jpg', 'jpeg']);
+        case '.htm' || '.html':
+          endings.addAll(const ['html', 'htm']);
+        case _ when one.length > 1 && one.startsWith('.'):
+          endings.add(one.substring(1));
+        case _:
+          return null;
+      }
+    }
+    return endings.isEmpty ? null : endings;
+  }
 
   /// Ask for a directory; [what] says what it is for.
   static Future<String?> directory(

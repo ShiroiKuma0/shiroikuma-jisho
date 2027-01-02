@@ -70,6 +70,9 @@ public class MainActivity extends AudioServiceActivity {
 
     /** The system's half of the share dialog. */
     private ShareBridge shareBridge;
+
+    /** The system's half of the file dialog. */
+    private FilesBridge filesBridge;
     private BroadcastReceiver playbackReceiver;
 
     private Activity context;
@@ -290,7 +293,8 @@ public class MainActivity extends AudioServiceActivity {
         new OcrBridge().register(flutterEngine, this);
 
         // The app's own file dialog and share dialog.
-        new FilesBridge(this).register(flutterEngine);
+        filesBridge = new FilesBridge(this);
+        filesBridge.register(flutterEngine);
         shareBridge = new ShareBridge(this);
         shareBridge.register(flutterEngine);
 
@@ -626,6 +630,7 @@ public class MainActivity extends AudioServiceActivity {
     @Override
     protected void onDestroy() {
         ScreenState.detach();
+        if (filesBridge != null) filesBridge.unregister();
         if (playbackReceiver != null) {
             try { unregisterReceiver(playbackReceiver); }
             catch (Exception ignored) {}

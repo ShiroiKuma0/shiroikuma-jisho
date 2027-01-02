@@ -1742,6 +1742,7 @@ class AppModel with ChangeNotifier {
 
     /// Perform startup activities unnecessary to further initialisation here.
     if (!headless) {
+      FileChoice.servePages(navigatorKey);
       await requestExternalStoragePermissions();
       await requestAnkidroidPermissions();
     }
