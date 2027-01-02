@@ -148,6 +148,11 @@ class FileEntry {
 
   /// The name as the order by name reads it.
   late final String sortName = Tags.fold(name);
+
+  /// Whether the name begins with neither a letter nor a digit.
+  late final bool startsWithSign = !_letter.hasMatch(name);
+
+  static final RegExp _letter = RegExp(r'^[\p{L}\p{Nd}]', unicode: true);
 }
 
 /// What lies in [dir]; null where it cannot be read. Read in an isolate: a
@@ -187,6 +192,9 @@ List<FileEntry> sortedEntries(
             if (!e.directory && suggested(e)) e,
         };
   int byName(FileEntry a, FileEntry b) {
+    // Names that begin with a sign, such as 〇, stand before the letters.
+    final signs = (b.startsWithSign ? 1 : 0) - (a.startsWithSign ? 1 : 0);
+    if (signs != 0) return signs;
     final by = a.sortName.compareTo(b.sortName);
     return by != 0 ? by : a.name.compareTo(b.name);
   }

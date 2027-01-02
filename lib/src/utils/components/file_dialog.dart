@@ -68,7 +68,7 @@ IconData _fileIcon(String name) {
     FileKind.apps => Icons.android_rounded,
     FileKind.archives => Icons.folder_zip_rounded,
     FileKind.documents => Icons.description_rounded,
-    _ => Icons.insert_drive_file_rounded,
+    _ => Icons.insert_drive_file_outlined,
   };
 }
 
@@ -619,7 +619,7 @@ class _FileDialogState extends State<FileDialog> {
 
   IconData get _modeIcon => switch (widget.mode) {
     FileUse.save => Icons.save_rounded,
-    FileUse.open => Icons.insert_drive_file_rounded,
+    FileUse.open => Icons.insert_drive_file_outlined,
     FileUse.directory => Icons.folder_rounded,
   };
 
@@ -1176,7 +1176,7 @@ IconData _orderIcon(FileOrder o) => switch (o) {
 };
 
 IconData _lookIcon(FileLook l) => switch (l) {
-  FileLook.columns => Icons.view_column_rounded,
+  FileLook.columns => Icons.view_column_outlined,
   FileLook.list => Icons.view_stream_rounded,
   FileLook.compact => Icons.view_headline_rounded,
   FileLook.tiles => Icons.view_module_rounded,

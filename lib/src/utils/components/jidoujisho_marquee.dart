@@ -402,6 +402,9 @@ class JidoujishoMarquee extends StatelessWidget {
         maxLines: 1,
         textAlign: TextAlign.left,
         textDirection: TextDirection.ltr,
+        textScaler: textScaleFactor == null
+            ? MediaQuery.textScalerOf(context)
+            : TextScaler.linear(textScaleFactor!),
         text: span,
       );
 

@@ -86,7 +86,7 @@ class _ExampleSearchPageState extends ConsumerState<ExampleSearchPage> {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(title: Text(t.example_search)),
-      body: Column(
+      body: DictionaryText(child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
@@ -170,7 +170,7 @@ class _ExampleSearchPageState extends ConsumerState<ExampleSearchPage> {
             ),
           ),
         ],
-      ),
+      )),
     );
   }
 }
@@ -254,7 +254,7 @@ class _SentencePageState extends ConsumerState<SentencePage> {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(title: Text(t.sentence_split)),
-      body: ListView(
+      body: DictionaryText(child: ListView(
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
         children: [
           TextField(
@@ -318,7 +318,7 @@ class _SentencePageState extends ConsumerState<SentencePage> {
             ],
           ),
         ],
-      ),
+      )),
     );
   }
 }

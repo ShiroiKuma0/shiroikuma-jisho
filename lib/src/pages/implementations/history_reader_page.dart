@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:spaces/spaces.dart';
@@ -221,7 +223,15 @@ class HistoryReaderPageState<T extends BaseHistoryPage>
             return Container(
               alignment: Alignment.center,
               padding: const EdgeInsets.fromLTRB(2, 2, 2, 4),
-              height: constraints.maxHeight * 0.25,
+              // A quarter of the cover, or more where two lines need it.
+              height: math.max(
+                constraints.maxHeight * 0.25,
+                MediaQuery.textScalerOf(context)
+                            .scale(textTheme.bodySmall!.fontSize! * 0.9) *
+                        2 *
+                        (textTheme.bodySmall!.height ?? 1.34) +
+                    6,
+              ),
               width: double.maxFinite,
               color: Colors.black.withValues(alpha: 0.6),
               child: Text(

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cached_network_svg_image/cached_network_svg_image.dart';
 import 'package:favicon/favicon.dart';
@@ -176,7 +178,7 @@ class _BrowserHistoryPageState extends BaseHistoryPageState {
     List<BrowserBookmark> bookmarks = appModel.browserBookmarks;
 
     return SizedBox(
-      height: 64,
+      height: BookmarkButton.heightOf(context),
       child: ListView.separated(
         padding: Spacing.of(context).insets.horizontal.normal,
         physics: const AlwaysScrollableScrollPhysics(
@@ -235,7 +237,7 @@ class _BrowserHistoryPageState extends BaseHistoryPageState {
         message: t.add_bookmark,
         child: Container(
           color: theme.unselectedWidgetColor.withValues(alpha: 0.03),
-          height: 64,
+          height: BookmarkButton.heightOf(context),
           width: 64,
           child: Icon(
             Icons.bookmark_add,
@@ -257,6 +259,11 @@ class BookmarkButton extends ConsumerWidget {
     this.onLongPress,
     super.key,
   });
+
+  /// The height of a bookmark: 64, and what the two lines of its name take
+  /// more where the text is scaled.
+  static double heightOf(BuildContext context) =>
+      64 + math.max(0, MediaQuery.textScalerOf(context).scale(9) - 9) * 2 * 1.45;
 
   /// Browser bookmark to show.
   final BrowserBookmark bookmark;
@@ -305,7 +312,7 @@ class BookmarkButton extends ConsumerWidget {
       child: Container(
         padding: Spacing.of(context).insets.all.small,
         color: Theme.of(context).unselectedWidgetColor.withValues(alpha: 0.06),
-        height: 64,
+        height: BookmarkButton.heightOf(context),
         width: 64,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,

@@ -1723,7 +1723,7 @@ class _JishoUiSettingsPageState extends BasePageState<JishoUiSettingsPage> {
       child: Text(
         'AaIiMmOoQqWw 012 白い熊相撲道 あいうえお',
         style: TextStyle(
-          fontSize: 16 * ui.fontScale / 100,
+          fontSize: 16,
           fontFamily: ui.fontFamily.isEmpty ? null : ui.fontFamily,
           fontWeight: ui.fontWeightValue,
           color: _accent,

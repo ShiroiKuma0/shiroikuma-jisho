@@ -492,7 +492,7 @@ class _ShareDialogState extends State<_ShareDialog>
     final side = math.max(0.0, 13 - frame);
     final line = MediaQuery.textScalerOf(context).scale(16) * 1.5;
     _tall = math.max(42.0, math.max(28.0, line) + 14) + 6;
-    final bottom = IconPill.heightFor(16) + 10;
+    final bottom = IconPill.heightFor(context, 16) + 10;
     final lines = (targets.length + _columns) ~/ _columns;
 
     return LayoutBuilder(

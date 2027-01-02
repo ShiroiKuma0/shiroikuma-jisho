@@ -835,7 +835,7 @@ class _DictionaryEntryDetailPageState
           Container(height: 1, color: divider),
           Expanded(
             // Pinch to resize, as on the result list; the size is shared.
-            child: DictionaryFontPinch(
+            child: DictionaryText(child: DictionaryFontPinch(
               builder: (context, pinching) => SingleChildScrollView(
                 physics: pinching ? const NeverScrollableScrollPhysics() : null,
                 padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
@@ -861,7 +861,7 @@ class _DictionaryEntryDetailPageState
                   ],
                 ),
               ),
-            ),
+            )),
           ),
         ],
       ),

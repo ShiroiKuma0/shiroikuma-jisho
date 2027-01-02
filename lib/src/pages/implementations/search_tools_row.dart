@@ -66,7 +66,7 @@ class SearchToolsRow extends ConsumerWidget {
     final AppModel appModel = ref.watch(appProvider);
     final shown = ordered(tools, appModel.searchToolsOrder);
     return SizedBox(
-      height: IconPill.heightFor(IconPill.defaultSize(context)) + 8,
+      height: IconPill.heightFor(context, IconPill.defaultSize(context)) + 8,
       child: ReorderableListView.builder(
         scrollDirection: Axis.horizontal,
         buildDefaultDragHandles: false,
@@ -184,7 +184,7 @@ class SearchModeChips extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         SizedBox(
-          height: IconPill.heightFor(size) + 6,
+          height: IconPill.heightFor(context, size) + 6,
           child: ListView(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 6),

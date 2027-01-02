@@ -63,7 +63,10 @@ void main() {
     bool several = false,
     Set<String>? endings,
     String name = '',
+    double text = 1,
   }) async {
+    tester.platformDispatcher.textScaleFactorTestValue = text;
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
     tester.view
       ..devicePixelRatio = 2
       ..physicalSize = size * 2;
@@ -91,7 +94,7 @@ void main() {
               onPressed: () async => chosen = await showGeneralDialog(
                 context: context,
                 barrierColor: Colors.transparent,
-                pageBuilder: (_, _, _) => FileDialog(
+                pageBuilder: (context, _, _) => FileDialog(
                   mode: mode,
                   at: root.path,
                   volumes: [(path: root.path, label: '', primary: true)],
@@ -243,15 +246,17 @@ void main() {
   });
 
   testWidgets('fits in every size', (tester) async {
-    for (final size in const [
-      Size(320, 240),
-      Size(360, 340),
-      Size(800, 360),
-      Size(504, 1100),
-      Size(1060, 1100),
+    for (final (size, text) in const [
+      (Size(320, 240), 1.0),
+      (Size(360, 340), 1.3),
+      (Size(800, 360), 1.0),
+      (Size(504, 1100), 1.3),
+      (Size(840, 916), 1.3),
+      (Size(1060, 1100), 2.0),
     ]) {
       for (final mode in FileUse.values) {
-        await show(tester, mode, size: size, several: true);
+        await show(tester, mode, size: size, several: true, text: text);
+        await previewShot(tester, 'fit-${mode.name}-${size.width}-$text');
         await tester.tap(find.text(t.cancel), warnIfMissed: false);
         await settle(tester);
       }

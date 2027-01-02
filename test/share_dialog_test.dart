@@ -81,6 +81,8 @@ void main() {
     tester.view.physicalSize = size * 2;
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
+    tester.platformDispatcher.textScaleFactorTestValue = text;
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
     await tester.pumpWidget(
       MaterialApp(
         theme: ThemeData(
@@ -99,21 +101,14 @@ void main() {
             ),
           ),
         ),
-        home: MediaQuery(
-          data: MediaQueryData(
-            size: size,
-            devicePixelRatio: 2,
-            textScaler: TextScaler.linear(text),
-          ),
-          child: Builder(
-            builder: (context) => Scaffold(
-              body: TextButton(
-                child: const Text('go'),
-                onPressed: () async => chosen = await showShareDialog(
-                  context,
-                  const ShareContent(text: '相撲'),
-                  targets,
-                ),
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              child: const Text('go'),
+              onPressed: () async => chosen = await showShareDialog(
+                context,
+                const ShareContent(text: '相撲'),
+                targets,
               ),
             ),
           ),
@@ -232,6 +227,17 @@ void main() {
     expect(
       tester.getBottomLeft(find.text(t.sd_add)).dy,
       lessThan(tester.getTopLeft(find.text(t.cancel)).dy),
+    );
+  });
+
+  testWidgets('the text follows the font size of the phone', (tester) async {
+    await show(tester);
+    final normal = tester.getSize(find.text('App 02')).height;
+    await tester.pumpWidget(const SizedBox());
+    await show(tester, text: 1.3);
+    expect(
+      tester.getSize(find.text('App 02')).height / normal,
+      closeTo(1.3, 0.05),
     );
   });
 

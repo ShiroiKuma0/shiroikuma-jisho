@@ -165,7 +165,7 @@ class KanjiPage extends ConsumerWidget {
         ],
       ),
       // Pinch to resize, as on the result list; the size is shared.
-      body: DictionaryFontPinch(
+      body: DictionaryText(child: DictionaryFontPinch(
         builder: (context, pinching) => ListView(
           physics: pinching ? const NeverScrollableScrollPhysics() : null,
           padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
@@ -284,7 +284,7 @@ class KanjiPage extends ConsumerWidget {
             ],
           ],
         ),
-      ),
+      )),
     ),
     );
   }

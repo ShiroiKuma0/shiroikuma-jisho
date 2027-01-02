@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:shiroikumanojisho/i18n/strings.g.dart';
 
@@ -808,9 +810,15 @@ class IconPill extends StatelessWidget {
   static double defaultSize(BuildContext context) =>
       (Theme.of(context).textTheme.bodyMedium?.fontSize ?? 14) * 1.3;
 
-  /// The height of a pill whose label is [size] tall.
-  static double heightFor(double size) =>
-      size * 1.25 + 2 * size * 0.42 + 2 * kPillMainWidth;
+  /// The height of a pill whose label has the font size [size] before the
+  /// text scale. The icon keeps its size; the label may become taller than it.
+  static double heightFor(BuildContext context, double size) =>
+      math.max(
+        size * 1.25,
+        (MediaQuery.textScalerOf(context).scale(size) * 1.2).ceilToDouble(),
+      ) +
+      2 * size * 0.42 +
+      2 * kPillMainWidth;
 
   @override
   Widget build(BuildContext context) {

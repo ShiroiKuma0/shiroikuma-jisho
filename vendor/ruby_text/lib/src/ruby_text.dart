@@ -161,14 +161,18 @@ class RubyText extends StatelessWidget {
           children: data
               .map<InlineSpan>(
                 (RubyTextData data) => WidgetSpan(
-                  child: RubySpanWidget(
-                    data.copyWith(
-                      style: style,
-                      rubyStyle: rubyStyle,
-                      textDirection: textDirection,
+                  // shiroikuma: the line scales its widgets as a whole, so
+                  // the text in them must not be scaled a second time.
+                  child: MediaQuery.withNoTextScaling(
+                    child: RubySpanWidget(
+                      data.copyWith(
+                        style: style,
+                        rubyStyle: rubyStyle,
+                        textDirection: textDirection,
+                      ),
+                      indexAction: indexAction,
+                      indexStyle: indexStyle,
                     ),
-                    indexAction: indexAction,
-                    indexStyle: indexStyle,
                   ),
                 ),
               )

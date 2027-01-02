@@ -97,83 +97,85 @@ class DictionaryTermPage extends ConsumerWidget {
     // (SliverStack / MultiSliver) every card of every result was built and
     // laid out before the first frame.
     // A tap anywhere that does nothing else opens the full entry page.
-    return _CardTap(
-      onOpen: () => DictionaryEntryDetailPage.open(
-        context,
-        heading: heading,
-        onStash: onStash,
-        onShare: onShare,
-      ),
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: Card(
-              color:
-                  cardColor?.withValues(alpha: opacity) ??
-                  (appModel.isDarkMode
-                      ? Color.fromRGBO(0, 0, 0, opacity)
-                      : Color.fromRGBO(249, 249, 249, opacity)),
-              elevation: 0,
-              // Dark mode: black cards on the black page, each framed in the
-              // dimmed dictionary colour (see AppModel.dictionaryFrameColor).
-              shape: appModel.isDarkMode
-                  ? RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      side: BorderSide(
-                        color: appModel.dictionaryFrameColor,
-                        width: 1.5,
-                      ),
-                    )
-                  : const RoundedRectangleBorder(),
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.only(
-              left: Spacing.of(context).spaces.normal,
-              top: Spacing.of(context).spaces.small,
-              right: Spacing.of(context).spaces.small,
-              bottom: Spacing.of(context).spaces.small,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // One line: headword, reading with its pitch, markers; the
-                // quick actions float at its end.
-                _DictionaryTermTopRow(
-                  heading: heading,
-                  onSearch: onSearch,
-                  dictionaryNamesByHidden: dictionaryNamesByHidden,
-                ),
-                // Each kanji of the headword with its first meaning, opening
-                // the kanji page.
-                _TapBlock(child: KanjiBreakdown(term: heading.term)),
-                // One chip per dictionary; only the selected dictionary's
-                // definitions are shown.
-                _DictionaryTabs(
-                  heading: heading,
-                  entries: entries,
-                  onSearch: onSearch,
-                  onStash: onStash,
-                  onShare: onShare,
-                ),
-                if (footerWidget != null) footerWidget!,
-              ],
-            ),
-          ),
-          // The card opens something: the full entry page.
-          Positioned(
-            right: 4,
-            bottom: 2,
-            child: IgnorePointer(
-              child: Icon(
-                Icons.chevron_right,
-                size: 18,
-                color: Color(appModel.dictionaryFontColor),
-                semanticLabel: t.entry_open,
+    return DictionaryText(
+      child: _CardTap(
+        onOpen: () => DictionaryEntryDetailPage.open(
+          context,
+          heading: heading,
+          onStash: onStash,
+          onShare: onShare,
+        ),
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: Card(
+                color:
+                    cardColor?.withValues(alpha: opacity) ??
+                    (appModel.isDarkMode
+                        ? Color.fromRGBO(0, 0, 0, opacity)
+                        : Color.fromRGBO(249, 249, 249, opacity)),
+                elevation: 0,
+                // Dark mode: black cards on the black page, each framed in the
+                // dimmed dictionary colour (see AppModel.dictionaryFrameColor).
+                shape: appModel.isDarkMode
+                    ? RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        side: BorderSide(
+                          color: appModel.dictionaryFrameColor,
+                          width: 1.5,
+                        ),
+                      )
+                    : const RoundedRectangleBorder(),
               ),
             ),
-          ),
-        ],
+            Padding(
+              padding: EdgeInsets.only(
+                left: Spacing.of(context).spaces.normal,
+                top: Spacing.of(context).spaces.small,
+                right: Spacing.of(context).spaces.small,
+                bottom: Spacing.of(context).spaces.small,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // One line: headword, reading with its pitch, markers; the
+                  // quick actions float at its end.
+                  _DictionaryTermTopRow(
+                    heading: heading,
+                    onSearch: onSearch,
+                    dictionaryNamesByHidden: dictionaryNamesByHidden,
+                  ),
+                  // Each kanji of the headword with its first meaning, opening
+                  // the kanji page.
+                  _TapBlock(child: KanjiBreakdown(term: heading.term)),
+                  // One chip per dictionary; only the selected dictionary's
+                  // definitions are shown.
+                  _DictionaryTabs(
+                    heading: heading,
+                    entries: entries,
+                    onSearch: onSearch,
+                    onStash: onStash,
+                    onShare: onShare,
+                  ),
+                  if (footerWidget != null) footerWidget!,
+                ],
+              ),
+            ),
+            // The card opens something: the full entry page.
+            Positioned(
+              right: 4,
+              bottom: 2,
+              child: IgnorePointer(
+                child: Icon(
+                  Icons.chevron_right,
+                  size: 18,
+                  color: Color(appModel.dictionaryFontColor),
+                  semanticLabel: t.entry_open,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -920,7 +922,12 @@ class _PlainHeadword extends ConsumerWidget {
                   child: _TapBlock(
                     child: GestureDetector(
                       onTap: () => KanjiPage.open(context, character: c),
-                      child: Text(c, style: style),
+                      // The line scales the widget; not its text once more.
+                      child: Text(
+                        c,
+                        style: style,
+                        textScaler: TextScaler.noScaling,
+                      ),
                     ),
                   ),
                 )

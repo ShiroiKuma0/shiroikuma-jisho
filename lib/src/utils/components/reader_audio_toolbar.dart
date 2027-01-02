@@ -2342,7 +2342,8 @@ class _SubtitleListSheetState extends State<_SubtitleListSheet> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           SizedBox(
-                            width: 56,
+                            width:
+                                MediaQuery.textScalerOf(context).scale(56),
                             child: Text(
                               JidoujishoTimeFormat.getVideoDurationText(
                                       sub.start)

@@ -1059,7 +1059,10 @@ class FilterFoldButton extends StatelessWidget {
               child: IgnorePointer(
                 child: Container(
                   constraints: const BoxConstraints(minWidth: 17),
-                  height: 17,
+                  height: math.max(
+                    17,
+                    MediaQuery.textScalerOf(context).scale(11) + 3,
+                  ),
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(

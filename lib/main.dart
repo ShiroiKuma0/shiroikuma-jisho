@@ -1094,10 +1094,12 @@ class _JidoujishoAppState extends ConsumerState<JidoujishoApp>
       // This is responsible for the initialising the global spacing across
       // the entire project, making use of the [spaces] package.
       builder: (context, child) => MediaQuery(
-        // Global UI text scale from the 白い熊 辞書 UI settings page.
+        // The phone's font size times the text size of the UI settings page.
         data: MediaQuery.of(context).copyWith(
-          textScaler:
-              TextScaler.linear(appModel.uiTheme.fontScale / 100),
+          textScaler: UiThemeSettings.textScaler(
+            MediaQuery.textScalerOf(context),
+            appModel.uiTheme.fontScale,
+          ),
         ),
         child: Spacing(
         dataBuilder: (context) {

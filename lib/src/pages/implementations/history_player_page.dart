@@ -161,7 +161,7 @@ class HistoryPlayerPageState<T extends HistoryPlayerPage>
           right: 4,
           bottom: 6,
           child: Container(
-            height: 20,
+            height: MediaQuery.textScalerOf(context).scale(20),
             color: Colors.black.withValues(alpha: 0.8),
             alignment: Alignment.center,
             child: Text(

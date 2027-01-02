@@ -162,6 +162,11 @@ class UiThemeSettings {
     _notify();
   }
 
+  /// The scale of all text: the phone's own font size, [phone], times the
+  /// [percent] of [fontScale].
+  static TextScaler textScaler(TextScaler phone, int percent) =>
+      TextScaler.linear(phone.scale(16) / 16 * percent / 100);
+
   /// Global text scale, percent (50–200).
   int get fontScale => _box.get('ui_font_scale', defaultValue: 100);
   set fontScale(int value) {

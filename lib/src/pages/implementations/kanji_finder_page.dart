@@ -674,7 +674,7 @@ class _KanjiFinderPageState extends ConsumerState<KanjiFinderPage> {
     return Row(
       children: [
         SizedBox(
-          width: 64,
+          width: MediaQuery.textScalerOf(context).scale(64),
           child: Text(
             values.start == values.end
                 ? '${values.start.round()}'
@@ -774,7 +774,7 @@ class _KanjiFinderPageState extends ConsumerState<KanjiFinderPage> {
           maxHeight: MediaQuery.of(context).size.height * 0.34,
         ),
         child: SingleChildScrollView(
-          child: _buildPad(index, matches, color, pills, size),
+          child: DictionaryText(child: _buildPad(index, matches, color, pills, size)),
         ),
       ),
       KanjiFinderPanel.strokes => _strokesPanel(pills),
@@ -1162,7 +1162,7 @@ class _KanjiFinderPageState extends ConsumerState<KanjiFinderPage> {
       byStrokes.putIfAbsent(e.value.$1, () => []).add(e.key);
     }
     final strokeCounts = byStrokes.keys.toList()..sort();
-    final double cell = size * 1.6;
+    final double cell = DictionaryText.scaler(ref.read(appProvider)).scale(size) * 1.6;
 
     Widget radical(String r) {
       final selected = _filter.radicals.contains(r);
@@ -1243,8 +1243,9 @@ class _KanjiFinderPageState extends ConsumerState<KanjiFinderPage> {
     List<Widget> header,
   ) {
     const double gap = 4;
-    final double cellHeight = size * (detail ? 2.5 : 2.1);
-    final double cellWidth = detail ? size * 5 : cellHeight;
+    final double scaled = DictionaryText.scaler(appModel).scale(size);
+    final double cellHeight = scaled * (detail ? 2.5 : 2.1);
+    final double cellWidth = detail ? scaled * 5 : cellHeight;
     final String? family = appModel.dictionaryHeadingFontFamily.isEmpty
         ? null
         : appModel.dictionaryHeadingFontFamily;
@@ -1340,7 +1341,7 @@ class _KanjiFinderPageState extends ConsumerState<KanjiFinderPage> {
             if (i < header.length) return header[i];
             final line = lines[i - header.length];
             if (line.heading != null) {
-              return Padding(
+              return DictionaryText(child: Padding(
                 padding: const EdgeInsets.only(top: 6, bottom: 4),
                 child: Row(
                   children: [
@@ -1358,9 +1359,9 @@ class _KanjiFinderPageState extends ConsumerState<KanjiFinderPage> {
                     ),
                   ],
                 ),
-              );
+              ));
             }
-            return Row(children: [for (final k in line.cells) cell(k)]);
+            return DictionaryText(child: Row(children: [for (final k in line.cells) cell(k)]));
           },
         );
       },
