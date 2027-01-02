@@ -10,7 +10,7 @@ A fork of [arianneorpilla/jidoujisho](https://github.com/arianneorpilla/jidoujis
 
 Installs **side-by-side** with jidoujisho (app id `shiroikuma.jisho`).
 
-**📥 Latest release: [`1.11.0+000`](https://github.com/ShiroiKuma0/shiroikuma-jisho/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-jisho/releases)
+**📥 Latest release: [`1.12.0+001`](https://github.com/ShiroiKuma0/shiroikuma-jisho/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-jisho/releases)
 
 </div>
 
@@ -89,7 +89,7 @@ Under the search bar sits a row of **tool pills**, dragged into the order you li
 ---
 
 ## 🗃️ Its own file and share dialogs
-No system picker and no system share sheet: files, directories and shares go through **dialogs of the app's own**, in its own look. The **file dialog** shows rows, columns or picture tiles, remembers the directories used last, and searches everything below the open directory by name, by tags in the file names, or by regular expression. The **share dialog** lists every app as a pill in the order you drag them into; each pill can be renamed, given another icon or colour, or hidden — and a single chat or device inside another 白い熊 app can stand there as a pill of its own.
+No system picker and no system share sheet: files, directories and shares go through **dialogs of the app's own**, in its own look. The **file dialog** shows rows, columns or picture tiles, remembers the directories used last, answers the file fields of web pages too, and searches everything below the open directory by name, by tags in the file names, or by regular expression. The **share dialog** lists every app as a pill in the order you drag them into; each pill can be renamed, given another icon or colour, or hidden — and a single chat or device inside another 白い熊 app can stand there as a pill of its own.
 
 ---
 

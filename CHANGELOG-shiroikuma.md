@@ -7,6 +7,17 @@ and, where a release contains a new upstream base, `### Upstream jidoujisho <ver
 releases the top section is `## Unreleased`. Sections up to 1.6.0+042 keep the older
 Keep-a-Changelog form in which they were written.
 
+## 1.12.0+001 — 2027-01-02
+
+### 白い熊 辞書
+
+- The file field of a web page, in the browser, the Mokuro catalogues and the book reader’s own pages, opens the app’s file dialog too, with the kinds of file the page asks for. A page that asks for the camera still gets the camera.
+- The text of the app follows the font size of the phone, multiplied by the text size of the UI settings. Before, the phone’s setting was ignored, and the text was too small where the phone is set larger than normal.
+- Dictionary content — results, entries, the kanji pages, the example sentences and the sentence splitting — keeps the sizes set for it.
+- Furigana headwords and tappable kanji keep their proportion to the other text when the text size is changed; they were enlarged twice before.
+- Running titles, book titles on covers, browser bookmarks, video durations and the rows of search pills no longer cut larger text.
+- In the file dialog the boxes have bright frames, and names that begin with a sign, such as 〇, come first.
+
 ## 1.11.0+000 — 2027-01-01
 
 ### 白い熊 辞書
